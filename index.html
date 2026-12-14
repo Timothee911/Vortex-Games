@@ -581,18 +581,20 @@
       document.getElementById("gal-main").src = t.dataset.src;
       document.querySelectorAll("#gal button").forEach(x => x.setAttribute("aria-current", String(x === t)));
     });
+    // Captures supplémentaires (galerie de la fiche). Un jeu peut aussi avoir un champ "galerie" dans data.json.
+    const GALERIES = {"StormDrop": ["img/galerie/stormdrop-1.jpg", "img/galerie/stormdrop-2.jpg", "img/galerie/stormdrop-3.jpg"], "nfs-game": ["img/galerie/nfs-game-1.jpg", "img/galerie/nfs-game-2.jpg"], "survival-battle": ["img/galerie/survival-battle-1.jpg", "img/galerie/survival-battle-2.jpg"], "galactic-casino": ["img/galerie/galactic-casino-1.jpg", "img/galerie/galactic-casino-2.jpg"], "echecs-a-trois-dimensions": ["img/galerie/echecs-a-trois-dimensions-1.jpg", "img/galerie/echecs-a-trois-dimensions-2.jpg"], "defense-de-base": ["img/galerie/defense-de-base-1.jpg"], "cavale": ["img/galerie/cavale-1.jpg", "img/galerie/cavale-2.jpg"]};
     function openGame(slug) {
       const j = gameBySlug(slug);
       if (!j) { show("jeux"); return; }
       curGame = j; revs = null; myStars = 0;
-      const repo = safeRepo(j.lien), l = gameLinks(j), fav = FAVS.has(repo);
+      const repo = safeRepo(j.lien), l = gameLinks(j), fav = FAVS.has(repo), gal = (j.galerie && j.galerie.length ? j.galerie : GALERIES[repo]) || [];
       document.getElementById("detail").style.setProperty("--glow", safeGlow(j.glow));
       document.getElementById("detail").innerHTML = `
         <a class="back" href="#jeux">← Boutique</a>
         <div class="detail">
           <div class="detail-media">
             <div class="detail-cover"><img id="gal-main" src="${esc(j.image)}" alt="Capture du jeu ${esc(j.nom)}"></div>
-            ${(j.galerie || []).length ? `<div class="gal" id="gal">${[j.image, ...j.galerie].map((src, k) => `<button type="button" data-src="${esc(src)}" aria-label="Voir la capture ${k + 1}" aria-current="${k === 0}"><img src="${esc(src)}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}
+            ${gal.length ? `<div class="gal" id="gal">${[j.image, ...gal].map((src, k) => `<button type="button" data-src="${esc(src)}" aria-label="Voir la capture ${k + 1}" aria-current="${k === 0}"><img src="${esc(src)}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}
           </div>
           <div class="detail-side">
             <div class="tags">${(j.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>
