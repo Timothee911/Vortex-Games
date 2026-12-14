@@ -1,6 +1,6 @@
 # Vortex Games
 
-Le site de Timothée BERTRAND, jeune développeur : tous mes jeux, leurs explications et mon CV.
+Une plateforme de jeux gratuits à lancer dans le navigateur, avec compte, profil et favoris.
 
 🌐 Site : https://timothee911.github.io/Vortex-Games/
 
