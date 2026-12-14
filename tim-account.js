@@ -17,7 +17,7 @@
   var cur = document.currentScript, D = (cur && cur.dataset) || {};
   var GAME = D.game || (location.pathname.split('/')[1] || 'site').toLowerCase();
   var split = function (s) { return (s || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean); };
-  var PREFIX = split(D.prefix), KEYS = split(D.keys), EXCL = split(D.exclude), POS = D.pos || 'br';
+  var PREFIX = split(D.prefix), KEYS = split(D.keys), EXCL = split(D.exclude), POS = 'tl';  /* le badge profil est toujours en haut à gauche, dans tous les jeux */
   var SB = { url: 'https://gpeuehflunscjwowkyma.supabase.co', key: 'sb_publishable_u4Y9s0iCAMyfa_wTuZyexw_JxS9OLNa' };
   var SITE = 'https://timothee911.github.io/Vortex-Games/';
   var LS = window.localStorage, _set = Storage.prototype.setItem, _rem = Storage.prototype.removeItem, _get = Storage.prototype.getItem;
@@ -51,7 +51,10 @@
   function keepSession(j, pseudo) {
     var u = j.user || {};
     saveSess({ at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000 - 30000, uid: u.id || (sess && sess.uid), email: u.email || (sess && sess.email),
-      pseudo: pseudo || (u.user_metadata && u.user_metadata.pseudo) || (sess && sess.pseudo) || '' });
+      pseudo: pseudo || (u.user_metadata && u.user_metadata.pseudo) || (sess && sess.pseudo) || '',
+      avatar: (u.user_metadata && u.user_metadata.avatar) || (sess && sess.avatar) || '',
+      photo: (u.user_metadata && u.user_metadata.avatar_url) || (sess && sess.photo) || '',
+      color: (u.user_metadata && u.user_metadata.color) || (sess && sess.color) || '' });
   }
   function api(path, opt, auth) {
     opt = opt || {};
@@ -162,17 +165,29 @@
   var root, panel, btn, ui = false;
   var CSS = '#tim-acc{position:fixed;z-index:2147483000;font:600 13px/1.3 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#f2f3ff}' +
     '#tim-acc *{box-sizing:border-box}' +
-    '#tim-acc .b{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(10,11,30,.78);backdrop-filter:blur(6px);color:inherit;font:inherit;cursor:pointer;opacity:.85;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '#tim-acc .b{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(10,11,30,.78);backdrop-filter:blur(6px);color:inherit;font:inherit;cursor:pointer;opacity:.85;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
     '#tim-acc .b:hover{opacity:1}' +
     '#tim-acc .d{width:8px;height:8px;border-radius:50%;background:#888;flex:none}#tim-acc .d.ok{background:#3dff9a}#tim-acc .d.sync{background:#ffd23f}#tim-acc .d.err,#tim-acc .d.nodb,#tim-acc .d.big{background:#ff5d73}' +
     '#tim-acc .p{position:absolute;width:290px;max-width:calc(100vw - 20px);max-height:80vh;overflow:auto;padding:16px;border-radius:16px;background:#12142a;border:1px solid rgba(255,255,255,.18);box-shadow:0 12px 40px rgba(0,0,0,.6)}' +
     '#tim-acc h4{margin:0 0 10px;font-size:16px}#tim-acc p{margin:6px 0;color:#9aa0c3;font-weight:500}' +
     '#tim-acc input{width:100%;margin:5px 0;padding:9px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.18);background:#0a0b17;color:#fff;font:500 14px system-ui,sans-serif}' +
+    '#tim-acc .av{position:relative;flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;overflow:visible;background:#22e4ff;color:#05060d;font:800 13px system-ui,sans-serif;box-shadow:0 0 0 2px var(--ring,rgba(255,255,255,.35))}' +
+    '#tim-acc .av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}' +
+    '#tim-acc .av .d{position:absolute;right:-3px;bottom:-3px;width:10px;height:10px;border:2px solid #0a0b1e}' +
+    '#tim-acc .b{padding:4px 12px 4px 4px}#tim-acc .b.off .av{background:#3a3d5c;color:#cfd2ee}' +
     '#tim-acc .a{width:100%;margin-top:8px;padding:9px;border-radius:9px;border:0;background:#22e4ff;color:#05060d;font:700 14px system-ui,sans-serif;cursor:pointer}' +
     '#tim-acc .a.s{background:transparent;color:#f2f3ff;border:1px solid rgba(255,255,255,.2)}' +
     '#tim-acc .t{display:flex;gap:6px;margin-bottom:8px}#tim-acc .t button{flex:1;padding:7px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#fff;font:600 13px system-ui,sans-serif;cursor:pointer}#tim-acc .t .on{background:#22e4ff;color:#05060d;border-color:#22e4ff}' +
     '#tim-acc .m{min-height:1.2em;font-size:12px;margin-top:8px}.ok2{color:#3dff9a}.er{color:#ff7a8c}' +
-    '@media(max-width:640px){#tim-acc .b span.n{display:none}#tim-acc .b{padding:8px 10px}}';
+    '@media(max-width:640px){#tim-acc .b span.n{max-width:90px;overflow:hidden;text-overflow:ellipsis}#tim-acc .b{padding:3px 10px 3px 3px}}';
+  /* Décale le logo / le titre de chaque jeu pour que le badge profil (en haut à gauche) ne les cache pas */
+  var SHIFT = {
+    'stormdrop': '#topbar .logo',
+    'galactic-casino': 'header.top .brand',
+    'nfs-game': '.gx-top .gx-title',
+    'echecs-a-trois-dimensions': '#nav #menu-btn, #nav .logo2'
+  };
+  if (SHIFT[GAME]) CSS += SHIFT[GAME] + '{margin-left:158px !important}';
   var STAT = { off: 'Invité', sync: 'Sauvegarde…', ok: 'Sauvegardé en ligne', err: 'Sauvegarde impossible (réseau ?)', nodb: 'Base de données pas encore créée', big: 'Sauvegarde trop volumineuse' };
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   function place() {
@@ -197,7 +212,11 @@
   function render() {
     if (!ui) return;
     var who = sess ? esc(sess.pseudo || (sess.email || '').split('@')[0]) : '';
-    btn.innerHTML = sess ? '<i class="d ' + status + '"></i>☁️ <span class="n">' + who + '</span>' : '👤 <span class="n">Invité</span>';
+    var ok = function (u) { return /^https:\/\/[^\s"'<>]+$/.test(u || ''); };
+    var ring = sess && /^#[0-9a-f]{6}$/i.test(sess.color || '') ? ' style="--ring:' + sess.color + '"' : '';
+    var face = sess ? (ok(sess.photo) ? '<img src="' + esc(sess.photo) + '" alt="">' : esc((((sess.pseudo || sess.email || '?') + '').trim()[0] || '?').toUpperCase()) ) : '👤';
+    btn.className = 'b' + (sess ? '' : ' off');
+    btn.innerHTML = '<span class="av"' + ring + '>' + face + (sess ? '<i class="d ' + status + '"></i>' : '') + '</span><span class="n">' + (sess ? who : 'Invité') + '</span>';
     btn.title = sess ? STAT[status] || '' : 'Invité : ta progression n\u2019est pas enregistrée. Connecte-toi sur Vortex Games.';
     if (!panel.hidden) renderPanel();
   }
