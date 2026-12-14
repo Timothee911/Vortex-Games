@@ -185,6 +185,7 @@
     'stormdrop': '#topbar .logo',
     'galactic-casino': 'header.top .brand',
     'nfs-game': '.gx-top .gx-title',
+    'cavale': '.lb-brand',
     'echecs-a-trois-dimensions': '#nav #menu-btn, #nav .logo2'
   };
   if (SHIFT[GAME]) CSS += SHIFT[GAME] + '{margin-left:158px !important}';
