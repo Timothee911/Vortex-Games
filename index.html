@@ -309,6 +309,13 @@
     .back:hover { color: var(--text); }
     .detail { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 32px; align-items: start; }
     .detail-cover { border-radius: 20px; overflow: hidden; background: var(--panel); box-shadow: 0 24px 60px -24px rgba(var(--glow, 255,122,60), .55); }
+    .gal { margin-top: 12px; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
+    .gal button { padding: 0; border: 2px solid transparent; border-radius: 12px; overflow: hidden; background: var(--panel); cursor: pointer; opacity: .65; transition: opacity .15s, border-color .15s; }
+    .gal button img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+    .gal button:hover { opacity: 1; }
+    .gal button[aria-current="true"] { opacity: 1; border-color: var(--cyan); }
+    .gal button:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+    @media (max-width: 640px) { .gal { grid-auto-flow: column; grid-auto-columns: 34%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; } .gal button { scroll-snap-align: start; } }
     .detail-cover img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
     .detail-side h1 { font-family: var(--display); font-weight: 600; font-size: clamp(1.8rem, 3.2vw, 2.7rem); line-height: 1.1; letter-spacing: -.03em; margin-bottom: 10px; }
     .rate-line { color: var(--muted); margin-bottom: 16px; } .rate-line b, .rate b { color: var(--yellow); } .rate { margin-right: 8px; white-space: nowrap; } .rate small { color: var(--muted); }
@@ -569,6 +576,11 @@
       renderGames();
     }
 
+    document.getElementById("detail").addEventListener("click", e => {
+      const t = e.target.closest("#gal button"); if (!t) return;
+      document.getElementById("gal-main").src = t.dataset.src;
+      document.querySelectorAll("#gal button").forEach(x => x.setAttribute("aria-current", String(x === t)));
+    });
     function openGame(slug) {
       const j = gameBySlug(slug);
       if (!j) { show("jeux"); return; }
@@ -578,7 +590,10 @@
       document.getElementById("detail").innerHTML = `
         <a class="back" href="#jeux">← Boutique</a>
         <div class="detail">
-          <div class="detail-cover"><img src="${esc(j.image)}" alt="Capture du jeu ${esc(j.nom)}"></div>
+          <div class="detail-media">
+            <div class="detail-cover"><img id="gal-main" src="${esc(j.image)}" alt="Capture du jeu ${esc(j.nom)}"></div>
+            ${(j.galerie || []).length ? `<div class="gal" id="gal">${[j.image, ...j.galerie].map((src, k) => `<button type="button" data-src="${esc(src)}" aria-label="Voir la capture ${k + 1}" aria-current="${k === 0}"><img src="${esc(src)}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}
+          </div>
           <div class="detail-side">
             <div class="tags">${(j.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>
             <h1>${esc(j.nom)}</h1>
