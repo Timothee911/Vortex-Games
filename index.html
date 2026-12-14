@@ -484,14 +484,14 @@
     let RATINGS = {};                       // jeu -> { m: moyenne, n: nombre d'avis }
     const fmtAvg = m => String(m).replace(".", ",");
     const rateHtml = repo => { const x = RATINGS[repo]; return x && x.n ? `<span class="rate" title="${x.n} avis"><b>★ ${fmtAvg(x.m)}</b> <small>(${x.n})</small></span>` : ""; };
-    // Liens d'un jeu : « Jouer » (page du jeu) et « Code » (GitHub)
+    // Liens d'un jeu : « Jouer » (page du jeu)
     const gameLinks = j => {
       const u = safeUrl(j.url);
       return { play: u || base + "/" + safeRepo(j.lien) + "/", code: u ? "https://github.com/Timothee911/Vortex-Games/tree/main/" + u : "https://github.com/Timothee911/" + safeRepo(j.lien) };
     };
     const visibleGames = () => jeux.filter(j => j.visible !== false);
     let stageI = 0, query = "", tagFilter = "";
-    const actionsHtml = (j, more) => { const l = gameLinks(j), repo = safeRepo(j.lien), fav = FAVS.has(repo); return `<div class="g-actions"><a class="btn btn-play" href="${l.play}" target="_blank" rel="noopener">▶ Jouer</a>${more ? `<a class="btn btn-ghost" href="#jeu-${repo}">Détails</a>` : ""}<button class="btn btn-ghost fav ${fav ? "on" : ""}" type="button" data-fav="${repo}" title="Ajouter aux favoris" aria-label="Favori">${fav ? "♥" : "♡"}</button><a class="btn btn-ghost" href="${l.code}" target="_blank" rel="noopener" title="Voir le code sur GitHub" aria-label="Voir le code de ${esc(j.nom)}">&lt;/&gt;</a></div>`; };
+    const actionsHtml = (j, more) => { const l = gameLinks(j), repo = safeRepo(j.lien), fav = FAVS.has(repo); return `<div class="g-actions"><a class="btn btn-play" href="${l.play}" target="_blank" rel="noopener">▶ Jouer</a>${more ? `<a class="btn btn-ghost" href="#jeu-${repo}">Détails</a>` : ""}<button class="btn btn-ghost fav ${fav ? "on" : ""}" type="button" data-fav="${repo}" title="Ajouter aux favoris" aria-label="Favori">${fav ? "♥" : "♡"}</button></div>`; };
 
     // Vitrine : un jeu à la une, la liste à droite avance toute seule (la barre se remplit, puis le jeu suivant s'affiche)
     function renderStage() {
@@ -587,7 +587,6 @@
             <div class="g-actions big">
               <a class="btn btn-play" href="${l.play}" target="_blank" rel="noopener">▶ Jouer maintenant</a>
               <button class="btn btn-ghost fav ${fav ? "on" : ""}" type="button" data-fav="${repo}" title="Ajouter aux favoris" aria-label="Favori">${fav ? "♥" : "♡"}</button>
-              <a class="btn btn-ghost" href="${l.code}" target="_blank" rel="noopener" title="Voir le code sur GitHub" aria-label="Voir le code de ${esc(j.nom)}">&lt;/&gt;</a>
             </div>
           </div>
         </div>
