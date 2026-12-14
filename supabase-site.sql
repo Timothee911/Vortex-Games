@@ -1,5 +1,5 @@
 -- ============================================================
---  Base de données du site Tim-dev (Supabase)
+--  Base de données du site Vortex Games (Supabase)
 --  À coller dans Supabase : SQL Editor > New query > Run. On peut le relancer sans risque.
 --  Pour le jeu d'échecs, seule la règle de lecture de « players » change (les comptes bloqués sont cachés).
 -- ============================================================

@@ -1,14 +1,14 @@
-/*  Tim-dev : compte unique + sauvegarde en ligne pour tous les jeux
+/*  Vortex Games : compte unique + sauvegarde en ligne pour tous les jeux
  *  Utilisation, dans la page d'un jeu (tout en haut du <head>, avant les autres scripts) :
- *    <script src="https://timothee911.github.io/Tim-dev/tim-account.js?v=3"
+ *    <script src="https://timothee911.github.io/Vortex-Games/tim-account.js?v=3"
  *            data-game="nfs-game" data-prefix="nfs" data-pos="br"></script>
  *  - data-game   : nom du jeu (identifiant de sa sauvegarde)
  *  - data-prefix : début des clés localStorage à sauvegarder (séparées par des virgules)
  *  - data-keys   : clés exactes en plus (séparées par des virgules)
  *  - data-exclude: clés à ne PAS sauvegarder
  *  - data-pos    : coin du bouton : tl, tr, bl, br
- *  La connexion et la création de compte se font UNIQUEMENT sur le site Tim-dev. La session (clé « tim_sb »)
- *  est partagée par tous les jeux (même site) : connecté sur Tim-dev = connecté dans les jeux.
+ *  La connexion et la création de compte se font UNIQUEMENT sur le site Vortex Games. La session (clé « tim_sb »)
+ *  est partagée par tous les jeux (même site) : connecté sur Vortex Games = connecté dans les jeux.
  *  Sans connexion (invité), la progression n'est PAS enregistrée : elle repart de zéro au rechargement.
  */
 (function () {
@@ -19,7 +19,7 @@
   var split = function (s) { return (s || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean); };
   var PREFIX = split(D.prefix), KEYS = split(D.keys), EXCL = split(D.exclude), POS = D.pos || 'br';
   var SB = { url: 'https://gpeuehflunscjwowkyma.supabase.co', key: 'sb_publishable_u4Y9s0iCAMyfa_wTuZyexw_JxS9OLNa' };
-  var SITE = 'https://timothee911.github.io/Tim-dev/';
+  var SITE = 'https://timothee911.github.io/Vortex-Games/';
   var LS = window.localStorage, _set = Storage.prototype.setItem, _rem = Storage.prototype.removeItem, _get = Storage.prototype.getItem;
   var guestMem = {};   // invité : les clés du jeu vivent en mémoire et disparaissent au rechargement
 
@@ -44,7 +44,7 @@
   var readMarker = function () { try { return JSON.parse(_get.call(LS, MK) || 'null'); } catch (e) { return null; } };
   var writeMarker = function (h) { try { _set.call(LS, MK, JSON.stringify({ hash: h, ts: Date.now() })); } catch (e) {} };
 
-  /* ---------- Session (même format que le site Tim-dev) ---------- */
+  /* ---------- Session (même format que le site Vortex Games) ---------- */
   var sess = null;
   var loadSess = function () { try { sess = JSON.parse(_get.call(LS, 'tim_sb') || 'null'); } catch (e) { sess = null; } };
   var saveSess = function (v) { sess = v; try { v ? _set.call(LS, 'tim_sb', JSON.stringify(v)) : _rem.call(LS, 'tim_sb'); } catch (e) {} };
@@ -198,7 +198,7 @@
     if (!ui) return;
     var who = sess ? esc(sess.pseudo || (sess.email || '').split('@')[0]) : '';
     btn.innerHTML = sess ? '<i class="d ' + status + '"></i>☁️ <span class="n">' + who + '</span>' : '👤 <span class="n">Invité</span>';
-    btn.title = sess ? STAT[status] || '' : 'Invité : ta progression n\u2019est pas enregistrée. Connecte-toi sur Tim-dev.';
+    btn.title = sess ? STAT[status] || '' : 'Invité : ta progression n\u2019est pas enregistrée. Connecte-toi sur Vortex Games.';
     if (!panel.hidden) renderPanel();
   }
   var msgBox = function () { return panel.querySelector('.m'); };
@@ -207,10 +207,10 @@
   function renderPanel() {
     if (sess) {
       panel.innerHTML = '<h4>👤 ' + esc(sess.pseudo || 'Mon compte') + '</h4><p>' + esc(sess.email || '') + '</p><p><i class="d ' + status + '" style="display:inline-block;margin-right:6px"></i>' + (STAT[status] || '') + '</p>' +
-        '<button class="a" data-a="sync">↻ Sauvegarder maintenant</button><button class="a s" data-a="site">Mon compte sur Tim-dev</button><div class="m"></div>';
+        '<button class="a" data-a="sync">↻ Sauvegarder maintenant</button><button class="a s" data-a="site">Mon compte sur Vortex Games</button><div class="m"></div>';
     } else {
       panel.innerHTML = '<h4>Tu joues en invité</h4><p>Ta progression n\u2019est <b>pas enregistrée</b> : elle repart de zéro quand tu recharges la page.</p>' +
-        '<p>Connecte-toi sur le site Tim-dev pour la garder, sur tous tes appareils.</p><button class="a" data-a="login">🔐 Se connecter sur Tim-dev</button>';
+        '<p>Connecte-toi sur le site Vortex Games pour la garder, sur tous tes appareils.</p><button class="a" data-a="login">🔐 Se connecter sur Vortex Games</button>';
     }
     place();
   }

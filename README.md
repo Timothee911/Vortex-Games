@@ -1,8 +1,8 @@
-# Tim-dev
+# Vortex Games
 
 Le site de Timothée BERTRAND, jeune développeur : tous mes jeux, leurs explications et mon CV.
 
-🌐 Site : https://timothee911.github.io/Tim-dev/
+🌐 Site : https://timothee911.github.io/Vortex-Games/
 
 ## Mes jeux
 - 🌩️ **StormDrop** : battle royale 3D jouable dans le navigateur
