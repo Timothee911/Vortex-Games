@@ -302,6 +302,40 @@
       .games { grid-template-columns: 1fr; }
       footer { padding: 24px 16px 96px; }
     }
+    /* ---------- Fiche d'un jeu ---------- */
+    .back { display: inline-block; margin: 8px 0 18px; color: var(--muted); text-decoration: none; font-weight: 600; }
+    .back:hover { color: var(--text); }
+    .detail { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+    .detail-cover { border-radius: 20px; overflow: hidden; background: var(--panel); box-shadow: 0 24px 60px -24px rgba(var(--glow, 255,122,60), .55); }
+    .detail-cover img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+    .detail-side h1 { font-family: var(--display); font-weight: 600; font-size: clamp(1.8rem, 3.2vw, 2.7rem); line-height: 1.1; letter-spacing: -.03em; margin-bottom: 10px; }
+    .rate-line { color: var(--muted); margin-bottom: 16px; } .rate-line b, .rate b { color: var(--yellow); } .rate { margin-right: 8px; white-space: nowrap; } .rate small { color: var(--muted); }
+    .detail-text { color: #d9d0e6; max-width: 56ch; }
+    .g-actions.big { margin-top: 26px; } .g-actions.big .btn-play { min-height: 52px; padding: 0 30px; font-size: 1.08rem; }
+    .reviews { margin-top: 56px; max-width: 760px; }
+    .reviews h2 { font-family: var(--display); font-weight: 600; font-size: 1.3rem; letter-spacing: -.02em; margin-bottom: 18px; }
+    .rev-login { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 18px; border-radius: 14px; background: var(--panel); margin-bottom: 20px; } .rev-login p { color: var(--muted); }
+    #rev-form { display: grid; gap: 12px; padding: 18px; border-radius: 14px; background: var(--panel); margin-bottom: 20px; }
+    .stars { display: flex; gap: 4px; }
+    .star { width: 44px; height: 44px; border: 0; border-radius: 10px; background: none; color: rgba(255,255,255,.22); font-size: 1.9rem; line-height: 1; cursor: pointer; }
+    .star.on { color: var(--yellow); } .star:hover { background: rgba(255,255,255,.06); }
+    #rev-text { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; resize: vertical; min-height: 84px; }
+    .rev-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; } .rev-msg { color: var(--muted); font-size: .92rem; }
+    .rev { padding: 16px 0; border-top: 1px solid var(--line); }
+    .rev-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; } .rev-head small { color: var(--muted); }
+    .rev-stars { color: var(--yellow); letter-spacing: 2px; } .rev-head time { color: var(--muted); font-size: .88rem; margin-left: auto; }
+    .rev p { margin-top: 6px; color: #d9d0e6; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .rev-note { color: var(--muted); padding: 8px 0; }
+    .g-body h3 a { text-decoration: none; } .g-body h3 a:hover { color: var(--cyan); }
+    .g-body .g-actions .fav { padding: 0 14px; font-size: 1.1rem; } .g-actions .fav { padding: 0 16px; font-size: 1.15rem; }
+    /* ---------- À propos ---------- */
+    .about { max-width: 720px; padding-top: 28px; }
+    .about h1 { font-family: var(--display); font-weight: 600; font-size: clamp(1.9rem, 3.6vw, 2.8rem); line-height: 1.1; letter-spacing: -.03em; margin-bottom: 18px; }
+    .about .lead { font-size: 1.15rem; color: #e6def2; margin-bottom: 36px; max-width: 54ch; }
+    .about-list { display: grid; gap: 26px; margin-bottom: 40px; }
+    .about-list div { padding-left: 18px; border-left: 3px solid var(--cyan); }
+    .about-list dt { font-weight: 700; font-size: 1.08rem; margin-bottom: 4px; } .about-list dd { color: var(--muted); max-width: 56ch; }
+    @media (max-width: 860px) { .detail { grid-template-columns: 1fr; gap: 22px; } .reviews { margin-top: 40px; } .rev-head time { margin-left: 0; } }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
       .stage-list .on .pr { width: 100%; }
@@ -352,6 +386,7 @@
       <a class="logo" href="#jeux" data-go="jeux"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><defs><linearGradient id="vg1" x1="4" y1="4" x2="28" y2="28"><stop stop-color="#ffc247"/><stop offset=".5" stop-color="#ff7a3c"/><stop offset="1" stop-color="#b184ff"/></linearGradient></defs><path d="M16 3a13 13 0 1 1-13 13 9.5 9.5 0 0 1 9.5-9.5 6.5 6.5 0 0 1 6.5 6.5 3.5 3.5 0 0 1-3.5 3.5" stroke="url(#vg1)" stroke-width="3.2" stroke-linecap="round"/></svg><span>Vortex Games</span></a>
       <nav class="rail-nav" aria-label="Navigation principale">
         <button class="tab active" type="button" data-page="jeux"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg><span class="tl">Boutique</span></button>
+        <button class="tab" type="button" data-page="apropos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span class="tl">À propos</span></button>
         <button id="auth-btn" class="auth-btn" type="button"></button>
       </nav>
     </aside>
@@ -369,6 +404,20 @@
             <div class="chips" id="chips" role="group" aria-label="Filtrer par type"></div>
           </div>
           <div class="games" id="games"></div>
+        </section>
+        <section id="detail" class="page"></section>
+        <section id="apropos" class="page">
+          <div class="about">
+            <h1>À propos de Vortex Games</h1>
+            <p class="lead">Vortex Games est un studio indépendant de jeux vidéo. Nos jeux sont gratuits et se lancent directement dans le navigateur, sans téléchargement ni installation.</p>
+            <dl class="about-list">
+              <div><dt>Jouer tout de suite</dt><dd>Un clic sur « Jouer » et le jeu s'ouvre dans un nouvel onglet, sur ordinateur comme sur téléphone.</dd></div>
+              <div><dt>Un compte, tous les jeux</dt><dd>Avec un seul compte, tu gardes ta progression, tes favoris et ton profil sur tous tes appareils.</dd></div>
+              <div><dt>Des genres variés</dt><dd>De la course au tower defense, du battle royale aux échecs en 3D : <span id="ab-count">plusieurs jeux</span> à découvrir, et d'autres arrivent.</dd></div>
+              <div><dt>Fait avec les joueurs</dt><dd>Chaque jeu est conçu, programmé et testé en interne, puis amélioré au fil des retours. Tes notes et commentaires sur la page de chaque jeu nous aident à choisir les prochaines mises à jour.</dd></div>
+            </dl>
+            <a class="btn btn-play" href="#jeux">Voir tous les jeux</a>
+          </div>
         </section>
     <!-- ========== PAGE PROFIL ========== -->
     <section id="profil" class="page">
@@ -431,6 +480,9 @@
     const safeUrl = u => /^[\w\-]+(\/[\w\-]+)*\/?$/.test(String(u || "")) ? String(u) : "";
     const safeRepo = r => String(r || "").replace(/[^\w.\-]/g, "");
     let FAVS = new Set();   // jeux mis en favori par le compte connecté
+    let RATINGS = {};                       // jeu -> { m: moyenne, n: nombre d'avis }
+    const fmtAvg = m => String(m).replace(".", ",");
+    const rateHtml = repo => { const x = RATINGS[repo]; return x && x.n ? `<span class="rate" title="${x.n} avis"><b>★ ${fmtAvg(x.m)}</b> <small>(${x.n})</small></span>` : ""; };
     // Liens d'un jeu : « Jouer » (page du jeu) et « Code » (GitHub)
     const gameLinks = j => {
       const u = safeUrl(j.url);
@@ -438,7 +490,7 @@
     };
     const visibleGames = () => jeux.filter(j => j.visible !== false);
     let stageI = 0, query = "", tagFilter = "";
-    const actionsHtml = j => { const l = gameLinks(j); return `<div class="g-actions"><a class="btn btn-play" href="${l.play}" target="_blank" rel="noopener">▶ Jouer</a><a class="btn btn-ghost" href="${l.code}" target="_blank" rel="noopener" title="Voir le code sur GitHub" aria-label="Voir le code de ${esc(j.nom)}">&lt;/&gt;</a></div>`; };
+    const actionsHtml = (j, more) => { const l = gameLinks(j), repo = safeRepo(j.lien), fav = FAVS.has(repo); return `<div class="g-actions"><a class="btn btn-play" href="${l.play}" target="_blank" rel="noopener">▶ Jouer</a>${more ? `<a class="btn btn-ghost" href="#jeu-${repo}">Détails</a>` : ""}<button class="btn btn-ghost fav ${fav ? "on" : ""}" type="button" data-fav="${repo}" title="Ajouter aux favoris" aria-label="Favori">${fav ? "♥" : "♡"}</button><a class="btn btn-ghost" href="${l.code}" target="_blank" rel="noopener" title="Voir le code sur GitHub" aria-label="Voir le code de ${esc(j.nom)}">&lt;/&gt;</a></div>`; };
 
     // Vitrine : un jeu à la une, la liste à droite avance toute seule (la barre se remplit, puis le jeu suivant s'affiche)
     function renderStage() {
@@ -454,7 +506,7 @@
             <div class="tags">${(j.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>
             <h2>${esc(j.nom)}</h2>
             <p>${esc(j.texte)}</p>
-            ${actionsHtml(j)}
+            ${actionsHtml(j, true)}
           </div>
         </div>
         <ul class="stage-list">${vis.map((g, i) => `<li><button type="button" data-stage="${i}" class="${i === stageI ? "on" : ""}" ${i === stageI ? 'aria-current="true"' : ""}><img src="${esc(g.image)}" alt=""><span>${esc(g.nom)}</span>${i === stageI ? '<i class="pr"></i>' : ""}</button></li>`).join("")}</ul>`;
@@ -475,18 +527,19 @@
       if (tagFilter && !kinds.includes(tagFilter)) tagFilter = "";
       document.getElementById("chips").innerHTML = [["", "Tous"], ...kinds.map(k => [k, k])].map(([v, l]) => `<button type="button" class="chip" data-tag="${esc(v)}" aria-pressed="${v === tagFilter}">${esc(l)}</button>`).join("");
       const list = vis.filter(j => (!tagFilter || (j.tags || []).includes(tagFilter)) && (!q || [j.nom, j.texte, ...(j.tags || [])].join(" ").toLowerCase().includes(q)));
+      const ab = document.getElementById("ab-count"); if (ab) ab.textContent = vis.length + " jeux";
       document.getElementById("count").textContent = list.length + (list.length > 1 ? " jeux" : " jeu");
       document.getElementById("games").innerHTML = list.length ? list.map(j => {
         const l = gameLinks(j);
         return `
       <article class="game visible" style="--glow:${safeGlow(j.glow)}">
-        <a class="cover" href="${l.play}" target="_blank" rel="noopener" aria-label="Jouer à ${esc(j.nom)}" tabindex="-1">
+        <a class="cover" href="#jeu-${safeRepo(j.lien)}" aria-label="Voir la fiche de ${esc(j.nom)}" tabindex="-1">
           ${j.nouveau ? '<span class="new">Nouveau</span>' : ""}
           <img src="${esc(j.image)}" alt="Capture du jeu ${esc(j.nom)}" loading="lazy">
         </a>
         <div class="g-body">
-          <h3>${esc(j.nom)}</h3>
-          <p class="g-tags">${(j.tags || []).map(esc).join(", ")}</p>
+          <h3><a href="#jeu-${safeRepo(j.lien)}">${esc(j.nom)}</a></h3>
+          <p class="g-tags">${rateHtml(safeRepo(j.lien))}${(j.tags || []).map(esc).join(", ")}</p>
           <p class="g-text">${esc(j.texte)}</p>
           ${actionsHtml(j)}
         </div>
@@ -501,6 +554,122 @@
       renderGames();
     });
     renderGames();
+
+    // ===== Page détail d'un jeu + notes et commentaires =====
+    // Les avis sont dans la table « reviews » de Supabase (à créer avec supabase-avis.sql). Tant qu'elle n'existe pas, la page le dit.
+    let curGame = null, myStars = 0, revs = null;
+    const starsTxt = n => "★".repeat(n) + "☆".repeat(5 - n);
+    const gameBySlug = s => jeux.find(j => j.visible !== false && safeRepo(j.lien) === s);
+
+    async function loadRatings() {
+      const r = await sb("/rest/v1/game_ratings?select=game,moyenne,avis", {}, false).catch(() => null);
+      if (!r || !r.ok || !Array.isArray(r.j)) return;
+      RATINGS = {}; r.j.forEach(x => { RATINGS[x.game] = { m: x.moyenne, n: x.avis }; });
+      renderGames();
+    }
+
+    function openGame(slug) {
+      const j = gameBySlug(slug);
+      if (!j) { show("jeux"); return; }
+      curGame = j; revs = null; myStars = 0;
+      const repo = safeRepo(j.lien), l = gameLinks(j), fav = FAVS.has(repo);
+      document.getElementById("detail").style.setProperty("--glow", safeGlow(j.glow));
+      document.getElementById("detail").innerHTML = `
+        <a class="back" href="#jeux">← Boutique</a>
+        <div class="detail">
+          <div class="detail-cover"><img src="${esc(j.image)}" alt="Capture du jeu ${esc(j.nom)}"></div>
+          <div class="detail-side">
+            <div class="tags">${(j.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>
+            <h1>${esc(j.nom)}</h1>
+            <p class="rate-line" id="rate-line"></p>
+            <p class="detail-text">${esc(j.texte)}</p>
+            <div class="g-actions big">
+              <a class="btn btn-play" href="${l.play}" target="_blank" rel="noopener">▶ Jouer maintenant</a>
+              <button class="btn btn-ghost fav ${fav ? "on" : ""}" type="button" data-fav="${repo}" title="Ajouter aux favoris" aria-label="Favori">${fav ? "♥" : "♡"}</button>
+              <a class="btn btn-ghost" href="${l.code}" target="_blank" rel="noopener" title="Voir le code sur GitHub" aria-label="Voir le code de ${esc(j.nom)}">&lt;/&gt;</a>
+            </div>
+          </div>
+        </div>
+        <section class="reviews" aria-labelledby="rev-title">
+          <h2 id="rev-title">Avis des joueurs</h2>
+          <div id="rev-form-box"></div>
+          <div id="rev-list" class="rev-list"><p class="rev-note">Chargement des avis…</p></div>
+        </section>`;
+      show("detail");
+      document.title = j.nom + " – Vortex Games";
+      loadReviews();
+    }
+
+    async function loadReviews() {
+      const g = curGame; if (!g) return;
+      const repo = safeRepo(g.lien);
+      const r = await sb("/rest/v1/reviews?game=eq." + encodeURIComponent(repo) + "&select=id,user_id,pseudo,stars,comment,created_at&order=created_at.desc&limit=100", {}, false).catch(() => null);
+      if (curGame !== g) return;
+      if (!r || !r.ok || !Array.isArray(r.j)) { revs = null; paintReviews(r && r.status === 404 ? "Les avis arrivent bientôt sur Vortex Games." : "Impossible de charger les avis pour l'instant. Réessaie dans un moment."); return; }
+      revs = r.j;
+      const n = revs.length;
+      if (n) RATINGS[repo] = { m: Math.round(revs.reduce((s, x) => s + x.stars, 0) / n * 10) / 10, n }; else delete RATINGS[repo];
+      renderGames();
+      paintReviews();
+    }
+
+    function paintReviews(problem) {
+      const box = document.getElementById("rev-list"), fbox = document.getElementById("rev-form-box"), line = document.getElementById("rate-line");
+      if (!box || !curGame) return;
+      const repo = safeRepo(curGame.lien), x = RATINGS[repo];
+      if (line) line.innerHTML = x && x.n ? `<b>★ ${fmtAvg(x.m)}</b> sur 5 <small>· ${x.n} avis</small>` : '<small>Pas encore d\'avis</small>';
+      if (revs === null) { fbox.innerHTML = ""; box.innerHTML = `<p class="rev-note">${esc(problem || "Chargement des avis…")}</p>`; return; }
+      const mine = sess ? revs.find(r => r.user_id === sess.uid) : null;
+      if (!sess) fbox.innerHTML = '<div class="rev-login"><p>Connecte-toi pour noter ce jeu et laisser un commentaire.</p><button type="button" class="btn btn-ghost" id="rev-login">Se connecter</button></div>';
+      else {
+        if (!fbox.querySelector("#rev-form")) myStars = mine ? mine.stars : 0;
+        const keep = fbox.querySelector("#rev-text") ? fbox.querySelector("#rev-text").value : (mine ? mine.comment || "" : "");
+        fbox.innerHTML = `<form id="rev-form" autocomplete="off">
+          <div class="stars" role="radiogroup" aria-label="Ta note">${[1, 2, 3, 4, 5].map(i => `<button type="button" class="star ${i <= myStars ? "on" : ""}" data-s="${i}" role="radio" aria-checked="${i === myStars}" aria-label="${i} sur 5">★</button>`).join("")}</div>
+          <label class="sr-only" for="rev-text">Ton commentaire</label>
+          <textarea id="rev-text" maxlength="500" rows="3" placeholder="Ton avis sur le jeu (facultatif)">${esc(keep)}</textarea>
+          <div class="rev-actions"><button class="btn btn-play" type="submit">${mine ? "Modifier mon avis" : "Publier mon avis"}</button>${mine ? '<button class="btn btn-ghost" type="button" id="rev-del">Supprimer mon avis</button>' : ""}<span class="rev-msg" id="rev-msg" role="status"></span></div>
+        </form>`;
+      }
+      box.innerHTML = revs.length ? revs.map(r => `
+        <article class="rev">
+          <div class="rev-head"><b>${esc(r.pseudo || "Joueur")}</b>${sess && r.user_id === sess.uid ? ' <small>(toi)</small>' : ""}<span class="rev-stars" role="img" aria-label="${r.stars} sur 5">${starsTxt(r.stars)}</span><time datetime="${esc(r.created_at)}">${esc(new Date(r.created_at).toLocaleDateString("fr-FR"))}</time></div>
+          ${r.comment ? `<p>${esc(r.comment)}</p>` : ""}
+        </article>`).join("") : '<p class="rev-note">Aucun avis pour l\'instant. Sois le premier à donner le tien.</p>';
+    }
+
+    const detailEl = document.getElementById("detail");
+    detailEl.addEventListener("click", async e => {
+      if (e.target.id === "rev-login") { setMode("login"); showAuth(true); setMsg("auth-msg", "Connecte-toi pour laisser un avis.", ""); return; }
+      const s = e.target.closest(".star");
+      if (s) { myStars = +s.dataset.s; detailEl.querySelectorAll(".star").forEach(b => { const on = +b.dataset.s <= myStars; b.classList.toggle("on", on); b.setAttribute("aria-checked", String(+b.dataset.s === myStars)); }); return; }
+      if (e.target.id === "rev-del" && curGame && sess) {
+        const msg = document.getElementById("rev-msg"); msg.textContent = "Suppression…";
+        const r = await sb("/rest/v1/reviews?game=eq." + encodeURIComponent(safeRepo(curGame.lien)) + "&user_id=eq." + encodeURIComponent(sess.uid), { method: "DELETE" }).catch(() => ({ ok: false }));
+        if (!r.ok) { msg.textContent = "Impossible de supprimer ton avis. Réessaie."; return; }
+        myStars = 0; document.getElementById("rev-form-box").innerHTML = ""; await loadReviews();
+      }
+    });
+    detailEl.addEventListener("submit", async e => {
+      e.preventDefault(); if (e.target.id !== "rev-form" || !curGame || !sess) return;
+      const msg = document.getElementById("rev-msg"), btn = e.target.querySelector("button[type=submit]");
+      if (!myStars) { msg.textContent = "Choisis d'abord une note de 1 à 5 étoiles."; return; }
+      btn.disabled = true; msg.textContent = "Envoi…";
+      const comment = document.getElementById("rev-text").value.trim().slice(0, 500);
+      const r = await sb("/rest/v1/reviews?on_conflict=game,user_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ game: safeRepo(curGame.lien), stars: myStars, comment: comment || null }) }).catch(() => ({ ok: false }));
+      btn.disabled = false;
+      if (!r.ok) { msg.textContent = r.status === 404 ? "Les avis ne sont pas encore activés sur le site." : "Impossible d'enregistrer ton avis. Réessaie dans un moment."; return; }
+      document.getElementById("rev-form-box").innerHTML = ""; await loadReviews();
+      const m2 = document.getElementById("rev-msg"); if (m2) m2.textContent = "Ton avis est enregistré.";
+    });
+
+    // Adresse #jeu-nom-du-jeu : ouvre la fiche (les cartes pointent dessus)
+    function routeFromHash() {
+      const h = decodeURIComponent(location.hash.slice(1));
+      if (h.startsWith("jeu-")) { openGame(h.slice(4)); return; }
+      if (["profil", "jeux", "apropos"].includes(h) && !document.getElementById(h).classList.contains("active")) show(h);
+    }
+    addEventListener("hashchange", routeFromHash);
 
     // ----- Données modifiables depuis l'admin (data.json) : jeux, annonce, maintenance, GoatCounter -----
     let SITE = { banner: { on: false, text: "", emoji: "📢" }, maintenance: { on: false, text: "" }, gc: "" };
@@ -537,12 +706,12 @@
 
     // ----- Onglets -----
     function show(page) {
-      document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.page === page));
+      document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.page === (page === "detail" ? "jeux" : page)));
       document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === page));
       window.scrollTo({ top: 0, behavior: "smooth" });
       document.getElementById("auth-btn").classList.toggle("here", page === "profil");
       if (page === "profil") renderProfile();
-      history.replaceState(null, "", "#" + page);
+      if (page !== "detail") { history.replaceState(null, "", "#" + page); document.title = "Vortex Games – Jouer gratuitement dans le navigateur"; }
     }
     document.querySelectorAll("[data-page]").forEach(b => b.addEventListener("click", () => show(b.dataset.page)));
     document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", e => { e.preventDefault(); show(b.dataset.go); }));
@@ -614,6 +783,7 @@
       b.classList.toggle("on", !!sess);
       b.innerHTML = sess ? (sess.photo ? `<img class="auth-ph" src="${esc(sess.photo)}" alt="Ma photo" style="${ringCss(sess.color)}">` : `<i class="auth-ph ini" style="${ringCss(sess.color)}">${esc(((sess.pseudo || sess.email || "?").trim()[0] || "?").toUpperCase())}</i>`) + " <span>" + esc(sess.pseudo || (sess.email || "").split("@")[0]) + "</span>" : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Se connecter</span>`;
       if (!skipProfile && document.getElementById("profil").classList.contains("active")) renderProfile();
+      if (curGame && document.getElementById("detail").classList.contains("active")) paintReviews();
       document.querySelectorAll(".fav").forEach(el => { const on = FAVS.has(el.dataset.fav); el.classList.toggle("on", on); el.textContent = on ? "♥" : "♡"; });
     }
     // Photo, pseudo et couleur du compte : gardés dans la session pour le bouton du haut
@@ -1077,8 +1247,8 @@
     checkDecoy(); addEventListener("hashchange", checkDecoy);
 
     // Ouvre directement le CV si l'adresse finit par #cv
-    if (location.hash === "#profil") setTimeout(() => show("profil"), 0);
-    addEventListener("hashchange", () => { const h = location.hash.slice(1); if (["profil", "jeux"].includes(h) && !document.getElementById(h).classList.contains("active")) show(h); });
+    setTimeout(routeFromHash, 0);
+    loadRatings();
     document.getElementById("year").textContent = new Date().getFullYear();
   
 
