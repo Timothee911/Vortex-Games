@@ -290,6 +290,24 @@
     .btn.fav.on { color: var(--pink); border-color: rgba(177,132,255,.6); }
 
 
+    /* ---------- Avatar en haut à droite ---------- */
+    .top-av { margin-left: auto; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--text); cursor: pointer; display: grid; place-items: center; }
+    .top-av .auth-ph { width: 40px; height: 40px; margin: 0; box-shadow: 0 0 0 2px var(--ring, rgba(255,255,255,.28)); transition: transform .15s; }
+    .top-av:hover .auth-ph, .top-av:focus-visible .auth-ph { transform: scale(1.08); }
+    .top-av:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; border-radius: 50%; }
+    .top-av .guest { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--panel); box-shadow: 0 0 0 2px rgba(255,255,255,.18); }
+    .top-av .guest svg { width: 22px; height: 22px; }
+    .top-av.here .auth-ph, .top-av.here .guest { box-shadow: 0 0 0 2px var(--cyan); }
+    .pf-bio { margin-top: 8px; color: var(--text); line-height: 1.5; max-width: 60ch; }
+    .pf-rev { display: grid; gap: 10px; margin-top: 10px; }
+    .pf-rev a { display: block; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; color: inherit; text-decoration: none; }
+    .pf-rev a:hover { border-color: rgba(255,122,60,.5); }
+    .pf-rev b { display: block; margin-bottom: 4px; }
+    .pf-rev span { color: var(--yellow); letter-spacing: 2px; }
+    .pf-rev p { margin: 6px 0 0; color: var(--muted); font-size: .92rem; }
+    .pf-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .pf-pills span { padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: .85rem; color: var(--muted); }
+
     /* ---------- Application installable ---------- */
     .install { display: inline-flex; align-items: center; gap: 8px; flex: none; min-height: 42px; padding: 0 16px; border: 1px solid rgba(255,122,60,.55); border-radius: 999px; background: rgba(255,122,60,.14); color: var(--text); font: inherit; font-size: .9rem; font-weight: 700; cursor: pointer; }
     .install svg { width: 18px; height: 18px; }
@@ -434,6 +452,7 @@
         <a class="logo" href="#jeux" data-go="jeux"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><defs><linearGradient id="vg2" x1="4" y1="4" x2="28" y2="28"><stop stop-color="#ffc247"/><stop offset=".5" stop-color="#ff7a3c"/><stop offset="1" stop-color="#b184ff"/></linearGradient></defs><path d="M16 3a13 13 0 1 1-13 13 9.5 9.5 0 0 1 9.5-9.5 6.5 6.5 0 0 1 6.5 6.5 3.5 3.5 0 0 1-3.5 3.5" stroke="url(#vg2)" stroke-width="3.2" stroke-linecap="round"/></svg><span>Vortex</span></a>
         <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="sr-only">Rechercher un jeu</span><input id="q" type="search" placeholder="Rechercher un jeu" autocomplete="off"></label>
         <button id="install" class="install" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Installer l'appli</span></button>
+        <button id="top-av" class="top-av" type="button" aria-label="Mon profil"></button>
       </header>
       <main>
         <section id="jeux" class="page active">
@@ -759,12 +778,14 @@
       document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === page));
       window.scrollTo({ top: 0, behavior: "smooth" });
       document.getElementById("auth-btn").classList.toggle("here", page === "profil");
+      document.getElementById("top-av").classList.toggle("here", page === "profil");
       if (page === "profil") renderProfile();
       if (page !== "detail") { history.replaceState(null, "", "#" + page); document.title = "Vortex Games – Jouer gratuitement dans le navigateur"; }
     }
     document.querySelectorAll("[data-page]").forEach(b => b.addEventListener("click", () => show(b.dataset.page)));
     document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", e => { e.preventDefault(); show(b.dataset.go); }));
     revealGames();
+    document.getElementById("top-av").addEventListener("click", () => { if (sess) show("profil"); else { setMode("login"); showAuth(true); } });
 
     // ===== Comptes et base de données (Supabase) =====
     const SB = { url: "https://gpeuehflunscjwowkyma.supabase.co", key: "sb_publishable_u4Y9s0iCAMyfa_wTuZyexw_JxS9OLNa" };
@@ -831,6 +852,11 @@
       const b = A("auth-btn");
       b.classList.toggle("on", !!sess);
       b.innerHTML = sess ? (sess.photo ? `<img class="auth-ph" src="${esc(sess.photo)}" alt="Ma photo" style="${ringCss(sess.color)}">` : `<i class="auth-ph ini" style="${ringCss(sess.color)}">${esc(((sess.pseudo || sess.email || "?").trim()[0] || "?").toUpperCase())}</i>`) + " <span>" + esc(sess.pseudo || (sess.email || "").split("@")[0]) + "</span>" : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Se connecter</span>`;
+      const tv = A("top-av");
+      if (tv) {
+        tv.innerHTML = sess ? (sess.photo ? `<img class="auth-ph" src="${esc(sess.photo)}" alt="" style="${ringCss(sess.color)}">` : `<i class="auth-ph ini" style="${ringCss(sess.color)}">${esc(((sess.pseudo || sess.email || "?").trim()[0] || "?").toUpperCase())}</i>`) : `<span class="guest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>`;
+        tv.setAttribute("aria-label", sess ? "Mon profil : " + (sess.pseudo || "") : "Se connecter");
+      }
       if (!skipProfile && document.getElementById("profil").classList.contains("active")) renderProfile();
       if (curGame && document.getElementById("detail").classList.contains("active")) paintReviews();
       document.querySelectorAll(".fav").forEach(el => { const on = FAVS.has(el.dataset.fav); el.classList.toggle("on", on); el.textContent = on ? "♥" : "♡"; });
@@ -1129,9 +1155,10 @@
         return;
       }
       if (!PF) box.innerHTML = `<div class="pf-card pf-empty"><div>⏳</div><p>Chargement du profil…</p></div>`;
-      const d = await loadProfileData();
+      const [d, rvr] = await Promise.all([loadProfileData(), sb("/rest/v1/reviews?user_id=eq." + sess.uid + "&select=game,stars,comment,created_at&order=created_at.desc&limit=50").catch(() => null)]);
       if (!d) return renderProfile();
       PF = d;
+      const myRev = rvr && rvr.ok && Array.isArray(rvr.j) ? rvr.j : [];
       const m = d.meta, pseudo = m.pseudo || sess.pseudo || (sess.email || "").split("@")[0], photo = m.avatar_url || "", col = /^(#[0-9a-f]{6}|none)$/i.test(m.color || "") ? m.color : "";
       const visible = jeux.filter(j => j.visible !== false);
       const played = visible.filter(j => d.saves[gid(j)] && Object.keys(d.saves[gid(j)].data || {}).length);
@@ -1152,6 +1179,7 @@
             </div>
             <div style="flex:1;min-width:200px">
               <div class="pf-name">${esc(pseudo)}</div>
+              ${m.bio ? `<p class="pf-bio">${esc(m.bio)}</p>` : ""}
               <div class="pf-sub">${esc(d.user.email || "")} · membre depuis le ${esc(since)}</div>
               <span class="pf-rank">🏅 ${rk}</span>
               <div class="pf-progress" title="Jeux joués"><i style="width:${pct}%"></i></div>
@@ -1160,6 +1188,7 @@
           <p class="pf-msg" id="pf-msg-photo"></p>
           <form class="pf-form" id="pf-edit" style="margin-top:22px;padding-top:20px;border-top:1px solid var(--line)">
             <label>Pseudo<input id="pf-pseudo" maxlength="24" value="${esc(pseudo)}"></label>
+            <label>À propos de moi<textarea id="pf-bio" maxlength="140" rows="2" placeholder="Une phrase sur toi (facultatif)">${esc(m.bio || "")}</textarea></label>
             <label>Contour de l'avatar</label>
             <div class="pf-pick colors" id="pf-cols"><button type="button" data-col="none" class="no-ring ${col === "none" ? "on" : ""}" title="Sans contour" aria-label="Sans contour"></button>${PF_COLORS.map(c => `<button type="button" data-col="${c}" class="${c === col ? "on" : ""}" style="background:${c}" aria-label="Contour ${c}"></button>`).join("")}</div>
             <div><button class="pf-btn main" type="submit">💾 Enregistrer</button></div>
@@ -1170,6 +1199,7 @@
           <div class="pf-kpi"><b>${FAVS.size}</b><span>favoris</span></div>
           <div class="pf-kpi"><b>${got}/${bd.length}</b><span>succès</span></div>
           <div class="pf-kpi"><b>${Object.keys(d.saves).length}</b><span>sauvegardes en ligne</span></div>
+          <div class="pf-kpi"><b>${myRev.length}</b><span>avis écrits</span></div>
         </div>
         <div class="pf-card"><h3>🎮 Ma progression</h3><div class="pf-games">${visible.map(j => {
           const sv = d.saves[gid(j)], data = (sv && sv.data) || {}, has = Object.keys(data).length;
@@ -1181,6 +1211,7 @@
             ${has ? `<button class="pf-btn danger" data-reset="${gid(j)}" data-name="${esc(j.nom)}">🗑 Effacer</button>` : ""}</div></div>`;
         }).join("")}</div><p class="pf-msg" id="pf-msg-games"></p></div>
         <div class="pf-card"><h3>♥ Mes jeux favoris</h3>${FAVS.size ? `<div class="chips pf-favs">${jeux.filter(j => FAVS.has(safeRepo(j.lien))).map(j => `<a class="pf-btn" href="${base}/${safeRepo(j.lien)}/" target="_blank" rel="noopener">${esc(j.emoji)} ${esc(j.nom)}</a>`).join("")}</div>` : '<p class="pf-sub">Aucun favori pour l\'instant : clique sur ♡ sur une carte de jeu.</p>'}</div>
+        <div class="pf-card"><h3>⭐ Mes avis (${myRev.length})</h3>${myRev.length ? `<div class="pf-rev">${myRev.map(r => { const j = jeux.find(x => safeRepo(x.lien) === r.game); return `<a href="#jeu-${esc(r.game)}" data-open-game="${esc(r.game)}"><b>${esc(j ? j.nom : r.game)}</b><span>${"★".repeat(r.stars)}${"☆".repeat(5 - r.stars)}</span>${r.comment ? `<p>${esc(r.comment)}</p>` : ""}</a>`; }).join("")}</div>` : `<p class="pf-sub">Tu n'as pas encore donné d'avis. Ouvre la page d'un jeu pour mettre une note et un commentaire.</p>`}</div>
         <div class="pf-card"><h3>🏅 Mes succès (${got}/${bd.length})</h3><div class="pf-badges">${bd.map(b => `<div class="pf-badge ${b[3] ? "" : "off"}"><i>${b[0]}</i><b>${b[1]}</b><small>${b[2]}</small></div>`).join("")}</div></div>
         <div class="pf-row">
           <div class="pf-card"><h3>🔒 Changer de mot de passe</h3>
@@ -1188,6 +1219,12 @@
               <label>Nouveau mot de passe<input id="pf-p1" type="text" class="pwmask" minlength="8" autocomplete="off" data-lpignore="true" data-1p-ignore></label>
               <label>Confirmer<input id="pf-p2" type="text" class="pwmask" minlength="8" autocomplete="off" data-lpignore="true" data-1p-ignore></label>
               <div><button class="pf-btn main" type="submit">Changer</button></div><p class="pf-msg" id="pf-msg-pass"></p>
+            </form></div>
+          <div class="pf-card"><h3>✉️ Adresse e-mail</h3>
+            <form class="pf-form" id="pf-mail" autocomplete="off">
+              <label>Adresse actuelle<input value="${esc(d.user.email || "")}" disabled></label>
+              <label>Nouvelle adresse<input id="pf-newmail" type="email" autocomplete="off" required></label>
+              <div><button class="pf-btn main" type="submit">Changer</button></div><p class="pf-msg" id="pf-msg-mail"></p>
             </form></div>
           <div class="pf-card"><h3>⚙️ Mon compte</h3>
             <p class="pf-sub">Dernière connexion : ${esc(last)}</p>
@@ -1240,7 +1277,7 @@
         const pseudo = document.getElementById("pf-pseudo").value.trim();
         if (pseudo.length < 2 || pseudo.length > 24) return pfMsg("pf-msg-edit", "Le pseudo doit faire entre 2 et 24 caractères.", "err");
         pfMsg("pf-msg-edit", "Enregistrement…");
-        const r = await sb("/auth/v1/user", { method: "PUT", body: JSON.stringify({ data: { pseudo, bio: null, color: col } }) }).catch(() => ({ ok: false }));
+        const r = await sb("/auth/v1/user", { method: "PUT", body: JSON.stringify({ data: { pseudo, bio: document.getElementById("pf-bio").value.trim().slice(0, 140) || null, color: col } }) }).catch(() => ({ ok: false }));
         if (r.ok && sess) await sb("/rest/v1/profiles?on_conflict=id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ id: sess.uid, pseudo }) }).catch(() => {});
         if (!r.ok || !sess) return pfMsg("pf-msg-edit", r.status === 401 || r.status === 403 ? "Ta session a expiré : reconnecte-toi puis réessaie." : "Impossible d'enregistrer (erreur " + (r.status || "réseau") + ").", "err");
         sess.pseudo = pseudo; sess.color = col; SBS.set(sess); refreshAuthUI(true);
@@ -1256,6 +1293,17 @@
         const m = String((r.j && (r.j.msg || r.j.error_code || r.j.message)) || "").toLowerCase();
         pfMsg("pf-msg-pass", r.ok ? "Mot de passe changé ✅" : m.includes("same") ? "C'est déjà ton mot de passe actuel." : m.includes("reauth") ? "Pour des raisons de sécurité, déconnecte-toi puis reconnecte-toi avant de changer ton mot de passe." : "Impossible de changer le mot de passe (erreur " + (r.status || "réseau") + ").", r.ok ? "ok" : "err");
       };
+      document.getElementById("pf-mail").onsubmit = async e => {
+        e.preventDefault();
+        const em = document.getElementById("pf-newmail").value.trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return pfMsg("pf-msg-mail", "Cette adresse e-mail n'est pas valide.", "err");
+        pfMsg("pf-msg-mail", "Envoi…");
+        const r = await sb("/auth/v1/user", { method: "PUT", body: JSON.stringify({ email: em }) }).catch(() => ({ ok: false }));
+        const m = String((r.j && (r.j.msg || r.j.error_code || r.j.message)) || "").toLowerCase();
+        pfMsg("pf-msg-mail", r.ok ? "C'est presque fini : clique sur le lien reçu par e-mail pour confirmer la nouvelle adresse." : m.includes("already") || m.includes("exists") ? "Cette adresse est déjà utilisée par un autre compte." : m.includes("reauth") ? "Pour ta sécurité, déconnecte-toi puis reconnecte-toi avant de changer d'adresse." : "Impossible de changer l'adresse (erreur " + (r.status || "réseau") + ").", r.ok ? "ok" : "err");
+        if (r.ok) document.getElementById("pf-newmail").value = "";
+      };
+      document.querySelectorAll("[data-open-game]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); location.hash = "jeu-" + a.dataset.openGame; routeFromHash(); }));
       document.getElementById("pf-export").onclick = async () => {
         const fav = [...FAVS];
         const out = { compte: { email: d.user.email, pseudo: d.meta.pseudo, photo: d.meta.avatar_url || null, cree_le: d.user.created_at }, favoris: fav, sauvegardes: d.saves };
