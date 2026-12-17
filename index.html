@@ -298,6 +298,7 @@
     .top-av .guest { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--panel); box-shadow: 0 0 0 2px rgba(255,255,255,.18); }
     .top-av .guest svg { width: 22px; height: 22px; }
     .top-av.here .auth-ph, .top-av.here .guest { box-shadow: 0 0 0 2px var(--cyan); }
+    .pf-form[hidden] { display: none; }
     .pf-bio { margin-top: 8px; color: var(--text); line-height: 1.5; max-width: 60ch; }
     .pf-rev { display: grid; gap: 10px; margin-top: 10px; }
     .pf-rev a { display: block; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; color: inherit; text-decoration: none; }
@@ -1232,7 +1233,14 @@
               <button class="pf-btn" id="pf-export">⬇️ Télécharger mes données</button>
               <button class="pf-btn" id="pf-everywhere">📴 Me déconnecter de tous mes appareils</button>
               <button class="pf-btn danger" id="pf-logout">Se déconnecter</button>
-            </div><p class="pf-msg" id="pf-msg-acc"></p></div>
+              <button class="pf-btn danger" id="pf-delask" type="button">🗑 Supprimer mon compte</button>
+            </div><p class="pf-msg" id="pf-msg-acc"></p>
+            <form class="pf-form" id="pf-del" hidden style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
+              <p class="pf-sub" style="margin:0">Cette action est définitive : ton compte, ta progression, tes favoris, tes avis et ta photo seront effacés. Pour confirmer, tape <b>SUPPRIMER</b>.</p>
+              <input id="pf-delword" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="SUPPRIMER">
+              <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pf-btn danger" type="submit">Supprimer définitivement</button><button class="pf-btn" type="button" id="pf-delno">Annuler</button></div>
+              <p class="pf-msg" id="pf-msg-del"></p>
+            </form></div>
         </div>`;
       if (!CSS_MASK) box.querySelectorAll(".pwmask").forEach(i => { i.type = "password"; i.autocomplete = "new-password"; });
       bindProfile(d);
@@ -1316,6 +1324,22 @@
         A("auth-logout").click();
       };
       document.getElementById("pf-logout").onclick = () => A("auth-logout").click();
+      const delForm = document.getElementById("pf-del");
+      document.getElementById("pf-delask").onclick = () => { delForm.hidden = false; document.getElementById("pf-delword").focus(); };
+      document.getElementById("pf-delno").onclick = () => { delForm.hidden = true; document.getElementById("pf-delword").value = ""; pfMsg("pf-msg-del", ""); };
+      delForm.onsubmit = async e => {
+        e.preventDefault();
+        if (document.getElementById("pf-delword").value.trim().toUpperCase() !== "SUPPRIMER") return pfMsg("pf-msg-del", "Tape le mot SUPPRIMER pour confirmer.", "err");
+        pfMsg("pf-msg-del", "Suppression…");
+        await storage("DELETE").catch(() => {});                                   // la photo de profil
+        const r = await sb("/rest/v1/rpc/delete_my_account", { method: "POST", body: "{}" }).catch(() => ({ ok: false }));
+        const m = String((r.j && (r.j.message || r.j.msg)) || "").toLowerCase();
+        if (!r.ok) return pfMsg("pf-msg-del", r.status === 404 ? "La suppression n'est pas encore activée : lance le fichier supabase-compte.sql dans Supabase." : m.includes("ne peut pas") ? "Ce compte ne peut pas être supprimé." : "Impossible de supprimer le compte (erreur " + (r.status || "réseau") + ").", "err");
+        sess = null; SBS.set(null); FAVS = new Set();
+        clearAuthForm(true); authMode = "login"; hideVerify(); setMsg("auth-msg", ""); setMsg("auth-msg2", "");
+        refreshAuthUI(); show("jeux"); setMode("login"); showAuth(true);
+        setMsg("auth-msg", "Ton compte a été supprimé. À bientôt sur Vortex Games !", "ok");
+      };
       document.querySelectorAll("[data-reset]").forEach(b => b.onclick = async () => {
         if (!confirm("Effacer ta progression en ligne de « " + b.dataset.name + " » ? Le jeu repartira de zéro sur tous tes appareils. Cette action est définitive.")) return;
         const r = await sb("/rest/v1/saves?on_conflict=user_id,game", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ game: b.dataset.reset, data: {}, updated_at: new Date().toISOString() }) }).catch(() => ({ ok: false }));
