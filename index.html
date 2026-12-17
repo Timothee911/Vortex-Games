@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <!-- Sécurité : le site ne peut charger / contacter QUE ces adresses (bloque l'envoi de données vers un site pirate) -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://gc.zgo.at; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gpeuehflunscjwowkyma.supabase.co https://*.goatcounter.com; connect-src 'self' https://gpeuehflunscjwowkyma.supabase.co https://api.github.com https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -12,6 +12,12 @@
   <meta property="og:title" content="Vortex Games – Jouer gratuitement dans le navigateur">
   <meta property="og:description" content="Des jeux gratuits à lancer dans le navigateur, sans rien installer.">
   <meta property="og:image" content="img/stormdrop.jpg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#130f1d">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Vortex Games">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -283,6 +289,30 @@
     .pf-card, .a-card { background: var(--panel); }
     .btn.fav.on { color: var(--pink); border-color: rgba(177,132,255,.6); }
 
+
+    /* ---------- Application installable ---------- */
+    .install { display: inline-flex; align-items: center; gap: 8px; flex: none; min-height: 42px; padding: 0 16px; border: 1px solid rgba(255,122,60,.55); border-radius: 999px; background: rgba(255,122,60,.14); color: var(--text); font: inherit; font-size: .9rem; font-weight: 700; cursor: pointer; }
+    .install svg { width: 18px; height: 18px; }
+    .install:hover { background: rgba(255,122,60,.28); }
+    .install[hidden] { display: none; }
+    .ih { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 20px; background: rgba(10,7,16,.8); }
+    .ih[hidden] { display: none; }
+    .ih-box { width: min(420px, 100%); padding: 26px; border: 1px solid var(--line); border-radius: 20px; background: #1d1730; text-align: center; }
+    .ih-box h2 { margin: 0 0 10px; font-size: 1.2rem; }
+    .ih-box p { margin: 0 0 20px; color: var(--muted); line-height: 1.55; }
+    html { -webkit-tap-highlight-color: transparent; }
+    .top { padding-top: max(16px, env(safe-area-inset-top)); }
+    @media (display-mode: standalone) {
+      body { overscroll-behavior-y: none; -webkit-user-select: none; user-select: none; }
+      input, textarea, .reviews p { -webkit-user-select: text; user-select: text; }
+      .install { display: none !important; }
+    }
+    @media (max-width: 860px) {
+      .install span { display: none; }
+      .install { width: 42px; padding: 0; justify-content: center; }
+      .top { padding-top: max(12px, env(safe-area-inset-top)); }
+    }
+
     /* ---------- Téléphone : la barre latérale passe en bas ---------- */
     @media (max-width: 860px) {
       .shell { display: block; }
@@ -389,6 +419,7 @@
   </div>
   <div id="decoy" hidden><form id="decoy-form" autocomplete="off"><input id="decoy-code" type="text" class="pwmask" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore placeholder="Code"><button type="submit">Entrer</button></form><img src="img/gorille.jpg" alt=""></div>
   <div id="banner" hidden></div>
+  <div id="install-help" class="ih" hidden role="dialog" aria-modal="true" aria-labelledby="ih-t"><div class="ih-box"><h2 id="ih-t">Installer Vortex Games</h2><p id="ih-p"></p><button type="button" class="btn btn-play" id="ih-ok">Compris</button></div></div>
   <div id="maint" hidden><div class="mbox"><div style="font-size:3rem">🛠️</div><h2>Site en maintenance</h2><p id="maint-text"></p></div></div>
   <div class="shell">
     <aside class="rail">
@@ -402,6 +433,7 @@
       <header class="top">
         <a class="logo" href="#jeux" data-go="jeux"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><defs><linearGradient id="vg2" x1="4" y1="4" x2="28" y2="28"><stop stop-color="#ffc247"/><stop offset=".5" stop-color="#ff7a3c"/><stop offset="1" stop-color="#b184ff"/></linearGradient></defs><path d="M16 3a13 13 0 1 1-13 13 9.5 9.5 0 0 1 9.5-9.5 6.5 6.5 0 0 1 6.5 6.5 3.5 3.5 0 0 1-3.5 3.5" stroke="url(#vg2)" stroke-width="3.2" stroke-linecap="round"/></svg><span>Vortex</span></a>
         <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="sr-only">Rechercher un jeu</span><input id="q" type="search" placeholder="Rechercher un jeu" autocomplete="off"></label>
+        <button id="install" class="install" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Installer l'appli</span></button>
       </header>
       <main>
         <section id="jeux" class="page active">
@@ -1352,6 +1384,28 @@
       setInterval(() => { if (!SBS.get() && $("a-dash").style.display !== "none") leave(); }, 2000);
       $("a-ok").onclick = login; $("a-pw").onkeydown = e => { if (e.key === "Enter") login(); };
     })();
+  
+    /* ---------- Installer l'application ---------- */
+    (function () {
+      const btn = document.getElementById("install"), help = document.getElementById("install-help");
+      const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+      let deferred = null;
+      const ua = navigator.userAgent, ios = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const say = t => { document.getElementById("ih-p").textContent = t; help.hidden = false; };
+      if (standalone()) return;
+      window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; btn.hidden = false; });
+      window.addEventListener("appinstalled", () => { deferred = null; btn.hidden = true; });
+      if (ios) btn.hidden = false;
+      btn.addEventListener("click", async () => {
+        if (deferred) { deferred.prompt(); try { await deferred.userChoice; } catch (e) {} deferred = null; btn.hidden = true; return; }
+        say(ios ? "Touche le bouton Partager de Safari (le carré avec une flèche), puis « Sur l'écran d'accueil ». Vortex Games apparaît alors comme une appli." : "Ouvre le menu de ton navigateur, puis choisis « Installer l'application » ou « Ajouter à l'écran d'accueil ».");
+      });
+      document.getElementById("ih-ok").addEventListener("click", () => { help.hidden = true; });
+      help.addEventListener("click", e => { if (e.target === help) help.hidden = true; });
+    })();
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+    }
   </script>
 </body>
 </html>
