@@ -292,7 +292,18 @@
 
 
     /* ---------- Avatar en haut à droite ---------- */
-    .top-av { margin-left: auto; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--text); cursor: pointer; display: grid; place-items: center; }
+    .top-right { margin-left: auto; display: flex; align-items: center; gap: 10px; flex: none; }
+    .lang { position: relative; flex: none; }
+    .lang-btn { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--text); cursor: pointer; display: grid; place-items: center; transition: background .2s; }
+    .lang-btn svg { width: 24px; height: 24px; }
+    .lang-btn:hover, .lang-btn[aria-expanded="true"] { background: rgba(255,255,255,.09); }
+    .lang-btn:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+    .lang-menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 90; min-width: 188px; padding: 6px; background: var(--panel2); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 18px 44px rgba(0,0,0,.5); }
+    .lang-menu[hidden] { display: none; }
+    .lang-menu button { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 42px; padding: 0 12px; border: 0; border-radius: 10px; background: none; color: var(--text); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+    .lang-menu button:hover, .lang-menu button:focus-visible { background: rgba(255,255,255,.08); outline: none; }
+    .lang-menu button[aria-checked="true"]::after { content: "✓"; color: var(--yellow); font-weight: 800; }
+    .top-av { margin-left: 0; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--text); cursor: pointer; display: grid; place-items: center; }
     .top-av .auth-ph { width: 40px; height: 40px; margin: 0; box-shadow: 0 0 0 2px var(--ring, rgba(255,255,255,.28)); transition: transform .15s; }
     .top-av:hover .auth-ph, .top-av:focus-visible .auth-ph { transform: scale(1.08); }
     .top-av:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; border-radius: 50%; }
@@ -395,6 +406,11 @@
     .about-list div { padding-left: 18px; border-left: 3px solid var(--cyan); }
     .about-list dt { font-weight: 700; font-size: 1.08rem; margin-bottom: 4px; } .about-list dd { color: var(--muted); max-width: 56ch; }
     @media (max-width: 860px) { .detail { grid-template-columns: 1fr; gap: 22px; } .reviews { margin-top: 40px; } .rev-head time { margin-left: 0; } }
+    @media (max-width: 480px) {
+      .top { gap: 10px; padding-left: 12px; padding-right: 12px; }
+      .top .logo span { display: none; }
+      .top-right { gap: 4px; }
+    }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
       .stage-list .on .pr { width: 100%; }
@@ -452,8 +468,11 @@
       <header class="top">
         <a class="logo" href="#jeux" data-go="jeux"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><defs><linearGradient id="vg2" x1="4" y1="4" x2="28" y2="28"><stop stop-color="#ffc247"/><stop offset=".5" stop-color="#ff7a3c"/><stop offset="1" stop-color="#b184ff"/></linearGradient></defs><path d="M16 3a13 13 0 1 1-13 13 9.5 9.5 0 0 1 9.5-9.5 6.5 6.5 0 0 1 6.5 6.5 3.5 3.5 0 0 1-3.5 3.5" stroke="url(#vg2)" stroke-width="3.2" stroke-linecap="round"/></svg><span>Vortex</span></a>
         <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="sr-only">Rechercher un jeu</span><input id="q" type="search" placeholder="Rechercher un jeu" autocomplete="off"></label>
-        <button id="install" class="install" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Installer l'appli</span></button>
-        <button id="top-av" class="top-av" type="button" aria-label="Mon profil"></button>
+        <div class="top-right">
+          <div class="lang"><button id="lang-btn" class="lang-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Langue" title="Langue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M2.8 12h18.4M12 2.8c2.6 2.6 4 5.8 4 9.2s-1.4 6.6-4 9.2c-2.6-2.6-4-5.8-4-9.2s1.4-6.6 4-9.2z"/></svg></button><div id="lang-menu" class="lang-menu" role="menu" hidden></div></div>
+          <button id="install" class="install" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Installer l'appli</span></button>
+          <button id="top-av" class="top-av" type="button" aria-label="Mon profil"></button>
+        </div>
       </header>
       <main>
         <section id="jeux" class="page active">
@@ -500,6 +519,7 @@
     </div>
   </div>
 
+  <script src="i18n.js?v=1"></script>
   <script>
     const GITHUB_USER = "timothee911";
     const base = `https://${GITHUB_USER}.github.io`;
@@ -541,7 +561,9 @@
     const safeRepo = r => String(r || "").replace(/[^\w.\-]/g, "");
     let FAVS = new Set();   // jeux mis en favori par le compte connecté
     let RATINGS = {};                       // jeu -> { m: moyenne, n: nombre d'avis }
-    const fmtAvg = m => String(m).replace(".", ",");
+    const LOC = () => (window.VG ? VG.loc : "fr-FR");           // langue du site pour les dates et les nombres
+    const TT = s => (window.VG ? VG.t(s) : s);                  // traduit un texte des fenêtres alert / confirm
+    const fmtAvg = m => String(m).replace(".", window.VG ? VG.dec : ",");
     const rateHtml = repo => { const x = RATINGS[repo]; return x && x.n ? `<span class="rate" title="${x.n} avis"><b>★ ${fmtAvg(x.m)}</b> <small>(${x.n})</small></span>` : ""; };
     // Liens d'un jeu : « Jouer » (page du jeu)
     const gameLinks = j => {
@@ -565,7 +587,7 @@
           <div class="stage-info">
             <div class="tags">${(j.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>
             <h2>${esc(j.nom)}</h2>
-            <p>${esc(j.texte)}</p>
+            <p data-gt="${safeRepo(j.lien).toLowerCase()}">${esc(j.texte)}</p>
             ${actionsHtml(j, true)}
           </div>
         </div>
@@ -600,7 +622,7 @@
         <div class="g-body">
           <h3><a href="#jeu-${safeRepo(j.lien)}">${esc(j.nom)}</a></h3>
           <p class="g-tags">${rateHtml(safeRepo(j.lien))}${(j.tags || []).map(esc).join(", ")}</p>
-          <p class="g-text">${esc(j.texte)}</p>
+          <p class="g-text" data-gt="${safeRepo(j.lien).toLowerCase()}">${esc(j.texte)}</p>
           ${actionsHtml(j)}
         </div>
       </article>`;
@@ -652,7 +674,7 @@
             <div class="tags">${(j.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>
             <h1>${esc(j.nom)}</h1>
             <p class="rate-line" id="rate-line"></p>
-            <p class="detail-text">${esc(j.texte)}</p>
+            <p class="detail-text" data-gt="${repo.toLowerCase()}">${esc(j.texte)}</p>
             <div class="g-actions big">
               <a class="btn btn-play" href="${l.play}" target="_blank" rel="noopener">▶ Jouer maintenant</a>
               <button class="btn btn-ghost fav ${fav ? "on" : ""}" type="button" data-fav="${repo}" title="Ajouter aux favoris" aria-label="Favori">${fav ? "♥" : "♡"}</button>
@@ -702,7 +724,7 @@
       }
       box.innerHTML = revs.length ? revs.map(r => `
         <article class="rev">
-          <div class="rev-head"><b>${esc(r.pseudo || "Joueur")}</b>${sess && r.user_id === sess.uid ? ' <small>(toi)</small>' : ""}<span class="rev-stars" role="img" aria-label="${r.stars} sur 5">${starsTxt(r.stars)}</span><time datetime="${esc(r.created_at)}">${esc(new Date(r.created_at).toLocaleDateString("fr-FR"))}</time></div>
+          <div class="rev-head"><b>${esc(r.pseudo || "Joueur")}</b>${sess && r.user_id === sess.uid ? ' <small>(toi)</small>' : ""}<span class="rev-stars" role="img" aria-label="${r.stars} sur 5">${starsTxt(r.stars)}</span><time datetime="${esc(r.created_at)}">${esc(new Date(r.created_at).toLocaleDateString(LOC()))}</time></div>
           ${r.comment ? `<p>${esc(r.comment)}</p>` : ""}
         </article>`).join("") : '<p class="rev-note">Aucun avis pour l\'instant. Sois le premier à donner le tien.</p>';
     }
@@ -1039,7 +1061,7 @@
       const r = on
         ? await sb("/rest/v1/favorites?game=eq." + encodeURIComponent(g), { method: "DELETE" }).catch(() => ({ ok: false }))
         : await sb("/rest/v1/favorites", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ game: g }) }).catch(() => ({ ok: false }));
-      if (!r.ok) { on ? FAVS.add(g) : FAVS.delete(g); refreshAuthUI(); alert(frErr(r, "Impossible d'enregistrer le favori")); }
+      if (!r.ok) { on ? FAVS.add(g) : FAVS.delete(g); refreshAuthUI(); alert(TT(frErr(r, "Impossible d'enregistrer le favori"))); }
     });
     // Retour vers le jeu d'où on vient (lien « Se connecter sur Vortex Games » dans un jeu) : adresse ?retour=...#connexion
     function retourUrl() {
@@ -1093,7 +1115,7 @@
     }
     const PF_COLORS = ["#22e4ff", "#ff3d8b", "#a66bff", "#ffd23f", "#3dff9a", "#ff8a3d", "#5b7cff", "#e5e7f5"];
     const pj = t => { try { return typeof t === "string" ? JSON.parse(t) : t; } catch (e) { return null; } };
-    const nfmt = n => Number(n).toLocaleString("fr-FR");
+    const nfmt = n => Number(n).toLocaleString(LOC());
     // Ce qu'on sait lire dans la sauvegarde de chaque jeu
     const GAME_STATS = {
       "stormdrop": d => { const p = pj(d["stormdrop-profile"]); if (!p) return []; const c = p.career || {}; return [`Niveau ${p.level}`, `💎 ${nfmt(p.eclats)} Éclats`, `${c.matches || 0} parties`, `🏆 ${c.wins || 0} victoires`, `🎯 ${c.kills || 0} éliminations`]; },
@@ -1160,8 +1182,8 @@
       const played = visible.filter(j => d.saves[gid(j)] && Object.keys(d.saves[gid(j)].data || {}).length);
       const [rk, pct] = rank(played.length, visible.length);
       const bd = badges(d), got = bd.filter(b => b[3]).length;
-      const since = d.user.created_at ? new Date(d.user.created_at).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "—";
-      const last = d.user.last_sign_in_at ? new Date(d.user.last_sign_in_at).toLocaleString("fr-FR") : "—";
+      const since = d.user.created_at ? new Date(d.user.created_at).toLocaleDateString(LOC(), { day: "numeric", month: "long", year: "numeric" }) : "—";
+      const last = d.user.last_sign_in_at ? new Date(d.user.last_sign_in_at).toLocaleString(LOC()) : "—";
       box.innerHTML = `
         <div class="pf-card">
           <div class="pf-hero">
@@ -1201,7 +1223,7 @@
           const sv = d.saves[gid(j)], data = (sv && sv.data) || {}, has = Object.keys(data).length;
           const chips = has ? (GAME_STATS[gid(j)] ? GAME_STATS[gid(j)](data) : []).filter(Boolean) : [];
           return `<div class="pf-game"><div class="top"><i>${esc(j.emoji)}</i>${esc(j.nom)}${FAVS.has(safeRepo(j.lien)) ? ' <span style="color:var(--pink)">♥</span>' : ""}</div>
-            ${has ? `<div class="chips">${chips.map(c => `<span>${esc(c)}</span>`).join("") || "<span>Progression sauvegardée</span>"}</div><div class="when">Sauvegardé le ${esc(new Date(sv.updated_at).toLocaleString("fr-FR"))}</div>`
+            ${has ? `<div class="chips">${chips.map(c => `<span>${esc(c)}</span>`).join("") || "<span>Progression sauvegardée</span>"}</div><div class="when">Sauvegardé le ${esc(new Date(sv.updated_at).toLocaleString(LOC()))}</div>`
                   : `<div class="when">Pas encore joué avec ton compte</div>`}
             <div class="acts"><a class="pf-btn main" href="${base}/${safeRepo(j.lien)}/" target="_blank" rel="noopener">▶ Jouer</a>
             ${has ? `<button class="pf-btn danger" data-reset="${gid(j)}" data-name="${esc(j.nom)}">🗑 Effacer</button>` : ""}</div></div>`;
@@ -1269,7 +1291,7 @@
       if (!window.__pfMenuClose) { window.__pfMenuClose = true; document.addEventListener("click", e => { const m = document.getElementById("pf-menu"); if (m && !m.hidden && !e.target.closest(".pf-avwrap")) { m.hidden = true; document.getElementById("pf-plus").setAttribute("aria-expanded", false); } }); document.addEventListener("keydown", e => { const m = document.getElementById("pf-menu"); if (e.key === "Escape" && m && !m.hidden) { m.hidden = true; document.getElementById("pf-plus").setAttribute("aria-expanded", false); } }); }
       const np = document.getElementById("pf-nophoto");
       if (np) np.onclick = async () => {
-        if (!confirm("Retirer ta photo de profil ?")) return;
+        if (!confirm(TT("Retirer ta photo de profil ?"))) return;
         await storage("DELETE").catch(() => {});
         await saveMeta({ avatar_url: "" });
         sess.photo = ""; SBS.set(sess); refreshAuthUI(true); await renderProfile(); pfMsg("pf-msg-photo", "Photo retirée.", "ok");
@@ -1314,7 +1336,7 @@
         pfMsg("pf-msg-acc", "Fichier téléchargé.", "ok");
       };
       document.getElementById("pf-everywhere").onclick = async () => {
-        if (!confirm("Te déconnecter de tous tes appareils (ordinateur, téléphone…) ?")) return;
+        if (!confirm(TT("Te déconnecter de tous tes appareils (ordinateur, téléphone…) ?"))) return;
         await sb("/auth/v1/logout?scope=global", { method: "POST" }).catch(() => {});
         A("auth-logout").click();
       };
@@ -1324,7 +1346,7 @@
       document.getElementById("pf-delno").onclick = () => { delForm.hidden = true; document.getElementById("pf-delword").value = ""; pfMsg("pf-msg-del", ""); };
       delForm.onsubmit = async e => {
         e.preventDefault();
-        if (document.getElementById("pf-delword").value.trim().toUpperCase() !== "SUPPRIMER") return pfMsg("pf-msg-del", "Tape le mot SUPPRIMER pour confirmer.", "err");
+        if (!["SUPPRIMER", "DELETE", "ELIMINAR", "LÖSCHEN", "ELIMINA"].includes(document.getElementById("pf-delword").value.trim().toUpperCase())) return pfMsg("pf-msg-del", "Tape le mot SUPPRIMER pour confirmer.", "err");
         pfMsg("pf-msg-del", "Suppression…");
         await storage("DELETE").catch(() => {});                                   // la photo de profil
         const r = await sb("/rest/v1/rpc/delete_my_account", { method: "POST", body: "{}" }).catch(() => ({ ok: false }));
@@ -1336,7 +1358,7 @@
         setMsg("auth-msg", "Ton compte a été supprimé. À bientôt sur Vortex Games !", "ok");
       };
       document.querySelectorAll("[data-reset]").forEach(b => b.onclick = async () => {
-        if (!confirm("Effacer ta progression en ligne de « " + b.dataset.name + " » ? Le jeu repartira de zéro sur tous tes appareils. Cette action est définitive.")) return;
+        if (!confirm(TT("Effacer ta progression en ligne de « " + b.dataset.name + " » ? Le jeu repartira de zéro sur tous tes appareils. Cette action est définitive."))) return;
         const r = await sb("/rest/v1/saves?on_conflict=user_id,game", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ game: b.dataset.reset, data: {}, updated_at: new Date().toISOString() }) }).catch(() => ({ ok: false }));
         if (r.ok) renderProfile();   // au prochain lancement, le jeu reprend la sauvegarde vide et repart de zéro
         else pfMsg("pf-msg-games", "Impossible d'effacer (erreur " + (r.status || "réseau") + ").", "err");
@@ -1442,7 +1464,7 @@
           if (!r.ok || !Array.isArray(r.j) || $("a-dash").style.display === "none") return;
           const d = document.createElement("details"); d.className = "a-journal";
           d.innerHTML = "<summary>🛡️ Journal du serveur (" + r.j.filter(x => !x.ok).length + " essai(s) refusé(s))</summary><ul>" + r.j.map(x =>
-            "<li>" + (x.ok ? "✅" : "⛔") + " " + esc(new Date(x.at).toLocaleString("fr-FR")) + " — " + esc(x.motif) + (x.admin ? "" : " — " + esc(x.email || "compte inconnu")) + "</li>").join("") + "</ul>";
+            "<li>" + (x.ok ? "✅" : "⛔") + " " + esc(new Date(x.at).toLocaleString(LOC())) + " — " + esc(x.motif) + (x.admin ? "" : " — " + esc(x.email || "compte inconnu")) + "</li>").join("") + "</ul>";
           $("a-dash").appendChild(d);
         }).catch(() => {});
         clearTimeout(idle); idle = setTimeout(leave, 10 * 60 * 1000);   // déconnexion automatique après 10 min
@@ -1452,6 +1474,12 @@
       $("a-ok").onclick = login; $("a-pw").onkeydown = e => { if (e.key === "Enter") login(); };
     })();
   
+    /* ---------- Changement de langue : on redessine ce qui contient des dates, des nombres ou des notes ---------- */
+    if (window.VG) VG.onchange = () => {
+      renderGames();
+      if (curGame && document.getElementById("detail").classList.contains("active")) paintReviews();
+      if (document.getElementById("profil").classList.contains("active")) renderProfile();
+    };
     /* ---------- Installer l'application ---------- */
     (function () {
       const btn = document.getElementById("install"), help = document.getElementById("install-help");

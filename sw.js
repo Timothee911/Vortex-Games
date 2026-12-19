@@ -1,7 +1,7 @@
 /* Vortex Games : service worker. Il garde la boutique en mémoire pour qu'elle s'ouvre vite, même avec une mauvaise connexion.
    Les jeux et la base de données (comptes, avis) ne passent jamais par ici : ils restent toujours en direct. */
-const VERSION = 'vortex-v2';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'favicon.svg', 'tim-account.js', 'data.json', 'icons/icon-192.png', 'icons/icon-512.png'];
+const VERSION = 'vortex-v3';
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'favicon.svg', 'i18n.js', 'tim-account.js', 'data.json', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL).catch(() => {})).then(() => self.skipWaiting()));
