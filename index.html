@@ -445,7 +445,6 @@
       <a class="logo" href="#jeux" data-go="jeux"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><defs><linearGradient id="vg1" x1="4" y1="4" x2="28" y2="28"><stop stop-color="#ffc247"/><stop offset=".5" stop-color="#ff7a3c"/><stop offset="1" stop-color="#b184ff"/></linearGradient></defs><path d="M16 3a13 13 0 1 1-13 13 9.5 9.5 0 0 1 9.5-9.5 6.5 6.5 0 0 1 6.5 6.5 3.5 3.5 0 0 1-3.5 3.5" stroke="url(#vg1)" stroke-width="3.2" stroke-linecap="round"/></svg><span>Vortex Games</span></a>
       <nav class="rail-nav" aria-label="Navigation principale">
         <button class="tab active" type="button" data-page="jeux"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg><span class="tl">Boutique</span></button>
-        <button id="auth-btn" class="auth-btn" type="button"></button>
       </nav>
     </aside>
     <div class="content">
@@ -778,7 +777,6 @@
       document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.page === (page === "detail" ? "jeux" : page)));
       document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === page));
       window.scrollTo({ top: 0, behavior: "smooth" });
-      document.getElementById("auth-btn").classList.toggle("here", page === "profil");
       document.getElementById("top-av").classList.toggle("here", page === "profil");
       if (page === "profil") renderProfile();
       if (page !== "detail") { history.replaceState(null, "", "#" + page); document.title = "Vortex Games – Jouer gratuitement dans le navigateur"; }
@@ -850,9 +848,6 @@
     let authMode = "login";
 
     function refreshAuthUI(skipProfile) {
-      const b = A("auth-btn");
-      b.classList.toggle("on", !!sess);
-      b.innerHTML = sess ? (sess.photo ? `<img class="auth-ph" src="${esc(sess.photo)}" alt="Ma photo" style="${ringCss(sess.color)}">` : `<i class="auth-ph ini" style="${ringCss(sess.color)}">${esc(((sess.pseudo || sess.email || "?").trim()[0] || "?").toUpperCase())}</i>`) + " <span>" + esc(sess.pseudo || (sess.email || "").split("@")[0]) + "</span>" : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Se connecter</span>`;
       const tv = A("top-av");
       if (tv) {
         tv.innerHTML = sess ? (sess.photo ? `<img class="auth-ph" src="${esc(sess.photo)}" alt="" style="${ringCss(sess.color)}">` : `<i class="auth-ph ini" style="${ringCss(sess.color)}">${esc(((sess.pseudo || sess.email || "?").trim()[0] || "?").toUpperCase())}</i>`) : `<span class="guest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>`;
@@ -919,7 +914,6 @@
       b.setAttribute("aria-label", show ? "Masquer le mot de passe" : "Afficher le mot de passe"); i.focus();
     }));
     // Connecté ou non : le bouton du haut ouvre toujours la page Profil (déconnecté, elle propose de se connecter)
-    A("auth-btn").onclick = () => { showAuth(false); show("profil"); };
     A("auth-x").onclick = () => showAuth(false);
     A("auth").addEventListener("click", e => { if (e.target === A("auth")) showAuth(false); });
     addEventListener("keydown", e => { if (e.key === "Escape" && !A("auth").hidden) showAuth(false); });
