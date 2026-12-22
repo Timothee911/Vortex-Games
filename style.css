@@ -227,6 +227,11 @@ select{height:44px;border-radius:6px;border:1px solid var(--line);background:var
 .pts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 34px}.pts li{padding:14px 0;border-top:1px solid var(--line)}
 .colle{display:none}
 
+/* installer l'application : visible seulement si c'est possible */
+.inst{display:none}.installable .b.inst{display:inline-flex}.installable .ico.inst{display:grid}.installable .bas .inst{display:inline-block}
+@media(max-width:900px){.installable .bar .ico.inst{display:none}}
+#inst{width:min(460px,calc(100vw - 32px));margin:auto;border-radius:12px;padding:28px}#inst[open]{animation:monte .28s cubic-bezier(.2,.8,.2,1)}#inst h2{font-size:27px}#inst p{margin:14px 0 24px}
+
 /* langue, compte, avis */
 .lang{position:relative}
 #lang-menu{position:absolute;right:0;top:54px;min-width:180px;padding:6px;border-radius:8px;background:var(--bg);color:var(--ink);box-shadow:0 0 0 1px var(--line),0 18px 44px -12px rgba(10,6,16,.4)}

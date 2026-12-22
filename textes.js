@@ -35,6 +35,7 @@ VG.add([
 ['Bibliothèque', 'Library', 'Biblioteca', 'Bibliothek', 'Libreria'],
 ['Confidentialité', 'Privacy', 'Privacidad', 'Datenschutz', 'Privacy'],
 ['Installer l’application', 'Install the app', 'Instalar la aplicación', 'App installieren', 'Installa l’app'],
+['Vortex Games est installé', 'Vortex Games is installed', 'Vortex Games está instalado', 'Vortex Games ist installiert', 'Vortex Games è installato'],
 ['Revenir en haut', 'Back to top', 'Volver arriba', 'Nach oben', 'Torna su'],
 ['Encore des jeux', 'More games', 'Más juegos', 'Weitere Spiele', 'Altri giochi'],
 ['Des jeux gratuits à lancer dans le navigateur.', 'Free games you play in your browser.', 'Juegos gratis para jugar en el navegador.', 'Kostenlose Spiele direkt im Browser.', 'Giochi gratis da avviare nel browser.'],

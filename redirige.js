@@ -1,6 +1,7 @@
 /* Liens de compte (confirmation d'e-mail, mot de passe oublié, connexion depuis un jeu, profil…) : ils passent par compte.html. */
 (function () {
   if (top !== self) try { top.location = self.location.href; } catch (e) { document.documentElement.style.display = 'none'; }
+  addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.invitation = e; });   // pour le bouton Installer
   function trie() {
     var h = location.hash.slice(1);
     if (!h) return;

@@ -50,7 +50,7 @@ const P = {
   accueil: () => { const une = UNE.filter(par), envies = ENVIES.filter(e => par(e[1])), film = par('nfs'); return `
   <section class="une" id="une">${une.map((id, n) => `<div class="im ${n ? '' : 'on'}">${hero(par(id), '', !n)}</div>`).join('')}
     <div class="w"><h1>Des jeux à lancer tout de suite</h1>
-      <div class="act"><a class="b" href="#jeux">Découvrir les jeux</a><a class="b b2" href="#store">Ouvrir le Store</a></div>
+      <div class="act"><a class="b" href="#jeux">Découvrir les jeux</a><a class="b b2" href="#store">Ouvrir le Store</a><button class="b b2 inst" type="button" data-installe>${ic('installe')}Installer l’application</button></div>
       <div class="choix">${une.map((id, n) => `<button type="button" class="${n ? '' : 'on'}"><i></i><span>${par(id).nom}<small>${par(id).genre}</small></span></button>`).join('')}</div></div></section>
   <section class="sec w envies"><div><h2>Tu as envie de quoi ?</h2><ul>${envies.map((e, n) => `<li><button type="button" data-envie="${n}" class="${n ? '' : 'on'}"><b>${e[0]}</b><span><em>${e[2]}</em></span></button></li>`).join('')}</ul></div>
     <div class="scene">${envies.map((e, n) => { const j = par(e[1]); return `<a href="#jeu-${j.id}" class="${n ? '' : 'on'}" ${n ? 'tabindex="-1"' : ''}><img src="${img(j.id + '-hero-s')}" style="object-position:${j.pos}" alt="" loading="lazy"><span><b>${j.nom}</b><em class="ln" style="font-style:normal">Voir le jeu</em></span></a>`; }).join('')}</div></section>
@@ -126,7 +126,7 @@ function cadre(site, ici) {
   const st = site === 'store', cur = h => h === ici ? 'aria-current="page"' : '';
   if (document.body.dataset.site !== site || !$('#bar').innerHTML) {
     document.body.dataset.site = site;
-    $('#bar').innerHTML = `<div><a class="logo" href="#${st ? 'store' : 'accueil'}">${ic('logo')}<span>Vortex Games${st ? ' <em>Store</em>' : ''}</span></a><nav class="nav" aria-label="Menu principal"><i></i>${MENU[site].map(m => `<a href="#${m[0]}">${m[1]}</a>`).join('')}</nav><button class="cherche" type="button" id="ouvre" aria-label="Rechercher">${ic('loupe')}<span>Rechercher</span></button><div class="lang"><button id="lang-btn" class="ico" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Langue">${ic('globe')}</button><div id="lang-menu" role="menu" hidden></div></div><a class="ico" id="moi" href="#compte" aria-label="Compte">${ic('profil')}</a><a class="b ${st ? 'b2' : ''}" href="#${st ? 'accueil' : 'store'}">${st ? 'Vortex Games' : 'Ouvrir le Store'}</a></div>`;
+    $('#bar').innerHTML = `<div><a class="logo" href="#${st ? 'store' : 'accueil'}">${ic('logo')}<span>Vortex Games${st ? ' <em>Store</em>' : ''}</span></a><nav class="nav" aria-label="Menu principal"><i></i>${MENU[site].map(m => `<a href="#${m[0]}">${m[1]}</a>`).join('')}</nav><button class="cherche" type="button" id="ouvre" aria-label="Rechercher">${ic('loupe')}<span>Rechercher</span></button>${st ? '' : `<button class="ico inst" type="button" data-installe aria-label="Installer l’application" title="Installer l’application">${ic('installe')}</button>`}<div class="lang"><button id="lang-btn" class="ico" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Langue">${ic('globe')}</button><div id="lang-menu" role="menu" hidden></div></div><a class="ico" id="moi" href="#compte" aria-label="Compte">${ic('profil')}</a><a class="b ${st ? 'b2' : ''}" href="#${st ? 'accueil' : 'store'}">${st ? 'Vortex Games' : 'Ouvrir le Store'}</a></div>`;
     $('#ouvre').onclick = ouvrir; if (window.VG) VG.menu(); moi();
     const t = st ? [...MENU.store, ['accueil', 'Vortex', 'maison']] : [['accueil', 'Accueil', 'maison'], ...MENU.main.filter(m => m[2]), ['store', 'Store', 'sac']];
     $('#tabs').innerHTML = t.map(m => `<a href="#${m[0]}">${ic(m[2])}${m[1]}</a>`).join('');
@@ -141,7 +141,7 @@ const li = l => `<ul>${l.map(x => `<li><a href="#${x[0]}">${x[1]}</a></li>`).joi
 $('#pied').innerHTML = `<div class="w"><div class="cols"><div><a class="logo" href="#accueil">${ic('logo')}Vortex Games</a><p>Des jeux gratuits à lancer dans le navigateur.</p></div>
   <div><h3>Jeux</h3>${li(JEUX.slice(0, 4).map(j => ['jeu-' + j.id, j.nom]))}</div><div><h3>Encore des jeux</h3>${li(JEUX.slice(4).map(j => ['jeu-' + j.id, j.nom]))}</div>
   <div><h3>Store</h3>${li([['store', 'Découvrir'], ['store-parcourir', 'Parcourir'], ['store-bibliotheque', 'Bibliothèque']])}</div><div><h3>Vortex Games</h3>${li([['apropos', 'À propos'], ['actus', 'Actualités'], ['aide', 'Aide'], ['compte', 'Compte']])}</div></div>
-  <div class="bas"><span>© ${new Date().getFullYear()} Vortex Games</span><a href="#confidentialite">Confidentialité</a><button type="button" id="install" hidden>Installer l’application</button><button type="button" id="remonte">Revenir en haut</button></div></div>`;
+  <div class="bas"><span>© ${new Date().getFullYear()} Vortex Games</span><a href="#confidentialite">Confidentialité</a><button type="button" class="inst" data-installe>Installer l’application</button><button type="button" id="remonte">Revenir en haut</button></div></div>`;
 $('#remonte').onclick = () => scrollTo({ top: 0, behavior: calme ? 'auto' : 'smooth' });
 
 /* ---------- navigation ---------- */
@@ -331,10 +331,20 @@ async function reglages() {
 
 /* ---------- installer l'application (site principal) ---------- */
 if (MODE === 'main') {
-  let inv = null; const b = $('#install');
-  addEventListener('beforeinstallprompt', e => { e.preventDefault(); inv = e; b.hidden = false; });
-  addEventListener('appinstalled', () => { b.hidden = true; });
-  b.onclick = async () => { if (!inv) return; inv.prompt(); await inv.userChoice.catch(() => {}); inv = null; b.hidden = true; };
+  // redirige.js garde l'invitation du navigateur si elle arrive avant ce fichier
+  const dejaAppli = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const visible = v => document.body.classList.toggle('installable', v);
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  visible(!dejaAppli);
+  addEventListener('appinstalled', () => { window.invitation = null; visible(false); dire('Vortex Games est installé'); });
+  document.addEventListener('click', async e => {
+    if (!e.target.closest('[data-installe]')) return;
+    const inv = window.invitation;
+    if (inv) { window.invitation = null; inv.prompt(); await inv.userChoice.catch(() => {}); return; }
+    $('#inst-t').textContent = ios ? "Touche le bouton Partager de Safari (le carré avec une flèche), puis « Sur l'écran d'accueil ». Vortex Games apparaît alors comme une appli." : "Ouvre le menu de ton navigateur, puis choisis « Installer l'application » ou « Ajouter à l'écran d'accueil ».";
+    $('#inst').showModal();
+  });
+  $('#inst').onclick = e => { if (e.target.id === 'inst') e.target.close(); };
   if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
 if (window.VG) VG.onchange = () => { const y = scrollY; dessine(); scrollTo({ top: y, behavior: 'instant' }); trait($('.nav [aria-current]')); };
