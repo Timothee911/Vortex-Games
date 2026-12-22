@@ -515,6 +515,8 @@
     menu.innerHTML = LANGS.map(l => `<button type="button" role="menuitemradio" data-lang="${l[0]}" lang="${l[0]}" translate="no" aria-checked="false">${l[1]}</button>`).join("");
     btn.addEventListener("click", e => { e.stopPropagation(); setOpen(menu.hidden); if (!menu.hidden) { const on = menu.querySelector('[aria-checked="true"]'); if (on) on.focus(); } });
     menu.addEventListener("click", e => { const b = e.target.closest("[data-lang]"); if (!b) return; setOpen(false); btn.focus(); VG.set(b.dataset.lang); });
+    if (build.fait) { paintMenu(); return; }   // le menu peut être reconstruit : ces écouteurs ne se posent qu'une fois
+    build.fait = true;
     document.addEventListener("click", e => { if (!menu.hidden && !e.target.closest(".lang")) setOpen(false); });
     document.addEventListener("keydown", e => {
       if (menu.hidden) return;
@@ -526,6 +528,10 @@
     });
     paintMenu();
   }
+
+  VG.menu = build;
+  // textes ajoutés par une autre page : [fr, en, es, de, it] ; une phrase à trous commence par une expression régulière
+  VG.add = l => { l.forEach(x => x[0] instanceof RegExp ? RULES.unshift([x[0], x.slice(1)]) : D.set(norm(x[0]), x.slice(1))); if (lang !== "fr") VG.set(lang, true); };
 
   build();
   const first = detect();

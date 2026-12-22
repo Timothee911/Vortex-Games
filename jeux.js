@@ -1,0 +1,98 @@
+/* Les jeux et les actualités. Pour ajouter un jeu, copie un bloc et mets ses images dans img/. */
+const BASE = 'https://timothee911.github.io/';
+
+const JEUX = [
+  {
+    id: 'stormdrop', slug: 'StormDrop', nom: 'StormDrop', genre: 'Battle royale', famille: 'Action', dim: '3D', tel: true, sortie: '2026-10-11', maj: '2026-12-08',
+    url: BASE + 'StormDrop/', video: true, shots: 6, pos: '62% 40%', teinte: '#4a2f86',
+    court: 'Saute sur l’île, construis et reste le dernier debout.',
+    texte: ['Tu sautes d’un hélicoptère au-dessus d’une grande île, tu ramasses ce que tu trouves et tu construis pour te protéger pendant que la tempête se referme.', 'Les parties se jouent à 50 ou 100, seul, en duo ou en escouade, avec des coéquipiers et des adversaires contrôlés par le jeu.'],
+    points: ['Cinq repaires de boss à prendre d’assaut', 'Construction : mur, sol, rampe et toit', 'Rivière, cascade, grotte cachée et circuit sur l’île', 'Trois niveaux de difficulté'],
+    touches: [['Se déplacer', 'Z Q S D'], ['Sauter', 'Espace'], ['Sprinter', 'Maj'], ['Construire', 'A, puis W X C V'], ['Recharger, interagir', 'R, E'], ['Grande carte', ',']]
+  },
+  {
+    id: 'nfs', slug: 'nfs-game', nom: 'NFS Dubai Ultimate', genre: 'Conduite', famille: 'Course', dim: '3D', tel: false, sortie: '2026-11-15', maj: '2026-12-06',
+    url: BASE + 'nfs-game/', video: true, shots: 4, pos: '40% 60%', teinte: '#7a2019',
+    court: 'Une carte ouverte, des routes de montagne et la police aux trousses.',
+    texte: ['Roule où tu veux : forêt, désert, montagne enneigée et villes sont reliées par des routes sinueuses, avec un cycle jour et nuit et une météo qui change.', 'Drifts, vitesse et frôlements rapportent des SP. Tu les dépenses au garage pour améliorer ta voiture ou en débloquer une autre.'],
+    points: ['24 planques d’où partir sur la carte', 'Moteur, turbo, pneus, peinture et plaque à modifier', 'Radars, défis chronométrés et poursuites', 'Mode photo'],
+    touches: [['Accélérer, freiner', 'Z, S'], ['Tourner', 'Q, D'], ['Frein à main', 'Espace'], ['Nitro', 'Maj'], ['Carte', 'M'], ['Mode photo', 'P']]
+  },
+  {
+    id: 'cavale', slug: 'cavale', nom: 'Cavale', genre: 'Course-poursuite', famille: 'Course', dim: '3D', tel: true, sortie: '2026-12-10', maj: '2026-12-15',
+    url: BASE + 'Vortex-Games/cavale/', video: true, shots: 4, pos: '35% 60%', teinte: '#1f2c63',
+    court: 'Sème la police, ramasse l’or, ne t’arrête jamais.',
+    texte: ['Toute la ville est à tes trousses : patrouilles, motos, SWAT, puis l’hélicoptère. Tiens le plus longtemps possible et ramasse l’or au passage.', 'L’or sert à acheter de nouvelles voitures, de la petite citadine au tank urbain.'],
+    points: ['16 voitures à débloquer', 'Quatre boosts : onde de choc, aimant, voiture explosive, ressort', 'Missions et cadeau du jour', 'Tremplins et lampadaires à faire tomber'],
+    touches: [['Accélérer, freiner', 'Flèches haut et bas'], ['Tourner', 'Flèches gauche et droite'], ['Nitro', 'Maj'], ['Frein à main', 'Espace'], ['Boosts', '1 à 4'], ['Pause', 'P']],
+    touchesTel: 'Glisse le pouce gauche pour tourner.'
+  },
+  {
+    id: 'crown', slug: 'crown-and-stone', nom: 'Crown & Stone', genre: 'Construction', famille: 'Stratégie', dim: '3D', tel: true, sortie: '2026-12-10', maj: '2026-12-22',
+    url: BASE + 'crown-and-stone/', video: true, shots: 4, pos: '55% 60%', teinte: '#24508f',
+    court: 'D’un campement à une cité fortifiée.',
+    texte: ['Au départ, une tente et une enceinte vide. Récolte la pierre, le bois, le blé et l’or, puis bâtis ta cité bâtiment par bâtiment.', 'L’hôtel de ville monte jusqu’au niveau 12 et change d’allure à chaque niveau. Autour, tu formes chevaliers, cavaliers, archers et balistes.'],
+    points: ['Douze hôtels de ville différents', 'Quatre ressources à produire et à stocker', 'Remparts et porte à renforcer', 'Patrouilles qui rapportent du butin'],
+    touches: [['Se déplacer', 'Glisser'], ['Zoomer', 'Molette'], ['Choisir un bâtiment', 'Clic'], ['Bâtir', 'Bouton Construire']],
+    touchesTel: 'Glisse pour te déplacer, pince pour zoomer. Le jeu reste en paysage.'
+  },
+  {
+    id: 'defense', slug: 'defense-de-base', nom: 'Défense de base', genre: 'Tower defense', famille: 'Stratégie', dim: '2D', tel: true, sortie: '2026-12-10', maj: '2026-12-15',
+    url: BASE + 'Vortex-Games/defense-de-base/', video: true, shots: 4, pos: '68% 50%', teinte: '#4a2a63',
+    court: 'Trente vagues, un château, aucune seconde chance.',
+    texte: ['Des portails s’ouvrent et les monstres suivent le chemin jusqu’à ton château. Place tes tours au bon endroit et améliore-les entre deux vagues.', 'Quand ça déborde, il reste le gel total et la frappe nucléaire.'],
+    points: ['18 cartes, de la forêt au volcan', 'Six tours, dont laser, glace et missiles', 'Trois boss : Golem, Reine araignée, Dragon ancien', 'Trois difficultés, puis un mode infini'],
+    touches: [['Placer une tour', 'Clic'], ['Lancer la vague', 'N'], ['Pause', 'Espace'], ['Annuler', 'Échap']],
+    touchesTel: 'Touche une tour, puis une case. Le jeu reste en paysage.'
+  },
+  {
+    id: 'survival', slug: 'survival-battle', nom: 'Survival Battle', genre: 'Survie', famille: 'Action', dim: '2D', tel: true, sortie: '2026-11-15', maj: '2026-12-05',
+    url: BASE + 'survival-battle/', video: true, shots: 3, pos: '72% 60%', teinte: '#7d2d0d',
+    court: 'Une base, trois dimensions, des zombies partout.',
+    texte: ['Défends ta base contre des vagues de zombies vus de dessus. Entre deux vagues, choisis une récompense et prépare la suite.', 'Un portail mène aux dimensions suivantes : après la Terre, la ville cyber, puis le magma.'],
+    points: ['Trois classes : Éclaireur, Tank, Ingénieur', 'Un boss toutes les cinq vagues', 'Mines, barils explosifs et tourelles', 'Améliorations gardées entre les parties avec un compte'],
+    touches: [['Se déplacer', 'Z Q S D'], ['Viser et tirer', 'Souris'], ['Esquiver', 'Espace'], ['Changer d’arme', '1, 2, 3'], ['Ouvrir le portail', 'P']],
+    touchesTel: 'Pouce gauche pour bouger, pouce droit pour viser.'
+  },
+  {
+    id: 'echecs', slug: 'echecs-a-trois-dimensions', nom: 'Échecs à trois dimensions', genre: 'Réflexion', famille: 'Réflexion', dim: '3D', tel: true, sortie: '2026-11-21', maj: '2026-12-14',
+    url: BASE + 'echecs-a-trois-dimensions/', video: true, shots: 4, pos: '70% 50%', teinte: '#1c4a46',
+    court: 'Cinq plateaux superposés, 125 cases, un seul roi à la fin.',
+    texte: ['Les pièces montent et descendent d’un plateau à l’autre. Une pièce s’ajoute aux classiques : la licorne, qui traverse les trois axes en diagonale.', 'Joue contre le bot, à deux sur le même écran, ou en ligne avec un ami grâce à un lien.'],
+    points: ['Plusieurs niveaux de bot', 'Parties en ligne sur invitation', 'Tutoriel et puzzles', 'Un ELO qui monte et descend comme aux échecs classiques'],
+    touches: [['Jouer un coup', 'Clic sur la pièce, puis sur la case'], ['Tourner la vue', 'Glisser'], ['Zoomer', 'Molette']],
+    touchesTel: 'Touche une pièce, puis une case. Glisse pour tourner le plateau.'
+  },
+  {
+    id: 'casino', slug: 'galactic-casino', nom: 'Galactic Casino', genre: 'Mini-jeux', famille: 'Hasard', dim: '2D', tel: true, sortie: '2026-11-15', maj: '2026-12-05',
+    url: BASE + 'galactic-casino/', video: false, shots: 4, pos: '50% 70%', teinte: '#2b1d63',
+    court: 'Quatorze mini-jeux et des crédits qui ne valent rien.',
+    texte: ['Plinko, roulette, blackjack, crash, mines : quatorze mini-jeux dans un casino posé au milieu de l’espace.', 'Tout se joue avec des crédits virtuels. On ne peut ni en acheter, ni les échanger contre de l’argent.'],
+    points: ['Un jeu du jour avec XP doublée', 'Trois défis renouvelés chaque jour', '19 succès et un classement', 'Thèmes et badges à débloquer'],
+    touches: [['Lancer une partie', 'Espace ou Entrée'], ['Tout le reste', 'Souris']],
+    touchesTel: 'Dans Canyon, pilote au doigt. Relâcher encaisse.'
+  }
+];
+
+const ACTUS = [
+  { id: 'crown-telephone', date: '2026-12-22', jeu: 'crown', img: 'crown-4', titre: 'Crown & Stone passe sur téléphone', chapo: 'La cité se bâtit maintenant au doigt, avec un menu Construire réparé et un jeu plus léger.',
+    corps: ['Le menu Construire défile correctement, au doigt comme à la souris. Les décors du menu et des troupes ont été redessinés.', 'Le jeu démarre aussi sur les appareils où la 3D est bloquée, grâce à un moteur de secours. Il a été allégé au passage.', 'La veille, douze hôtels de ville avaient déjà remplacé l’ancien modèle : un par niveau.'] },
+  { id: 'cinq-langues', date: '2026-12-19', img: 'nfs-2', titre: 'Le site parle cinq langues', chapo: 'Français, anglais, espagnol, allemand et italien.',
+    corps: ['Un bouton en forme de globe permet de changer la langue du site.', 'Les descriptions des jeux sont traduites elles aussi.'] },
+  { id: 'application', date: '2026-12-17', img: 'cavale-3', titre: 'Vortex Games s’installe comme une application', chapo: 'Sur téléphone et sur ordinateur, avec sa propre icône.',
+    corps: ['Le bouton Installer ajoute Vortex Games à l’écran d’accueil. Le site s’ouvre alors sans la barre du navigateur.', 'Le même jour, le profil s’est enrichi : une bio, la liste de tes avis, le changement d’e-mail et la suppression du compte.'] },
+  { id: 'sauvegardes', date: '2026-12-15', jeu: 'defense', img: 'defense-1', titre: 'Cavale et Défense de base gardent ta progression', chapo: 'Les deux derniers jeux arrivés sont reliés au compte Vortex Games.',
+    corps: ['Connecte-toi une fois sur Vortex Games et ta progression te suit dans les deux jeux, sur tous tes appareils.', 'Sans compte, tout reste jouable, mais la partie repart de zéro au rechargement.'] },
+  { id: 'avis', date: '2026-12-14', img: 'stormdrop-3', titre: 'Notes et commentaires sur chaque jeu', chapo: 'Chaque jeu a maintenant sa fiche, avec des captures et les avis des joueurs.',
+    corps: ['Il faut un compte pour laisser un avis : une note de une à cinq étoiles et un commentaire si tu veux.', 'Tu peux modifier ou supprimer ton avis à tout moment.'] },
+  { id: 'cavale-arrive', date: '2026-12-10', jeu: 'cavale', img: 'cavale-2', titre: 'Cavale démarre', chapo: 'Une course-poursuite en 3D dans une ville pleine de policiers.',
+    corps: ['Seize voitures, quatre boosts et une police qui monte en puissance, des patrouilles à l’hélicoptère.', 'Défense de base et Crown & Stone sont arrivés le même jour.'] },
+  { id: 'nouvelle-ile', date: '2026-12-08', jeu: 'stormdrop', img: 'stormdrop-5', titre: 'StormDrop change d’île', chapo: 'Carte agrandie, rivière, cascade, grotte et circuit.',
+    corps: ['L’île a gagné du relief : une rivière se jette dans une cascade, une grotte se cache dans la montagne et un circuit sinueux traverse le désert.', 'Les falaises sont devenues infranchissables et les maisons sont calées sur la grille, pour construire à l’intérieur sans traverser les murs.'] },
+  { id: 'planques', date: '2026-12-06', jeu: 'nfs', img: 'nfs-4', titre: '24 planques sur la carte de NFS Dubai Ultimate', chapo: 'Choisis d’où tu pars, et profite d’un jeu plus fluide.',
+    corps: ['Les 24 planques portent un nom et sont réparties par zone. Clique sur l’une d’elles depuis la carte du garage pour y commencer ta partie.', 'Les routes et le terrain au loin sont regroupés et la résolution s’adapte, pour garder un jeu fluide.'] },
+  { id: 'decors-survival', date: '2026-12-05', jeu: 'survival', img: 'survival-hero-s', titre: 'De nouveaux décors pour Survival Battle', chapo: 'Un fond par dimension, calculé en 3D.',
+    corps: ['Le lobby, la Terre, la ville cyber et le magma ont chacun leur décor.'] },
+  { id: 'lobby-casino', date: '2026-12-02', jeu: 'casino', img: 'casino-2', titre: 'Galactic Casino refait son lobby', chapo: 'Jeu du jour, recherche, catégories et classement.',
+    corps: ['Le lobby met en avant un jeu différent chaque jour, avec XP doublée. Une recherche et des catégories aident à s’y retrouver parmi les quatorze mini-jeux.', 'Les pages Boutique, Profil et Classement ont été refaites.'] }
+];

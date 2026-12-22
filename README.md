@@ -1,17 +1,16 @@
 # Vortex Games
 
-Une plateforme de jeux gratuits à lancer dans le navigateur, avec compte, profil et favoris.
+Le site principal : https://timothee911.github.io/Vortex-Games/
 
-🌐 Site : https://timothee911.github.io/Vortex-Games/
+- `index.html` : accueil, jeux, actualités, à propos, aide
+- `compte.html` : connexion, profil et espace admin
+- `cavale/` et `defense-de-base/` : les deux jeux hébergés ici
+- `tim-account.js` : la sauvegarde en ligne utilisée par tous les jeux, ne pas déplacer
+- `data.json` : jeux visibles, annonce et maintenance, modifiés depuis l'admin
 
-## Mes jeux
-- 🌩️ **StormDrop** : battle royale 3D jouable dans le navigateur
-- 🏎️ **NFS** : jeu de course de voitures
-- 🎰 **Casino** : bientôt
-- 👾 **Jeu 2D mystère** : bientôt
-- 🏰 **Crown & Stone** : construis ton château médiéval en 3D
-- 🛡️ **Défense de base** : tower defense 2D, dans le dossier `defense-de-base/`
-- 🚓 **Cavale** : course-poursuite 3D contre la police, dans le dossier `cavale/`
+## Modifier le site
+- `jeux.js` : les jeux et les actualités. Pour une nouvelle actualité, copie un bloc de `ACTUS` et mets-le en premier.
+- `textes.js` : les traductions (anglais, espagnol, allemand, italien).
+- `img/` et `video/` : pour chaque jeu, `nom-hero.webp`, `nom-hero-s.webp`, `nom-poster.webp`, les captures `nom-1.webp`… et `nom.mp4`.
 
-## Ajouter un jeu
-Dans `index.html`, modifier la liste `jeux` (passer `dispo: true` quand un jeu est en ligne).
+`app.js`, `compte.js`, `i18n.js`, `jeux.js`, `textes.js` et `style.css` sont les mêmes dans les dépôts Vortex-Games et Vortex-Games-Store : une modification se copie dans les deux.
