@@ -961,7 +961,7 @@
           keepSession(r.j); clearAuthForm(true);
           // Crée ou met à jour le profil dans la base de données
           await sb("/rest/v1/profiles?on_conflict=id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ id: sess.uid, pseudo: pseudo || sess.pseudo || null }) }).catch(() => {});
-          await loadFavs(); showAuth(false); if (!retourUrl()) show(document.body.classList.contains("is-admin") ? "admin" : "profil");
+          await loadFavs(); showAuth(false); if (!retourUrl()) show(document.body.classList.contains("is-admin") ? "admin" : "jeux");
           if (goBack()) return;
         } else if (authMode === "signup" && r.j && Array.isArray(r.j.identities) && r.j.identities.length === 0) {
           // Supabase répond « ok » sans rien envoyer quand l'adresse a déjà un compte
@@ -985,7 +985,7 @@
     async function finishLogin(j, pseudo) {
       keepSession(j); clearAuthForm(true);
       await sb("/rest/v1/profiles?on_conflict=id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ id: sess.uid, pseudo: pseudo || sess.pseudo || null }) }).catch(() => {});
-      await loadFavs(); hideVerify(); showAuth(false); if (!retourUrl()) show(document.body.classList.contains("is-admin") ? "admin" : "profil");
+      await loadFavs(); hideVerify(); showAuth(false); if (!retourUrl()) show(document.body.classList.contains("is-admin") ? "admin" : "jeux");
       return goBack();
     }
     A("auth-code-form").addEventListener("submit", async e => {
@@ -1022,7 +1022,7 @@
       if (!u) return;
       keepSession({ access_token: h.get("access_token"), refresh_token: h.get("refresh_token"), expires_in: +h.get("expires_in") || 3600, user: u });
       await sb("/rest/v1/profiles?on_conflict=id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ id: sess.uid, pseudo: sess.pseudo || null }) }).catch(() => {});
-      await loadFavs(); showAuth(false); show("profil");
+      await loadFavs(); showAuth(false); show(recovery ? "profil" : "jeux");   // après un lien de confirmation : accueil ; après « mot de passe oublié » : profil
       if (recovery) {   // lien « mot de passe oublié » : on amène directement au changement de mot de passe
         for (let i = 0; i < 40 && !document.getElementById("pf-p1"); i++) await new Promise(r => setTimeout(r, 150));
         const p1 = document.getElementById("pf-p1"); if (!p1) return;
