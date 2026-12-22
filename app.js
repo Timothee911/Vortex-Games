@@ -42,9 +42,9 @@ const ENVIES = [
   ['Rouler', 'nfs', 'En montagne, dans le désert ou en pleine ville.'],
   ['Fuir la police', 'cavale', 'Seize voitures pour leur échapper.'],
   ['Être le dernier debout', 'stormdrop', 'Une île, une tempête, 50 ou 100 joueurs contrôlés par le jeu.'],
-  ['Bâtir une cité', 'crown', 'Pierre après pierre, jusqu’au niveau 12.'],
-  ['Tenir un siège', 'defense', 'Des tours, un chemin, trente vagues.'],
-  ['Réfléchir à trois étages', 'echecs', 'Même les échecs classiques paraissent simples après.']
+  ['Bâtir un empire', 'crown', 'Pierre après pierre, jusqu’au niveau 12.'],
+  ['Survivre aux vagues', 'defense', 'Place tes tours et protège ton château des monstres.'],
+  ['Mettre le roi échec et mat', 'echecs', 'Des échecs en 3D, sur cinq plateaux.']
 ];
 const P = {
   accueil: () => { const une = UNE.filter(par), envies = ENVIES.filter(e => par(e[1])), film = par('nfs'); return `
