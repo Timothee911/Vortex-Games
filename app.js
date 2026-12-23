@@ -37,13 +37,14 @@ const actu = a => `<a class="ac" href="#actu-${a.id}"><span class="cad"><img src
 const vide = (t, p, b) => `<div class="vide"><h2>${t}</h2><p>${p}</p>${b}</div>`;
 
 /* ---------- pages du site principal ---------- */
-const UNE = ['headclash', 'stormdrop', 'nfs', 'crown', 'cavale'];
+const UNE = ['nuit', 'headclash', 'stormdrop', 'nfs', 'crown'];
 const ENVIES = [
   ['Rouler', 'nfs', 'En montagne, dans le désert ou en pleine ville.'],
   ['Fuir la police', 'cavale', 'Seize voitures pour leur échapper.'],
   ['Être le dernier debout', 'stormdrop', 'Une île, une tempête, 50 ou 100 joueurs contrôlés par le jeu.'],
   ['Bâtir un empire', 'crown', 'Pierre après pierre, jusqu’au niveau 12.'],
   ['Survivre aux vagues', 'defense', 'Place tes tours et protège ton château des monstres.'],
+  ['Tenir jusqu’à l’aube', 'nuit', 'Dix minutes au milieu des monstres, une arme de plus à chaque niveau.'],
   ['Marquer de la tête', 'headclash', 'Une minute de match, des super tirs et un ami à battre.'],
   ['Mettre le roi échec et mat', 'echecs', 'Des échecs en 3D, sur cinq plateaux.']
 ];
@@ -62,16 +63,16 @@ const P = {
     <ul class="ps">${ACTUS.slice(3, 7).map(a => `<li><a href="#actu-${a.id}"><span class="cad"><img src="${img(a.img)}" alt="" loading="lazy"></span><span><time datetime="${a.date}">${jour(a.date)}</time><h3>${a.titre}</h3></span></a></li>`).join('')}</ul></div></section>
   <section class="pont sec"><div class="w"><div><h2>Tous les jeux sont dans le Store</h2><p>Trie par genre, regarde un extrait, garde tes favoris de côté. Tout est gratuit et rien ne s’achète.</p><a class="b" href="#store">Ouvrir le Store</a></div>
     <div class="eventail">${['cavale', 'echecs', 'survival', 'crown'].filter(par).map(i => `<a href="#jeu-${i}" aria-label="${par(i).nom}"><img src="${img(i + '-poster')}" alt="" loading="lazy"></a>`).join('')}</div></div></section>
-  <section class="sec w" style="padding-bottom:0"><div class="faits"><div><h3>Rien à installer</h3><p>Le jeu s’ouvre dans un nouvel onglet. Pas de lanceur, pas de mise à jour à attendre.</p></div><div><h3>Sur téléphone aussi</h3><p>Huit jeux sur neuf se jouent au doigt. NFS Dubai Ultimate demande un clavier ou une manette.</p></div><div><h3>Un seul compte</h3><p>Il garde ta progression d’un appareil à l’autre. Sans compte, tu peux jouer quand même. <a class="ln" href="#compte">En savoir plus</a></p></div></div></section>`; },
+  <section class="sec w" style="padding-bottom:0"><div class="faits"><div><h3>Rien à installer</h3><p>Le jeu s’ouvre dans un nouvel onglet. Pas de lanceur, pas de mise à jour à attendre.</p></div><div><h3>Sur téléphone aussi</h3><p>Neuf jeux sur dix se jouent au doigt. NFS Dubai Ultimate demande un clavier ou une manette.</p></div><div><h3>Un seul compte</h3><p>Il garde ta progression d’un appareil à l’autre. Sans compte, tu peux jouer quand même. <a class="ln" href="#compte">En savoir plus</a></p></div></div></section>`; },
 
-  jeux: () => `<div class="titre w"><h1>Les jeux</h1><p>Neuf jeux, du battle royale aux échecs sur cinq étages. Chacun a son rythme.</p></div><div class="w">${JEUX.map(j => `<section class="grand"><a href="#jeu-${j.id}" aria-label="${j.nom}"><span class="cad"><img src="${img(j.id + '-hero-s')}" style="object-position:${j.pos}" alt="" loading="lazy"></span></a><div><h2>${j.nom}</h2><p>${j.court}</p><div class="acts">${jouer(j)}<a class="b b2" href="#jeu-${j.id}">Voir la fiche</a></div></div></section>`).join('')}</div>`,
+  jeux: () => `<div class="titre w"><h1>Les jeux</h1><p>Dix jeux, du battle royale aux échecs sur cinq étages. Chacun a son rythme.</p></div><div class="w">${JEUX.map(j => `<section class="grand"><a href="#jeu-${j.id}" aria-label="${j.nom}"><span class="cad"><img src="${img(j.id + '-hero-s')}" style="object-position:${j.pos}" alt="" loading="lazy"></span></a><div><h2>${j.nom}</h2><p>${j.court}</p><div class="acts">${jouer(j)}<a class="b b2" href="#jeu-${j.id}">Voir la fiche</a></div></div></section>`).join('')}</div>`,
 
   actus: () => `<div class="titre w"><h1>Actualités</h1></div><div class="w"><a class="gr" href="#actu-${ACTUS[0].id}" style="display:block;margin-bottom:54px"><span class="cad"><img src="${img(ACTUS[0].img)}" alt="" style="aspect-ratio:21/9"></span><time datetime="${ACTUS[0].date}">${jour(ACTUS[0].date)}</time><h2>${ACTUS[0].titre}</h2><p>${ACTUS[0].chapo}</p></a><h2 class="sr">Actualités plus anciennes</h2><div class="acs">${ACTUS.slice(1).map(actu).join('')}</div></div>`,
 
   actu: id => { const a = ACTUS.find(x => x.id === id); if (!a) return P.perdu(); const j = a.jeu && par(a.jeu); return `<img class="couv" src="${img(a.img)}" alt=""><article class="w"><div class="article" style="padding-top:44px"><time datetime="${a.date}">${jour(a.date)}</time><h1 style="font-size:clamp(32px,4.4vw,56px);margin:8px 0 0">${a.titre}</h1><p style="font-weight:560">${a.chapo}</p>${a.corps.map(p => `<p>${p}</p>`).join('')}<div class="acts" style="margin-top:32px">${j ? jouer(j) + `<a class="b b2" href="#jeu-${j.id}">Voir la fiche</a>` : '<a class="b" href="#store">Ouvrir le Store</a>'}</div></div></article><section class="sec w" style="padding-bottom:0"><div class="tete"><h2>À lire ensuite</h2><a class="ln" href="#actus">Toutes les actualités</a></div><div class="acs">${ACTUS.filter(x => x !== a).slice(0, 3).map(actu).join('')}</div></section>`; },
 
   apropos: () => `<div class="titre w"><h1>Vortex Games, c’est un petit projet avec de vrais jeux</h1></div><div class="w"><div class="duo"><h2>Jouer d’abord, le reste après</h2><div><p>Vortex Games est un projet indépendant. Ici, pas de grande équipe ni de budget : des idées de jeux qui deviennent jouables, puis qui s’améliorent mise à jour après mise à jour.</p><p>Tous les jeux tournent dans le navigateur. Une idée peut donc être essayée tout de suite, sur l’ordinateur de la maison ou sur un téléphone, sans télécharger quoi que ce soit.</p><p>Tous sont gratuits. Il n’y a rien à acheter, y compris dans Galactic Casino, où les crédits sont virtuels.</p></div></div></div>
-    <section class="sec w"><div class="tete"><h2>Neuf jeux depuis octobre 2026</h2></div><div class="frise" tabindex="0" aria-label="Dates d’arrivée des jeux">${[...parDate].reverse().map(j => `<a href="#jeu-${j.id}"><img src="${img(j.id + '-poster')}" alt="" loading="lazy"><time datetime="${j.sortie}">${jour(j.sortie)}</time><h3>${j.nom}</h3></a>`).join('')}</div></section>
+    <section class="sec w"><div class="tete"><h2>Dix jeux depuis octobre 2026</h2></div><div class="frise" tabindex="0" aria-label="Dates d’arrivée des jeux">${[...parDate].reverse().map(j => `<a href="#jeu-${j.id}"><img src="${img(j.id + '-poster')}" alt="" loading="lazy"><time datetime="${j.sortie}">${jour(j.sortie)}</time><h3>${j.nom}</h3></a>`).join('')}</div></section>
     <section class="film"><video src="video/crown.mp4" poster="${img('crown-2')}" muted loop playsinline preload="none" data-auto aria-label="Extrait de Crown & Stone"></video><div class="w"><h2 style="max-width:15ch">Un jeu n’est jamais vraiment fini</h2><p>Crown & Stone a changé d’hôtels de ville, de décor et d’interface en deux jours. Chaque changement important est raconté dans les actualités.</p><a class="b" href="#actus">Lire les actualités</a></div></section>`,
 
   aide: () => `<div class="titre w"><h1>Aide</h1><p>Les réponses courtes aux questions qui reviennent.</p></div><div class="w"><div class="duo"><h2>Questions fréquentes</h2><div>${[
@@ -116,7 +117,7 @@ const P = {
       <table><tbody><tr><td>Genre</td><td>${j.genre}</td></tr><tr><td>Affichage</td><td>${j.dim}</td></tr><tr><td>Appareils</td><td>${j.tel ? 'Ordinateur et téléphone' : 'Ordinateur'}</td></tr><tr><td>Arrivé le</td><td>${jour(j.sortie)}</td></tr><tr><td>Mis à jour le</td><td>${jour(j.maj)}</td></tr></tbody></table></aside></div></div>
       ${rangee('Dans le même esprit', sim, 'sim')}</div><div class="colle" id="colle"><b>${j.nom}</b>${jouer(j)}</div>`; }
 };
-let VIT = ['headclash', 'nfs', 'crown', 'stormdrop', 'defense', 'cavale'].map(par).filter(Boolean);
+let VIT = ['nuit', 'headclash', 'nfs', 'crown', 'stormdrop', 'cavale'].map(par).filter(Boolean);
 const filtre = { famille: new Set, dim: new Set, app: new Set };
 const va = (j, k, x) => k === 'app' ? (x === 'Téléphone' ? j.tel : true) : j[k] === x;
 function touches(j) { return `<table><tbody>${j.touches.map(t => `<tr><td>${t[0]}</td><td>${t[1]}</td></tr>`).join('')}${j.tel && j.touchesTel ? `<tr><td>Sur téléphone</td><td>${j.touchesTel}</td></tr>` : ''}</tbody></table>`; }

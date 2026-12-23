@@ -73,6 +73,15 @@ const JEUX = [
     touchesTel: 'Dans Canyon, pilote au doigt. Relâcher encaisse.'
   },
   {
+    id: 'nuit', slug: 'nuit-sans-fin', nom: 'Nuit Sans Fin', genre: 'Survie', famille: 'Action', dim: '2D', tel: true, sortie: '2026-12-23', maj: '2026-12-23',
+    url: BASE + 'Vortex-Games/nuit-sans-fin/', video: true, shots: 5, pos: '72% 50%', teinte: '#3a2489',
+    court: 'Dix minutes à tenir, seul contre des centaines de monstres.',
+    texte: ['Ton héros attaque tout seul. Toi, tu choisis où aller : esquive, ramasse les gemmes et ne te laisse pas encercler.', 'À chaque niveau, tu prends une carte parmi trois. Une arme au maximum, associée au bon bonus, évolue et change de forme. Au bout de dix minutes, le Roi sans Sommeil arrive.'],
+    points: ['Quatre héros, chacun avec son arme de départ', 'Huit armes et leurs huit évolutions', 'Vingt vagues, trois mini-boss et un boss final', 'Des pièces à gagner pour des améliorations permanentes'],
+    touches: [['Se déplacer', 'Z Q S D ou flèches'], ['Choisir une carte', 'Clic, ou 1 à 3'], ['Pause', 'Échap']],
+    touchesTel: 'Pose le pouce n’importe où et glisse pour bouger. Ça marche en portrait comme en paysage.'
+  },
+  {
     id: 'headclash', slug: 'Head-Clash', nom: 'Head Clash', genre: 'Football arcade', famille: 'Sport', dim: '2D', tel: true, sortie: '2026-12-23', maj: '2026-12-23',
     url: BASE + 'Head-Clash/', video: true, shots: 5, pos: '74% 60%', teinte: '#26307a',
     court: 'Deux grosses têtes, un ballon, soixante secondes.',
@@ -84,6 +93,8 @@ const JEUX = [
 ];
 
 const ACTUS = [
+  { id: 'nuit-sans-fin', date: '2026-12-23', jeu: 'nuit', img: 'nuit-1', titre: 'Nuit Sans Fin arrive sur Vortex Games', chapo: 'Dix minutes à survivre en pleine nuit, avec un héros qui attaque tout seul.',
+    corps: ['Quatre héros, huit armes et vingt vagues de monstres. Chaque niveau propose trois cartes, et les bonnes associations font évoluer les armes.', 'Trois mini-boss barrent la route avant le Roi sans Sommeil, le boss de la dixième minute. Même perdue, une partie rapporte des pièces pour devenir plus fort.', 'On y joue au clavier ou d’un seul pouce, en portrait ou en paysage. Avec un compte Vortex Games, tes pièces et tes héros te suivent d’un appareil à l’autre.'] },
   { id: 'head-clash', date: '2026-12-23', jeu: 'headclash', img: 'headclash-1', titre: 'Head Clash arrive sur Vortex Games', chapo: 'Du football à grosses têtes, en matchs d’une minute, seul ou à deux.',
     corps: ['Huit personnages, huit super tirs et quatre stades où le ballon ne rebondit pas pareil. Le sable le freine, la neige fait glisser les joueurs.', 'On y joue au clavier ou au doigt, contre l’ordinateur, en tournoi, ou à deux sur le même écran.', 'Avec un compte Vortex Games, tes pièces, tes déblocages et ton tournoi en cours te suivent d’un appareil à l’autre.'] },
   { id: 'crown-telephone', date: '2026-12-22', jeu: 'crown', img: 'crown-4', titre: 'Crown & Stone passe sur téléphone', chapo: 'La cité se bâtit maintenant au doigt, avec un menu Construire réparé et un jeu plus léger.',

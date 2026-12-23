@@ -135,6 +135,22 @@
       "texte": "Un jeu de football arcade en 2D à grosses têtes ! Cours, saute, frappe de la tête ou du pied et marque plus de buts que l'adversaire en 60 secondes, avec but en or en cas d'égalité. 8 personnages avec chacun son super tir (boule de feu, ballon glacé, tornade, ballon géant…), 4 stades, des bonus sur le terrain et des pièces à gagner. Match rapide, tournoi de 8 ou duel à 2 joueurs sur le même écran. Jouable sur ordinateur et sur téléphone, en mode paysage.",
       "visible": true,
       "nouveau": true
+    },
+    {
+      "nom": "Nuit Sans Fin",
+      "emoji": "🌙",
+      "image": "img/nuit-sans-fin.jpg",
+      "glow": "143, 107, 255",
+      "lien": "nuit-sans-fin",
+      "url": "nuit-sans-fin/",
+      "tags": [
+        "2D",
+        "Survie",
+        "4 héros"
+      ],
+      "texte": "Un jeu de survie vu de dessus, dans une nuit pleine de monstres ! Ton héros attaque tout seul : tu te déplaces, tu esquives et tu ramasses les gemmes. À chaque niveau, choisis une carte parmi trois, combine 8 armes et fais-les évoluer. Tiens 10 minutes face à 20 vagues, 3 mini-boss et un boss final. 4 héros et une boutique d'améliorations permanentes. Jouable sur ordinateur et sur téléphone, en portrait ou en paysage.",
+      "visible": true,
+      "nouveau": true
     }
   ],
   "banner": {
