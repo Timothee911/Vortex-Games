@@ -278,7 +278,8 @@ async function synchro() {
       const faits = await Promise.all(manque.map(i => Compte.favori(par(i).slug, true)));
       if (faits.every(Boolean)) ecrire('vortex_favoris', []);
       favs = [...manque, ...l.map(g => (JEUX.find(j => j.slug === g) || {}).id).filter(Boolean)];
-    }
+      ecrire('vortex_favoris_compte', favs);
+    } else favs = lire('vortex_favoris_compte').filter(par); // pas de réseau : les derniers favoris connus
   } else favs = lire('vortex_favoris');
   location.hash === '#store-bibliotheque' ? dessine() : peintFavs();
 }

@@ -299,7 +299,7 @@ footer{padding-bottom:62px}
 .grand,.grand:nth-child(even){display:block}.grand>div{padding:20px 0 0}
 .cols{grid-template-columns:repeat(2,minmax(0,1fr))}.cols>div:first-child{grid-column:1/-1}
 .film video,.film>img{min-height:580px;height:78vh}.film::after{background:linear-gradient(0deg,rgba(18,12,26,.92),transparent 75%)}.film .w{justify-content:flex-end;padding-bottom:34px}
-.ecran{aspect-ratio:4/4.900;max-height:64svh;width:auto;margin-inline:calc(var(--g)*-1);border-radius:0}.vit{padding-top:0;gap:12px}.ecran .d::after{background:linear-gradient(0deg,rgba(15,10,22,.94),transparent 66%)}.ecran .tx{max-width:none;right:18px}
+.ecran{aspect-ratio:auto;height:clamp(330px,122vw,max(330px,64svh));margin-inline:calc(var(--g)*-1);border-radius:0}.vit{padding-top:0;gap:12px}.ecran .d::after{background:linear-gradient(0deg,rgba(15,10,22,.94),transparent 66%)}.ecran .tx{max-width:none;right:18px}
 .liste{flex-direction:row;overflow-x:auto;justify-content:flex-start;scrollbar-width:none}.liste button{flex:none;width:auto;padding:5px}.liste button span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 .rail{grid-auto-columns:42%;gap:14px}.rang .fl{display:none}
 .gl{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 14px}
