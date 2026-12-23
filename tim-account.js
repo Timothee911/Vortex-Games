@@ -42,7 +42,7 @@
   }
   var MK = 'tim_sync_' + GAME;
   var readMarker = function () { try { return JSON.parse(_get.call(LS, MK) || 'null'); } catch (e) { return null; } };
-  var writeMarker = function (h) { try { _set.call(LS, MK, JSON.stringify({ hash: h, ts: Date.now() })); } catch (e) {} };
+  var writeMarker = function (h, sent) { try { _set.call(LS, MK, JSON.stringify({ hash: h, sent: sent, ts: Date.now() })); } catch (e) {} };   // hash : dernière partie commune avec le compte ; sent : partie envoyée sans réponse reçue
 
   /* ---------- Session (même format que le site Vortex Games) ---------- */
   var sess = null;
@@ -82,6 +82,7 @@
   }
   /* ---------- Synchronisation des sauvegardes ---------- */
   var status = 'off', ready = false, timer = null, pushing = false, dirty = false;
+  var ver = null, frozen = false, asking = false;   // ver : version en ligne sur laquelle cette page se base
   function setStatus(s) { status = s; render(); }
 
   function apply(data) {
@@ -92,51 +93,91 @@
       rm.forEach(function (k) { _rem.call(LS, k); });
     } catch (e) {}
   }
-  function reloadOnce() {
+  // La partie en ligne vient d'être copiée ici : le jeu ouvert ne doit plus écrire l'ancienne par-dessus avant d'être relancé
+  function reloadSoon() {
     var f = 'tim_reload_' + GAME, last = 0;
+    frozen = true; ready = false;
     try { last = +sessionStorage.getItem(f) || 0; } catch (e) {}
-    if (Date.now() - last < 15000) return false;
-    try { sessionStorage.setItem(f, String(Date.now())); } catch (e) {}
-    location.reload(); return true;
+    setTimeout(function () {
+      try { sessionStorage.setItem(f, String(Date.now())); } catch (e) {}
+      location.reload();
+    }, Math.max(0, Math.min(15000, last + 15000 - Date.now())));
   }
+  /* On n'écrit en ligne que si personne n'a enregistré depuis notre dernière lecture (autre téléphone, autre application).
+     Sinon rien n'est écrasé : on relit la partie en ligne et on compare. */
   function push(keepalive, force) {
-    if (!sess || !ready || pushing) { dirty = true; return Promise.resolve(); }
-    var snap0 = snapshot(), mk0 = readMarker();
-    if (!force && mk0 && mk0.hash === hash(snap0)) { dirty = false; return Promise.resolve(); }   // rien de nouveau à envoyer
-    pushing = true; dirty = false;
-    var snap = snap0, body = JSON.stringify({ game: GAME, data: snap, updated_at: new Date().toISOString() });
-    if (body.length > 900000) { pushing = false; setStatus('big'); return Promise.resolve(); }
+    clearTimeout(timer); timer = null;
+    if (!sess || !ready || pushing || frozen) { dirty = true; return Promise.resolve(); }
+    var snap = snapshot(), h = hash(snap), mk = readMarker(), base = ver;
+    if (!force && mk && mk.hash === h) { dirty = false; return Promise.resolve(); }   // rien de nouveau à envoyer
+    var row = { data: snap, updated_at: new Date().toISOString() }, q = 'select=updated_at';
+    if (base) q += '&game=eq.' + encodeURIComponent(GAME) + '&updated_at=eq.' + encodeURIComponent(base); else row.game = GAME;
+    var body = JSON.stringify(row);
+    if (body.length > 900000) { setStatus('big'); return Promise.resolve(); }
+    pushing = true; dirty = false; writeMarker(mk ? mk.hash : null, h);
     setStatus('sync');
-    return api('/rest/v1/saves?on_conflict=user_id,game', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: body, keepalive: !!keepalive && body.length < 60000 })
-      .then(function (r) { pushing = false; if (r.ok) { writeMarker(hash(snap)); setStatus('ok'); if (dirty) schedule(); } else setStatus(r.status === 404 ? 'nodb' : 'err'); })
+    return api('/rest/v1/saves?' + q, { method: base ? 'PATCH' : 'POST', headers: { Prefer: 'return=representation' }, body: body, keepalive: !!keepalive && body.length < 60000 })
+      .then(function (r) {
+        pushing = false;
+        if (r.ok && r.j && r.j[0]) { ver = r.j[0].updated_at; writeMarker(h); setStatus('ok'); if (dirty) schedule(); return; }
+        if (r.ok || r.status === 409) return initialSync(false, base || 'aucune', h);   // une autre application a enregistré entre-temps
+        setStatus(r.status === 404 ? 'nodb' : 'err');
+      })
       .catch(function () { pushing = false; setStatus('err'); });
   }
-  function schedule() { if (!sess || !ready) return; clearTimeout(timer); timer = setTimeout(function () { push(false); }, 4000); }
-  function flush() { if (sess && ready && (timer || dirty)) { clearTimeout(timer); timer = null; push(true); } }
+  function schedule() { if (!sess || !ready || timer || frozen) return; timer = setTimeout(function () { push(false); }, 4000); }
+  function flush() { if (sess && ready && (timer || dirty)) push(true); }
 
-  function initialSync() {
+  /* clean : la partie d'ici n'avait rien de nouveau au moment de la demande. base, sentHash : envoi qui vient d'être refusé */
+  function initialSync(clean, base, sentHash) {
     if (!sess) { setStatus('off'); return Promise.resolve(); }
     setStatus('sync'); ready = false;
     return api('/rest/v1/saves?select=data,updated_at&game=eq.' + encodeURIComponent(GAME)).then(function (r) {
       if (!r.ok) { setStatus(r.status === 404 ? 'nodb' : 'err'); return; }
       var cloud = r.j && r.j[0], local = snapshot(), lh = hash(local), mk = readMarker(), localEmpty = !Object.keys(local).length;
-      if (!cloud) { ready = true; return (localEmpty ? Promise.resolve(setStatus('ok')) : push(false)); }
+      ver = cloud ? cloud.updated_at : null;
+      if (!cloud) { ready = true; return (localEmpty || base ? setStatus(base ? 'err' : 'ok') : push(false)); }
+      if (base && cloud.updated_at === base) { writeMarker(sentHash); ready = true; setStatus('ok'); return; }   // refusé par le serveur, pas par une autre application
       var ch = hash(cloud.data || {});
       if (ch === lh) { writeMarker(lh); ready = true; setStatus('ok'); return; }
-      if (localEmpty || (mk && mk.hash === lh)) { apply(cloud.data); writeMarker(ch); ready = true; setStatus('ok'); if (reloadOnce()) return; return; }
-      if (mk && mk.hash === ch) { ready = true; return push(false); }
+      var take = function () { apply(cloud.data); writeMarker(ch); setStatus('ok'); reloadSoon(); };
+      if (localEmpty || clean || (mk && mk.hash === lh)) return take();
+      if (mk && (mk.hash === ch || mk.sent === ch)) { ready = true; return push(false); }
+      if (asking) return;
+      asking = true;
       return askConflict(cloud.updated_at).then(function (c) {
-        if (c === 'cloud') { apply(cloud.data); writeMarker(ch); ready = true; setStatus('ok'); reloadOnce(); }
-        else { ready = true; return push(false); }
+        asking = false;
+        if (c === 'cloud') return take();
+        ready = true; return push(false, true);
       });
     }).catch(function () { setStatus('err'); });
   }
+  // On revient dans un jeu resté ouvert : a-t-on joué ailleurs entre-temps ?
+  function comeBack() {
+    if (!sess || frozen || asking || pushing || status === 'sync') return;
+    if (!ready || status === 'err') return retry();
+    var mk = readMarker(), clean = !!mk && mk.hash === hash(snapshot()), v = ver;
+    ready = false;
+    api('/rest/v1/saves?select=updated_at&game=eq.' + encodeURIComponent(GAME)).then(function (r) {
+      var now = r.ok ? (r.j && r.j[0] ? r.j[0].updated_at : null) : v;
+      if (now !== v) return initialSync(clean);
+      ready = !!sess; schedule();
+    }).catch(function () { ready = !!sess; schedule(); });
+  }
+  // Réseau coupé : on réessaie au lieu d'attendre la prochaine ouverture du jeu
+  function retry() {
+    if (!sess || frozen || asking || pushing || status !== 'err') return;
+    if (ready) push(false, true); else initialSync();
+  }
+  setInterval(function () { if (!document.hidden) retry(); }, 30000);
+  addEventListener('online', retry);
 
   // Intercepte toutes les écritures du jeu dans le stockage pour déclencher la sauvegarde
   Storage.prototype.setItem = function (k, v) {
     try {
       if (this === LS && !sess && watched(String(k))) { guestMem[String(k)] = String(v); return; }   // invité : rien n'est écrit sur l'appareil
     } catch (e) {}
+    try { if (this === LS && frozen && watched(String(k))) return; } catch (e) {}
     var r = _set.apply(this, arguments);
     try { if (this === LS && watched(String(k))) schedule(); } catch (e) {}
     return r;
@@ -145,6 +186,7 @@
     try {
       if (this === LS && !sess && watched(String(k))) { delete guestMem[String(k)]; return; }
     } catch (e) {}
+    try { if (this === LS && frozen && watched(String(k))) return; } catch (e) {}
     var r = _rem.apply(this, arguments);
     try { if (this === LS && watched(String(k))) schedule(); } catch (e) {}
     return r;
@@ -156,7 +198,8 @@
     return _get.apply(this, arguments);
   };
   addEventListener('pagehide', flush);
-  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flush(); });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') setTimeout(flush, 0); else comeBack(); });   // setTimeout : le jeu écrit d'abord sa partie
+  addEventListener('pageshow', function (e) { if (e.persisted) comeBack(); });
   addEventListener('storage', function (e) {
     if (e.key === 'tim_sb') { var had = !!sess; loadSess(); render(); if (sess && !had) initialSync(); if (!sess) { ready = false; setStatus('off'); } }
   });
