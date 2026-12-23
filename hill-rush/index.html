@@ -1013,7 +1013,7 @@ function dessinerVehicule(c, v, p) {
   c.lineJoin = c.lineCap = 'round';
   const W = v.roues.map((d, i) => ({ x: d.x, y: d.y + p.e[i], r: d.r, rot: p.rot[i] }));
   if (p.tx === undefined) { p.tx = 0; p.ty = 0; }
-  CARROSSERIE[v.id](c, v, W, p);
+  lutVeh = v.id + (p.c ? p.c[0] : '') + '/'; lutN = 0; CARROSSERIE[v.id](c, v, W, p); lutVeh = '';
 }
 
 /* ---------- objets ---------- */
@@ -1021,10 +1021,13 @@ const TEINTES_PIECE = { 5: ['#ffb27a', '#c9672c'], 10: ['#eef1fb', '#8d95b8'], 2
 function piece(c, x, y, v, t) {
   const k = Math.cos(t * 3.2), w = Math.max(.16, Math.abs(k)), [a, b] = TEINTES_PIECE[v];
   c.save(); c.translate(x, y + Math.sin(t * 2.4) * .05); c.scale(w, 1);
+  if (vite) { poser(c, lutin('p' + v + (w > .45), -.44, -.44, .44, .44, q => facePiece(q, a, b, w > .45))); return c.restore(); }
+  facePiece(c, a, b, w > .45); c.restore();
+}
+function facePiece(c, a, b, etoile) {
   rond(c, 0, 0, .38); peindre(c, a, .07); rond(c, 0, 0, .26); c.lineWidth = .06; c.strokeStyle = b; c.stroke();
-  if (w > .45) { c.fillStyle = b; c.beginPath(); for (let i = 0; i < 10; i++) { const r = i & 1 ? .07 : .17, q = i * TAU / 10 - Math.PI / 2; c.lineTo(Math.cos(q) * r, Math.sin(q) * r); } c.fill(); }
+  if (etoile) { c.fillStyle = b; c.beginPath(); for (let i = 0; i < 10; i++) { const r = i & 1 ? .07 : .17, q = i * TAU / 10 - Math.PI / 2; c.lineTo(Math.cos(q) * r, Math.sin(q) * r); } c.fill(); }
   c.beginPath(); c.arc(0, 0, .31, -2.6, -1.7); c.lineWidth = .06; c.strokeStyle = 'rgba(255,255,255,.9)'; c.stroke();
-  c.restore();
 }
 function bidon(c, x, y, t) {
   c.save(); c.translate(x, y + Math.sin(t * 2.6) * .07); c.rotate(Math.sin(t * 1.7) * .08); c.scale(1.25, 1.25);
@@ -1318,12 +1321,13 @@ function sceneBaies(c, W, H, pos, sel, rideau, rec, t, u) {
   c.fillStyle = gradV(c, yB, H, 'rgba(26,16,66,.72)', 'rgba(26,16,66,.96)'); c.fillRect(0, yB, W, H - yB);
 }
 /* ---------- tableau de bord ---------- */
+const CAD = new Map(); // fond et graduations des cadrans, gardés en image
 function cadran(c, x, y, r, v, titre, zone, grad, ty) {
-  const a0 = Math.PI * .78, a1 = Math.PI * 2.22, A = q => lerp(a0, a1, clamp(q, 0, 1.03));
-  rond(c, x, y, r); c.fillStyle = 'rgba(28,18,52,.92)'; c.fill(); c.lineWidth = r * .15; c.strokeStyle = ENCRE; c.stroke(); c.lineWidth = r * .075; c.strokeStyle = '#d9dcec'; c.stroke();
-  c.lineCap = 'butt'; c.beginPath(); c.arc(x, y, r * .8, A(zone), A(1)); c.lineWidth = r * .13; c.strokeStyle = '#ff4a3a'; c.stroke(); c.beginPath(); c.arc(x, y, r * .8, A(0), A(Math.min(v, zone))); c.strokeStyle = '#5fe06a'; c.globalAlpha = .85; c.stroke(); c.globalAlpha = 1;
-  for (let i = 0; i <= grad; i++) { const q = A(i / grad), l = i % 2 ? .1 : .18; ligne(c, [[x + Math.cos(q) * r * .84, y + Math.sin(q) * r * .84], [x + Math.cos(q) * r * (.84 - l), y + Math.sin(q) * r * (.84 - l)]], r * .05, '#fff'); }
-  c.fillStyle = 'rgba(255,255,255,.75)'; c.font = `600 ${r * .21}px Fredoka,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(titre, x, y + r * ty);
+  const a0 = Math.PI * .78, a1 = Math.PI * 2.22, A = q => lerp(a0, a1, clamp(q, 0, 1.03)), e = c.getTransform().a, cle = titre + r.toFixed(2) + e + document.fonts.status; let s = CAD.get(cle);
+  if (!s) { if (CAD.size > 5) CAD.clear(); const T = Math.ceil(r * 2.3 * e), f = peint => { const k = toile(T, T), g = k.getContext('2d'); g.translate(T / 2, T / 2); g.scale(e, e); g.lineJoin = 'round'; peint(g); return k; };
+    CAD.set(cle, s = { T, a: f(c => { rond(c, 0, 0, r); c.fillStyle = 'rgba(28,18,52,.92)'; c.fill(); c.lineWidth = r * .15; c.strokeStyle = ENCRE; c.stroke(); c.lineWidth = r * .075; c.strokeStyle = '#d9dcec'; c.stroke(); c.lineCap = 'butt'; c.beginPath(); c.arc(0, 0, r * .8, A(zone), A(1)); c.lineWidth = r * .13; c.strokeStyle = '#ff4a3a'; c.stroke(); }),
+      b: f(c => { c.lineCap = 'butt'; for (let i = 0; i <= grad; i++) { const q = A(i / grad), l = i % 2 ? .1 : .18; ligne(c, [[Math.cos(q) * r * .84, Math.sin(q) * r * .84], [Math.cos(q) * r * (.84 - l), Math.sin(q) * r * (.84 - l)]], r * .05, '#fff'); } c.fillStyle = 'rgba(255,255,255,.75)'; c.font = `600 ${r * .21}px Fredoka,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(titre, 0, r * ty); }) }); }
+  const l = s.T / e, p = k => c.drawImage(k, x - l / 2, y - l / 2, l, l); p(s.a); c.lineCap = 'butt'; c.beginPath(); c.arc(x, y, r * .8, A(0), A(Math.min(v, zone))); c.lineWidth = r * .13; c.strokeStyle = '#5fe06a'; c.globalAlpha = .85; c.stroke(); c.globalAlpha = 1; p(s.b);
   const q = A(v); c.lineCap = 'round'; ligne(c, [[x - Math.cos(q) * r * .18, y - Math.sin(q) * r * .18], [x + Math.cos(q) * r * .7, y + Math.sin(q) * r * .7]], r * .13, ENCRE); ligne(c, [[x - Math.cos(q) * r * .16, y - Math.sin(q) * r * .16], [x + Math.cos(q) * r * .68, y + Math.sin(q) * r * .68]], r * .07, '#ff5436'); rond(c, x, y, r * .12); peindre(c, '#d9dcec', r * .05);
 }
 function tableauDeBord(c, W, H, d, u) { u *= 1.24; // d : {tours, vit, vmax, turbo, texte, sous}
@@ -1345,32 +1349,38 @@ function ton(col, k) { // k > 0 éclaircit, k < 0 assombrit vers le violet de l'
 const FER = ['#8d93ad', '#5b607c'], CHROME = '#e4e8f5', NOIR = ['#4a4058', '#2a2136'];
 /* Pièce de carrosserie : dégradé, filet de lumière en haut, ombre en bas, décor découpé, puis contour */
 function volume(c, pts, r, k, deco, lw = .07) {
+  if (vite && lutVeh) { // la même pièce, au même rang du même véhicule : une image, déplacée si la pièce bouge
+    const cle = lutVeh + lutN++, s = lutin(cle, Math.min(...pts.map(p => p[0])) - lw, Math.min(...pts.map(p => p[1])) - lw, Math.max(...pts.map(p => p[0])) + lw, Math.max(...pts.map(p => p[1])) + lw, q => volume(q, pts, r, k, deco, lw)); s.pts = s.pts || pts;
+    const dx = pts[0][0] - s.pts[0][0], dy = pts[0][1] - s.pts[0][1]; if (s.pts.length === pts.length && pts.every((p, i) => Math.abs(p[0] - s.pts[i][0] - dx) + Math.abs(p[1] - s.pts[i][1] - dy) < .004)) { poser(c, s, dx, dy); c.lineWidth = lw; c.strokeStyle = ENCRE; return; }
+  }
   let y0 = 9, y1 = -9; for (const p of pts) { if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; }
   const h = y1 - y0, e = Math.min(.07, h * .16), g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, ton(k[0], .22)); g.addColorStop(.3, k[0]); g.addColorStop(.62, k[1]); g.addColorStop(1, ton(k[1], -.3));
-  c.save(); poly(c, pts, r); c.fillStyle = g; c.fill(); c.clip(); if (deco) deco();
+  c.save(); poly(c, pts, r); c.fillStyle = g; c.fill(); c.clip(); if (deco) deco(c);
   c.save(); c.translate(0, -e * 1.1); poly(c, pts, r); c.lineWidth = e * 1.5; c.strokeStyle = 'rgba(36,14,56,.24)'; c.stroke(); c.translate(0, e * 2.1 + lw * .35); poly(c, pts, r); c.lineWidth = e * .8; c.strokeStyle = 'rgba(255,255,255,.62)'; c.stroke(); c.restore(); c.restore();
   poly(c, pts, r); c.lineWidth = lw; c.strokeStyle = ENCRE; c.stroke();
 }
 const boite = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
 const fin = (c, k, ...l) => { for (const p of l) ligne(c, p, .032, ton(k[1], -.42)); }; // jointures de tôle
-function tube(c, pts, lw, col) { barre(c, pts, lw, col); c.save(); c.translate(-lw * .1, -lw * .2); ligne(c, pts, lw * .24, 'rgba(255,255,255,.65)'); c.restore(); }
+function tube(c, pts, lw, col) { if (vite && fixe(pts)) return poser(c, lutin('t' + pts + lw + col, ...cadreDe(pts, lw / 2 + .05), q => tube(q, pts, lw, col))); barre(c, pts, lw, col); c.save(); c.translate(-lw * .1, -lw * .2); ligne(c, pts, lw * .24, 'rgba(255,255,255,.65)'); c.restore(); }
 function vitrage(c, pts, r = .06, dedans) {
   let y0 = 9, y1 = -9, x0 = 9, x1 = -9; for (const [x, y] of pts) { y0 = Math.min(y0, y); y1 = Math.max(y1, y); x0 = Math.min(x0, x); x1 = Math.max(x1, x); }
   c.save(); poly(c, pts, r); c.fillStyle = gradV(c, y0, y1, '#7fcdf0', '#d8f6ff'); c.fill(); c.clip(); if (dedans) dedans(); const h = y1 - y0, m = x0 + (x1 - x0) * .62;
   c.fillStyle = 'rgba(255,255,255,.42)'; for (const [d, w] of [[0, .13], [.2, .05]]) { poly(c, [[m + d, y0], [m + d + w, y0], [m + d + w - h * .55, y1], [m + d - h * .55, y1]]); c.fill(); }
   c.restore(); poly(c, pts, r); c.lineWidth = .06; c.strokeStyle = ENCRE; c.stroke();
 }
-function phare(c, x, y, r) { rond(c, x, y, r); peindre(c, CHROME, .045); rond(c, x, y, r * .7); c.fillStyle = '#ffe37a'; c.fill(); rond(c, x - r * .2, y - r * .24, r * .28); c.fillStyle = '#fffdf0'; c.fill(); }
-function feuR(c, x, y, w, h, col = '#ff3b3b') { rr(c, x, y, w, h, Math.min(w, h) * .35); peindre(c, col, .04); rr(c, x + w * .22, y + h * .16, w * .3, h * .3, .015); c.fillStyle = 'rgba(255,255,255,.7)'; c.fill(); }
+function phare(c, x, y, r) { if (vite) return poser(c, lutin('f' + r, -r - .04, -r - .04, r + .04, r + .04, q => phare(q, 0, 0, r)), x, y); rond(c, x, y, r); peindre(c, CHROME, .045); rond(c, x, y, r * .7); c.fillStyle = '#ffe37a'; c.fill(); rond(c, x - r * .2, y - r * .24, r * .28); c.fillStyle = '#fffdf0'; c.fill(); }
+function feuR(c, x, y, w, h, col = '#ff3b3b') { if (vite) return poser(c, lutin('r' + w + '_' + h + col, -.03, -.03, w + .03, h + .03, q => feuR(q, 0, 0, w, h, col)), x, y); rr(c, x, y, w, h, Math.min(w, h) * .35); peindre(c, col, .04); rr(c, x + w * .22, y + h * .16, w * .3, h * .3, .015); c.fillStyle = 'rgba(255,255,255,.7)'; c.fill(); }
 /* passage de roue : creux sombre (à dessiner dans le décor) puis aile rapportée */
 const arc0 = (v, i, m = .09) => { const d = v.roues[i]; return [d.x, d.y + v.course * .42, d.r + m]; };
 function creux(c, v, i, m) { const [x, y, R] = arc0(v, i, m); rond(c, x, y, R); c.fillStyle = '#1d1428'; c.fill(); rond(c, x, y + .06, R * .86); c.fillStyle = '#33283f'; c.fill(); }
 function aile(c, v, i, yb, col, w = .09, m) { const [x, y, R] = arc0(v, i, m), a = Math.asin(clamp((yb - y) / R, -.9, .9)); c.lineCap = 'round'; for (const [l, k] of [[w + .08, ENCRE], [w, col]]) { c.beginPath(); c.arc(x, y, R, Math.PI - a, TAU + a); c.lineWidth = l; c.strokeStyle = k; c.stroke(); } c.beginPath(); c.arc(x, y, R + w * .2, Math.PI * 1.15, Math.PI * 1.75); c.lineWidth = w * .26; c.strokeStyle = 'rgba(255,255,255,.55)'; c.stroke(); }
 function suspendre(c, v, W, col, l = .1) { W.forEach((w, i) => { const [x, y, R] = arc0(v, i); barre(c, [[x - Math.sign(x || 1) * .38, .1], [w.x, w.y]], .07, FER[0]); spire(c, x, y - R + .05, w.x, w.y, l, col); }); }
 /* ressort à boudin, vu de face */
-function spire(c, x1, y1, x2, y2, l, col) { const n = Math.max(3, Math.round((y2 - y1) / .085)), P = i => { const t = i / n; return [[lerp(x1, x2, t) - l * 1.15, lerp(y1, y2, t) + .025], [lerp(x1, x2, t) + l * 1.15, lerp(y1, y2, t) - .025]]; }; ligne(c, [[x1, y1], [x2, y2]], .1, FER[1]); for (const [w, q] of [[.105, ENCRE], [.055, col]]) for (let i = 0; i < n; i++) ligne(c, P(i), w, q); }
+function spire(c, x1, y1, x2, y2, l, col) {
+  if (vite && Math.abs(x1 - x2) < .02 && y2 > y1) { const s = lutin('s' + l + col, -l * 1.15 - .07, -.08, l * 1.15 + .07, .48, q => spire(q, 0, 0, 0, .4, l, col)); c.save(); c.translate(x1, y1); c.scale(1, (y2 - y1) / .4); poser(c, s); return c.restore(); } // le ressort s'écrase avec la roue
+  const n = Math.max(3, Math.round((y2 - y1) / .085)), P = i => { const t = i / n; return [[lerp(x1, x2, t) - l * 1.15, lerp(y1, y2, t) + .025], [lerp(x1, x2, t) + l * 1.15, lerp(y1, y2, t) - .025]]; }; ligne(c, [[x1, y1], [x2, y2]], .1, FER[1]); for (const [w, q] of [[.105, ENCRE], [.055, col]]) for (let i = 0; i < n; i++) ligne(c, P(i), w, q); }
 const crache = (p, f = 40, s = -.1) => p.gaz && Math.sin(p.t * f) > s;
-function numero(c, x, y, r, s, fond = '#fff8e6', col = ENCRE) { rond(c, x, y, r); peindre(c, fond, .04); c.save(); c.translate(x, y + r * .06); c.scale(r * .14, r * .14); c.font = '400 10px Lilita,Impact,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = col; c.fillText(s, 0, 0); c.restore(); }
+function numero(c, x, y, r, s, fond = '#fff8e6', col = ENCRE) { if (vite) return poser(c, lutin('n' + s + r + fond + col, -r - .04, -r - .04, r + .04, r + .04, q => numero(q, 0, 0, r, s, fond, col)), x, y); rond(c, x, y, r); peindre(c, fond, .04); c.save(); c.translate(x, y + r * .06); c.scale(r * .14, r * .14); c.font = '400 10px Lilita,Impact,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = col; c.fillText(s, 0, 0); c.restore(); }
 function etoile(c, x, y, r, col) { c.beginPath(); for (let i = 0; i < 10; i++) { const q = i & 1 ? r * .43 : r, a = i * TAU / 10 - Math.PI / 2; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.closePath(); c.fillStyle = col; c.fill(); }
 function flammes(c, x, y, L, h, cols) { // flammes peintes, de l'avant vers l'arrière
   cols.forEach((col, i) => { const k = 1 - i * .27, q = h * k; c.beginPath(); c.moveTo(x + .3, y - q); c.lineTo(x - L * .3 * k, y - q); c.quadraticCurveTo(x - L * .7 * k, y - q * .95, x - L * k, y - q * .55); c.quadraticCurveTo(x - L * .62 * k, y - q * .5, x - L * .46 * k, y - q * .22); c.quadraticCurveTo(x - L * .62 * k, y - q * .1, x - L * .82 * k, y + q * .2); c.quadraticCurveTo(x - L * .45 * k, y + q * .1, x - L * .32 * k, y + q * .5); c.quadraticCurveTo(x - L * .4 * k, y + q * .8, x - L * .55 * k, y + q); c.lineTo(x + .3, y + q); c.closePath(); c.fillStyle = col; c.fill(); });
@@ -1378,7 +1388,13 @@ function flammes(c, x, y, L, h, cols) { // flammes peintes, de l'avant vers l'ar
 
 /* ---------- roues ----------  j : etoile, tole, rayons, massif */
 function roue(c, x, y, r, rot, st) {
-  const j = st.j || 'etoile', a = st.jante, b = st.creux || ton(a, -.45), R = st.gros ? r * .93 : r * .985; c.save(); c.translate(x, y); c.save(); c.rotate(rot);
+  c.save(); c.translate(x, y);
+  if (vite) { const R = r * 1.06, l = lutin('l' + r + (st.gros || ''), -R, -R, R, R, q => lumiereRoue(q, r, st)), s = lutin(r + (st.j || '') + st.jante + (st.creux || '') + (st.crans || '') + (st.gros || ''), -R, -R, R, R, q => disqueRoue(q, r, st)); c.save(); c.rotate(rot); poser(c, s); c.restore(); poser(c, l); }
+  else { c.save(); c.rotate(rot); disqueRoue(c, r, st); c.restore(); lumiereRoue(c, r, st); }
+  c.restore();
+}
+function disqueRoue(c, r, st) {
+  const j = st.j || 'etoile', a = st.jante, b = st.creux || ton(a, -.45), R = st.gros ? r * .93 : r * .985;
   if (st.gros) { const n = st.crans; c.fillStyle = '#17101f'; c.beginPath(); for (let i = 0; i < n; i++) { const t = i * TAU / n, q = TAU / n, f = (rr, an) => [Math.cos(t + an * q) * rr, Math.sin(t + an * q) * rr]; c.moveTo(...f(r * .84, -.36)); c.lineTo(...f(r * 1.01, -.27)); c.lineTo(...f(r * 1.01, .27)); c.lineTo(...f(r * .84, .36)); c.closePath(); } c.fill(); }
   rond(c, 0, 0, R); c.fillStyle = '#17101f'; c.fill(); rond(c, 0, 0, R * .93); c.fillStyle = '#3a3046'; c.fill(); rond(c, 0, 0, R * .8); c.fillStyle = '#2a2135'; c.fill();
   if (st.gros) { c.strokeStyle = '#17101f'; c.lineWidth = r * .055; c.beginPath(); for (let i = 0; i < st.crans; i++) { const t = i * TAU / st.crans; c.moveTo(Math.cos(t) * R * .8, Math.sin(t) * R * .8); c.lineTo(Math.cos(t) * R * .95, Math.sin(t) * R * .95); } c.stroke(); }
@@ -1394,11 +1410,14 @@ function roue(c, x, y, r, rot, st) {
     else { c.fillStyle = a; for (let i = 0; i < 6; i++) { c.rotate(TAU / 6); poly(c, [[0, -q * .13], [q * .82, -q * .2], [q * .82, q * .2], [0, q * .13]]); c.fill(); } c.fillStyle = ENCRE; for (let i = 0; i < 12; i++) { c.rotate(TAU / 12); rond(c, q * .86, 0, q * .045); c.fill(); } }
     rond(c, 0, 0, q * .32); peindre(c, ton(a, .35), r * .045); c.fillStyle = ENCRE; for (let i = 0; i < 5; i++) { c.rotate(TAU / 5); rond(c, q * .19, 0, q * .04); c.fill(); }
   }
-  c.restore(); // la lumière ne tourne pas
-  c.lineCap = 'round'; c.beginPath(); c.arc(0, 0, R * .84, -2.5, -1.25); c.lineWidth = r * .07; c.strokeStyle = 'rgba(255,255,255,.2)'; c.stroke(); c.beginPath(); c.arc(0, 0, q * .84, -2.55, -1.5); c.lineWidth = r * .05; c.strokeStyle = 'rgba(255,255,255,.75)'; c.stroke(); c.beginPath(); c.arc(0, 0, q * .8, .35, 1.9); c.lineWidth = r * .08; c.strokeStyle = 'rgba(36,14,56,.28)'; c.stroke(); c.restore();
+}
+/* la lumière ne tourne pas */
+function lumiereRoue(c, r, st) { const R = st.gros ? r * .93 : r * .985, q = R * (st.gros ? .6 : .66);
+  c.lineCap = 'round'; c.beginPath(); c.arc(0, 0, R * .84, -2.5, -1.25); c.lineWidth = r * .07; c.strokeStyle = 'rgba(255,255,255,.2)'; c.stroke(); c.beginPath(); c.arc(0, 0, q * .84, -2.55, -1.5); c.lineWidth = r * .05; c.strokeStyle = 'rgba(255,255,255,.75)'; c.stroke(); c.beginPath(); c.arc(0, 0, q * .8, .35, 1.9); c.lineWidth = r * .08; c.strokeStyle = 'rgba(36,14,56,.28)'; c.stroke();
 }
 /* ---------- pilote ----------  p = {tx, ty} retard de la tête sur le châssis */
 function pilote(c, x, y, r, o, p) {
+  if (vite && lutVeh && !p.tx && !p.ty) { const n = o.foulard ? Math.floor(((p.t * 9 / TAU) % 1 + 1) % 1 * 8) : 0; return poser(c, lutin(lutVeh + 'p' + n, x - 1.3, y - r * 2, x + 1.3, y + 1.6, q => pilote(q, x, y, r, o, { t: n * TAU / 72, tx: 0, ty: 0 }), 1)); } // huit positions du foulard
   const hx = x + (p.tx || 0), hy = y + (p.ty || 0), peau = o.peau || '#ffcfa3';
   if (o.assis) {
     const n = [x + (hx - x) * .5 - r * .1, y + r * 1.05], b = o.assis; ligne(c, [b, n], r * 1.8, ENCRE); ligne(c, [b, n], r * 1.42, o.pull); c.save(); c.translate(-r * .42, 0); ligne(c, [b, n], r * .4, 'rgba(36,14,56,.22)'); c.restore();
@@ -1449,7 +1468,7 @@ const CARROSSERIE = {
     poly(c, [[-.72, -.3], [-.66, -.86], [-.5, -.9], [-.3, -.26]], .08); peindre(c, '#5a3a6b', .055);
     pilote(c, v.tete[0], v.tete[1], v.tete[2], { assis: [-.34, -.26], pull: '#2f7de1', mains: [.36, -.62], casque: '#fff6dc', bande: '#e2312b', lunettes: 1, foulard: '#ffd23f' }, p);
     ligne(c, [[.26, -.76], [.42, -.42]], .13, ENCRE); ligne(c, [[.26, -.76], [.42, -.42]], .055, '#6b607c'); poly(c, [[.5, -.5], [.34, -1.06], [.42, -1.08], [.62, -.5]], .02); peindre(c, 'rgba(190,240,255,.85)', .05);
-    volume(c, [[-1.46, -.5], [-.58, -.5], [-.44, -.24], [.2, -.24], [.4, -.54], [1.36, -.44], [1.6, -.26], [1.62, .16], [1.44, .26], [-1.36, .26], [-1.5, .06]], .1, k, () => {
+    volume(c, [[-1.46, -.5], [-.58, -.5], [-.44, -.24], [.2, -.24], [.4, -.54], [1.36, -.44], [1.6, -.26], [1.62, .16], [1.44, .26], [-1.36, .26], [-1.5, .06]], .1, k, c => {
       poly(c, [[-1.6, -.06], [1.7, -.02], [1.7, .06], [-1.6, .04]]); c.fillStyle = '#fff6dc'; c.fill(); creux(c, v, 0); creux(c, v, 1); fin(c, k, [[-.5, -.28], [-.5, .3]], [[.26, -.24], [.3, .3]], [[.42, -.5], [.5, -.14], [1.6, -.1]]);
       for (let i = 0; i < 3; i++) ligne(c, [[.72 + i * .13, -.36], [.66 + i * .13, -.22]], .045, ton(k[1], -.45));
     });
@@ -1464,7 +1483,7 @@ const CARROSSERIE = {
     tube(c, [[-.9, -.5], [-1.1, -.62], [-1.02, -.74]], .05, CHROME); rr(c, -1.2, -1.02, .38, .34, .08); peindre(c, gradV(c, -1.02, -.68, '#ff7a5c', '#c92f35'), .055); ligne(c, [[-1.18, -.9], [-.84, -.9]], .035, '#ffd0c2');
     pilote(c, v.tete[0], v.tete[1], v.tete[2], { assis: [-.34, -.64], pull: '#2fae9a', mains: [.34, -.9], casque: '#ff5a5f', bande: '#fff6dc', lunettes: 1, foulard: '#ffffff' }, p);
     barre(c, [[-.32, -.6], [.12, -.52], [.1, -.02]], .19, '#3f4a8a'); ligne(c, [[-.26, -.63], [.08, -.56]], .05, '#6a78c4'); rr(c, .0, -.1, .3, .12, .05); peindre(c, '#fff', .045);
-    volume(c, [[-1.0, -.42], [-.56, -.6], [-.14, -.52], [-.04, -.04], [.34, -.04], [.42, -.74], [.62, -.76], [.68, -.02], [.52, .22], [-.3, .25], [-.9, .12]], .12, k, () => { creux(c, v, 0, .05); c.beginPath(); c.ellipse(-.56, -.2, .3, .17, -.15, 0, TAU); c.fillStyle = ton(k[0], .3); c.fill(); c.lineWidth = .03; c.strokeStyle = ton(k[1], -.4); c.stroke(); for (let i = 0; i < 3; i++) ligne(c, [[-.7 + i * .12, -.26], [-.66 + i * .12, -.12]], .035, ton(k[1], -.4)); fin(c, k, [[-.12, .08], [.6, .08]]); }, .065);
+    volume(c, [[-1.0, -.42], [-.56, -.6], [-.14, -.52], [-.04, -.04], [.34, -.04], [.42, -.74], [.62, -.76], [.68, -.02], [.52, .22], [-.3, .25], [-.9, .12]], .12, k, c => { creux(c, v, 0, .05); c.beginPath(); c.ellipse(-.56, -.2, .3, .17, -.15, 0, TAU); c.fillStyle = ton(k[0], .3); c.fill(); c.lineWidth = .03; c.strokeStyle = ton(k[1], -.4); c.stroke(); for (let i = 0; i < 3; i++) ligne(c, [[-.7 + i * .12, -.26], [-.66 + i * .12, -.12]], .035, ton(k[1], -.4)); fin(c, k, [[-.12, .08], [.6, .08]]); }, .065);
     volume(c, boite(-.96, -.7, .92, .16), .07, ['#8a5a44', '#5e3526'], null, .055); feuR(c, -1.04, -.42, .1, .14);
     volume(c, [[.4, -.68], [.44, -1.0], [.62, -.98], [.7, -.66]], .07, k, null, .055); tube(c, [[.5, -.96], [.4, -1.02], [.26, -.94]], .06, CHROME); phare(c, .66, -.8, .12); tube(c, [[.44, -.98], [.36, -1.24]], .03, CHROME); c.beginPath(); c.ellipse(.34, -1.28, .06, .08, .2, 0, TAU); peindre(c, '#bfeaff', .04);
     c.beginPath(); c.arc(b.x, b.y, b.r + .09, -2.8, -.45); c.lineWidth = .17; c.strokeStyle = ENCRE; c.stroke(); c.lineWidth = .1; c.strokeStyle = k[0]; c.stroke();
@@ -1475,7 +1494,7 @@ const CARROSSERIE = {
     tube(c, [[-1.2, -.6], [-1.2, -1.62]], .08, FER[0]); tube(c, [[.1, -.8], [.02, -1.98]], .06, FER[0]); poly(c, [[-.98, -.72], [-1.04, -1.28], [-.9, -1.32], [-.78, -.7]], .06); peindre(c, '#4a4058', .055);
     pilote(c, v.tete[0], v.tete[1], v.tete[2], { assis: [-.72, -.84], pull: '#e2502f', mains: [-.02, -1.12], casque: '#f3c94a', visiere: 1 }, p); tube(c, [[.06, -.78], [-.04, -1.12]], .06, FER[0]); ligne(c, [[-.14, -1.2], [.06, -1.06]], .12, ENCRE); ligne(c, [[-.14, -1.2], [.06, -1.06]], .05, '#6b607c');
     volume(c, [[-1.4, -1.98], [.06, -2.02], [.26, -1.9], [.22, -1.84], [-1.42, -1.84]], .05, k, null, .06);
-    volume(c, [[-.14, -.84], [1.2, -.74], [1.5, -.56], [1.52, .04], [-.14, .08]], .13, k, () => { rr(c, .34, -.54, .74, .36, .06); c.fillStyle = ton(k[1], -.5); c.fill(); for (let i = 0; i < 5; i++) ligne(c, [[.44 + i * .135, -.5], [.44 + i * .135, -.22]], .045, ton(k[0], .1)); fin(c, k, [[.18, -.9], [.18, .1]], [[1.2, -.8], [1.2, .1]]); poly(c, [[-.2, -.1], [1.6, -.06], [1.6, .0], [-.2, -.03]]); c.fillStyle = '#ffd23f'; c.fill(); }, .075);
+    volume(c, [[-.14, -.84], [1.2, -.74], [1.5, -.56], [1.52, .04], [-.14, .08]], .13, k, c => { rr(c, .34, -.54, .74, .36, .06); c.fillStyle = ton(k[1], -.5); c.fill(); for (let i = 0; i < 5; i++) ligne(c, [[.44 + i * .135, -.5], [.44 + i * .135, -.22]], .045, ton(k[0], .1)); fin(c, k, [[.18, -.9], [.18, .1]], [[1.2, -.8], [1.2, .1]]); poly(c, [[-.2, -.1], [1.6, -.06], [1.6, .0], [-.2, -.03]]); c.fillStyle = '#ffd23f'; c.fill(); }, .075);
     rr(c, 1.42, -.5, .14, .48, .05); peindre(c, CHROME, .05); for (let i = 0; i < 4; i++) ligne(c, [[1.45, -.42 + i * .1], [1.53, -.42 + i * .1]], .028, ENCRE); phare(c, 1.36, -.46, .1); tube(c, [[1.5, .04], [1.78, .04]], .1, FER[0]);
     tube(c, [[.72, -.74], [.72, -1.4]], .13, FER[0]); rr(c, .62, -1.2, .2, .26, .05); peindre(c, FER[1], .045); if (p.gaz) { c.fillStyle = 'rgba(80,70,95,.5)'; for (let i = 0; i < 3; i++) { const q = (p.t * 2.2 + i / 3) % 1; rond(c, .72 - q * .5, -1.5 - q * .6, .08 + q * .14); c.fill(); } }
     roue(c, b.x, b.y, b.r, b.rot, { crans: 12, gros: 1, j: 'tole', jante: '#ffd23f' }); roue(c, a.x, a.y, a.r, a.rot, { crans: 14, gros: 1, j: 'tole', jante: '#ffd23f' });
@@ -1490,7 +1509,7 @@ const CARROSSERIE = {
     ligne(c, [[-.46, -.36], [.3, -.52], [.18, .1], [-.2, .16]], .17, ENCRE); ligne(c, [[-.46, -.36], [.3, -.52], [.18, .1], [-.2, .16]], .09, '#ff4f8b'); blocMoteur(c, -.02, 0, 1.1);
     tube(c, [[.16, .16], [-.3, .2], [-.6, .0]], .08, CHROME); tube(c, [[-.6, .0], [-1.12, -.2]], .15, '#c3c9de'); ligne(c, [[-1.08, -.19], [-1.12, -.2]], .13, ENCRE); if (crache(p, 45, 0)) flamme(c, -1.16, -.21, .26);
     volume(c, [[-1.16, -.72], [-.56, -.52], [-.44, -.34], [-.62, -.26], [-.86, -.44]], .05, k, null, .055); numero(c, -.66, -.42, .1, '9');
-    volume(c, [[-.18, -.48], [.1, -.74], [.46, -.7], [.52, -.4], [.24, -.16], [-.06, -.2]], .09, k, () => { poly(c, [[-.1, -.4], [.5, -.56], [.52, -.42], [-.04, -.26]]); c.fillStyle = '#fff'; c.fill(); }, .06); volume(c, [[-.98, -.7], [-.5, -.62], [-.02, -.66], [.02, -.54], [-.5, -.48]], .04, ['#5a4b70', '#32273f'], null, .045);
+    volume(c, [[-.18, -.48], [.1, -.74], [.46, -.7], [.52, -.4], [.24, -.16], [-.06, -.2]], .09, k, c => { poly(c, [[-.1, -.4], [.5, -.56], [.52, -.42], [-.04, -.26]]); c.fillStyle = '#fff'; c.fill(); }, .06); volume(c, [[-.98, -.7], [-.5, -.62], [-.02, -.66], [.02, -.54], [-.5, -.48]], .04, ['#5a4b70', '#32273f'], null, .045);
     const hx = p.tx * .5, hy = p.ty * .5; barre(c, [[-.28, -.64], [.1 + hx * .3, -.36], [-.02, .1]], .18, '#3f4a8a'); ligne(c, [[-.2, -.62], [.06, -.44]], .05, '#6a78c4'); rr(c, -.12, .04, .3, .13, .05); peindre(c, '#fff', .045);
     ligne(c, [[-.28, -.64], [-.04 + hx, -1.0 + hy]], .4, ENCRE); ligne(c, [[-.28, -.64], [-.04 + hx, -1.0 + hy]], .32, '#ff4f8b'); ligne(c, [[-.36, -.62], [-.13 + hx, -.98 + hy]], .09, 'rgba(36,14,56,.22)');
     tube(c, [[.36, -.62], [.42, -.82], [.34, -.88]], .06, CHROME); barre(c, [[0 + hx, -.94 + hy], [.2, -.68], [.38, -.86]], .12, '#ff4f8b'); rond(c, .38, -.86, .08); peindre(c, '#fff3e0', .035);
@@ -1502,7 +1521,7 @@ const CARROSSERIE = {
     tube(c, [[-1.5, -.5], [-1.58, -.92]], .07, FER[0]); tube(c, [[-1.28, -.5], [-1.34, -.9]], .07, FER[0]); volume(c, [[-2.0, -1.12], [-1.86, -1.14], [-1.14, -.96], [-1.14, -.84], [-1.98, -.92]], .04, k, null, .06);
     volume(c, [[-1.06, -.4], [-.68, -1.08], [-.5, -1.14], [.22, -1.14], [.42, -1.06], [.92, -.4]], .1, ['#fff', '#d5dbef'], null, .07); rr(c, -.36, -1.27, .42, .16, .05); peindre(c, NOIR[1], .05);
     vitrage(c, [[-.94, -.44], [-.6, -1.02], [-.44, -1.02], [-.44, -.44]], .05); auVolant(c, v, [[-.36, -.44], [-.36, -1.02], [.2, -1.02], [.66, -.44]], .05, { assis: [-.16, -.06], pull: '#fff6dc', casque: '#ff5436', bande: '#fff', lunettes: 1 }, p);
-    volume(c, [[-1.76, -.46], [-1.6, -.64], [-1.0, -.52], [.82, -.52], [1.52, -.4], [1.82, -.12], [1.8, .26], [-1.72, .28], [-1.8, .1]], .1, k, () => {
+    volume(c, [[-1.76, -.46], [-1.6, -.64], [-1.0, -.52], [.82, -.52], [1.52, -.4], [1.82, -.12], [1.8, .26], [-1.72, .28], [-1.8, .1]], .1, k, c => {
       poly(c, [[-1.9, -.2], [-.8, -.2], [-.3, .3], [-1.9, .3]]); c.fillStyle = '#ff5436'; c.fill(); poly(c, [[-1.9, -.28], [-.76, -.28], [-.2, .3], [-.36, .3], [-.86, -.18], [-1.9, -.18]]); c.fillStyle = '#fff'; c.fill(); creux(c, v, 0); creux(c, v, 1); fin(c, k, [[-.42, -.5], [-.46, .1], [-.36, .3]], [[.66, -.5], [.62, .3]], [[.92, -.48], [1.7, -.22]]);
       poly(c, [[.98, -.46], [1.2, -.42], [1.12, -.36], [.94, -.4]]); c.fillStyle = ton(k[1], -.5); c.fill(); });
     ligne(c, [[-.32, -.32], [-.18, -.32]], .05, ENCRE); numero(c, .16, -.1, .22, '7'); aile(c, v, 0, .26, k[1], .1); aile(c, v, 1, .26, k[1], .1);
@@ -1516,7 +1535,7 @@ const CARROSSERIE = {
     tube(c, [[-.72, -.6], [-.6, -1.62], [.16, -1.62], [.62, -.66]], .1, FER[0]); for (let i = 0; i < 4; i++) phare(c, -.48 + i * .19, -1.72, .09);
     poly(c, [[-.6, -.6], [-.6, -1.2], [-.44, -1.24], [-.24, -.6]], .07); peindre(c, '#4a4058', .055);
     pilote(c, v.tete[0], v.tete[1], v.tete[2], { assis: [-.22, -.6], pull: '#ff8a1f', mains: [.42, -.94], casque: '#e2312b', visiere: 1 }, p); tube(c, [[.52, -.66], [.34, -1.06]], .06, FER[0]);
-    volume(c, [[-1.86, -.72], [-.74, -.74], [-.62, -.54], [.4, -.54], [.62, -.78], [1.52, -.72], [1.86, -.46], [1.86, -.06], [1.7, .04], [-1.78, .04], [-1.9, -.12]], .12, k, () => { flammes(c, 1.9, -.34, 2.5, .36, ['#ff7a1a', '#ffc928', '#fff3a6']); fin(c, k, [[-.68, -.6], [-.68, .1]], [[.52, -.6], [.56, .1]]); for (let i = 0; i < 3; i++) ligne(c, [[-1.6 + i * .16, -.5], [-1.54 + i * .16, -.26]], .05, ton(k[1], -.45)); }, .08);
+    volume(c, [[-1.86, -.72], [-.74, -.74], [-.62, -.54], [.4, -.54], [.62, -.78], [1.52, -.72], [1.86, -.46], [1.86, -.06], [1.7, .04], [-1.78, .04], [-1.9, -.12]], .12, k, c => { flammes(c, 1.9, -.34, 2.5, .36, ['#ff7a1a', '#ffc928', '#fff3a6']); fin(c, k, [[-.68, -.6], [-.68, .1]], [[.52, -.6], [.56, .1]]); for (let i = 0; i < 3; i++) ligne(c, [[-1.6 + i * .16, -.5], [-1.54 + i * .16, -.26]], .05, ton(k[1], -.45)); }, .08);
     volume(c, [[.8, -.76], [.92, -.96], [1.3, -.92], [1.4, -.72]], .05, NOIR, null, .055); ligne(c, [[1.02, -.9], [1.28, -.87]], .05, '#8d93ad'); phare(c, 1.72, -.38, .13); feuR(c, -1.94, -.52, .13, .24); volume(c, [[1.66, -.14], [2.0, -.12], [1.98, .1], [1.6, .12]], .05, FER, null, .055);
     for (const w of W) roue(c, w.x, w.y, w.r, w.rot, { crans: 15, gros: 1, j: 'massif', jante: '#7dff6b', creux: '#1f7a34' });
   },
@@ -1526,14 +1545,14 @@ const CARROSSERIE = {
     // moteur à l'air libre
     const s = p.gaz ? Math.sin(p.t * 60) * .02 : 0; rr(c, .24, -.52, .74, .5, .06); peindre(c, gradV(c, -.52, 0, '#a9aec6', '#5b607c'), .06); for (let i = 0; i < 4; i++) { rr(c, .28 + i * .17, -.66, .13, .22, .04); peindre(c, CHROME, .045); } rr(c, .28, -.96 + s, .64, .32, .08); peindre(c, gradV(c, -.96, -.64, '#fff', '#a9aec6'), .06); for (let i = 0; i < 4; i++) ligne(c, [[.38 + i * .14, -.9 + s], [.38 + i * .14, -.72 + s]], .03, '#8d93ad'); volume(c, [[.4, -.96 + s], [.36, -1.2 + s], [.84, -1.24 + s], [.92, -1.1 + s], [.82, -.96 + s]], .05, k, null, .055); ligne(c, [[.84, -1.18 + s], [.88, -1.08 + s]], .06, ENCRE);
     for (let i = 0; i < 4; i++) { tube(c, [[.34 + i * .17, -.2], [.2 + i * .17, .08]], .085, CHROME); if (p.gaz && Math.sin(p.t * 50 + i * 1.7) > .1) flamme(c, .16 + i * .17, .12, .28); }
-    volume(c, [[-1.62, -.34], [-1.44, -.6], [.12, -.6], [.26, -.34], [.24, .16], [-1.5, .18]], .14, k, () => { creux(c, v, 0, .06); flammes(c, .3, -.24, 1.3, .3, ['#ff9a1f', '#ffd84a']); fin(c, k, [[-.96, -.64], [-1.0, .2]], [[-.02, -.64], [.0, .2]]); }, .075); ligne(c, [[-.16, -.42], [-.08, -.42]], .05, CHROME);
-    volume(c, [[1.0, -.56], [1.46, -.54], [1.58, -.3], [1.56, .1], [1.0, .08]], .08, k, () => fin(c, k, [[1.0, -.3], [1.6, -.3]]), .07); rr(c, 1.5, -.5, .15, .56, .06); peindre(c, gradV(c, -.5, .06, '#fff', '#a9aec6'), .055); for (let i = 0; i < 4; i++) ligne(c, [[1.54, -.38 + i * .11], [1.61, -.38 + i * .11]], .026, ENCRE); phare(c, 1.6, -.6, .13); feuR(c, -1.68, -.28, .11, .18); rr(c, -1.8, -.0, .3, .13, .06); peindre(c, CHROME, .05);
+    volume(c, [[-1.62, -.34], [-1.44, -.6], [.12, -.6], [.26, -.34], [.24, .16], [-1.5, .18]], .14, k, c => { creux(c, v, 0, .06); flammes(c, .3, -.24, 1.3, .3, ['#ff9a1f', '#ffd84a']); fin(c, k, [[-.96, -.64], [-1.0, .2]], [[-.02, -.64], [.0, .2]]); }, .075); ligne(c, [[-.16, -.42], [-.08, -.42]], .05, CHROME);
+    volume(c, [[1.0, -.56], [1.46, -.54], [1.58, -.3], [1.56, .1], [1.0, .08]], .08, k, c => fin(c, k, [[1.0, -.3], [1.6, -.3]]), .07); rr(c, 1.5, -.5, .15, .56, .06); peindre(c, gradV(c, -.5, .06, '#fff', '#a9aec6'), .055); for (let i = 0; i < 4; i++) ligne(c, [[1.54, -.38 + i * .11], [1.61, -.38 + i * .11]], .026, ENCRE); phare(c, 1.6, -.6, .13); feuR(c, -1.68, -.28, .11, .18); rr(c, -1.8, -.0, .3, .13, .06); peindre(c, CHROME, .05);
     roue(c, b.x, b.y, b.r, b.rot, { j: 'rayons', jante: '#fff' }); roue(c, a.x, a.y, a.r, a.rot, { crans: 16, gros: 1, jante: CHROME, creux: '#6a7090' });
   },
   bus(c, v, W, p) {
     const k = p.c || ['#ffd43f', '#f08c10']; rr(c, -2.3, .02, 4.7, .3, .06); peindre(c, NOIR[1], .06); tube(c, [[-2.4, .24], [-2.88, .22]], .1, CHROME); if (crache(p, 36, .2)) flamme(c, -2.92, .22, .26);
     pilote(c, v.tete[0], v.tete[1], v.tete[2], { assis: [1.2, -1.1], pull: '#2f7de1', casque: '#2f4fa8', visiere: 1 }, p); rr(c, .98, -1.52, .66, .16, .05); peindre(c, '#c96f08', .055); rr(c, -1.9, -1.56, 1.5, .18, .07); peindre(c, gradV(c, -1.56, -1.38, '#fff', '#cdd3e6'), .055); for (let i = 0; i < 3; i++) ligne(c, [[-1.6 + i * .42, -1.52], [-1.6 + i * .42, -1.42]], .035, '#8d93ad');
-    volume(c, [[-2.66, -1.34], [-2.54, -1.44], [2.0, -1.44], [2.16, -1.34], [2.36, -.72], [2.66, -.6], [2.72, .2], [2.6, .28], [-2.62, .28], [-2.7, .18]], .14, k, () => {
+    volume(c, [[-2.66, -1.34], [-2.54, -1.44], [2.0, -1.44], [2.16, -1.34], [2.36, -.72], [2.66, -.6], [2.72, .2], [2.6, .28], [-2.62, .28], [-2.7, .18]], .14, k, c => {
       c.fillStyle = '#fff6dc'; c.fillRect(-2.8, -1.5, 5.2, .22); c.fillStyle = ENCRE; c.fillRect(-2.8, -1.29, 5.0, .035); c.fillStyle = '#2b1b38'; c.fillRect(-2.8, -.5, 5.6, .09); c.fillRect(-2.8, -.34, 5.6, .045); creux(c, v, 0, .13); creux(c, v, 1, .13); fin(c, k, [[-1.9, -.28], [-1.9, .3]], [[-.9, -.28], [-.9, .3]], [[.1, -.28], [.1, .3]]); });
     const cols = ['#ff7f6b', '#53c7f0', '#9be15d', '#ff9de0'], peaux = ['#ffcfa3', '#c98a5a', '#ffe0c2', '#8f5a3c'];
     for (let i = 0; i < 4; i++) { const x = -2.44 + i * .82, by = Math.sin(p.t * 9 + i * 1.7) * .02 + p.ty * (.7 + i * .1); vitrage(c, boite(x, -1.18, .68, .58), .08, () => { c.fillStyle = '#5a4b70'; rr(c, x + .06, -.8, .16, .4, .05); c.fill(); ligne(c, [[x + .32, -.5], [x + .32, -.66 + by]], .3, cols[(i + 2) % 4]); rond(c, x + .34, -.84 + by, .17); peindre(c, peaux[i], .04); c.beginPath(); c.arc(x + .33, -.87 + by, .185, Math.PI * .9, Math.PI * 1.95); c.closePath(); c.fillStyle = cols[i]; c.fill(); c.fillStyle = ENCRE; rond(c, x + .39, -.82 + by, .022); c.fill(); rond(c, x + .47, -.82 + by, .022); c.fill(); c.beginPath(); c.arc(x + .42, -.76 + by, .05, .2, 2.7); c.lineWidth = .022; c.strokeStyle = ENCRE; c.stroke(); }); }
@@ -1546,7 +1565,7 @@ const CARROSSERIE = {
     const k = p.c || ['#4fdcff', '#1668cc'], s = W[2]; tube(c, [[.4, .0], [s.x, s.y + .02]], .08, FER[0]); ressort(c, .72, -.3, s.x, s.y, .09, '#ffd23f'); chenille(c, W.slice(0, 2), .1, W[0].rot, '#6b607c'); poly(c, [[-1.52, -.1], [-1.24, -.2], [-1.3, .3], [-1.5, .34]], .04); peindre(c, NOIR[0], .055);
     volume(c, [[.36, s.y + .18], [1.38, s.y + .18], [1.7, s.y - .1], [1.8, s.y - .02], [1.46, s.y + .32], [.36, s.y + .32]], .04, ['#ff7a4c', '#d3271f'], null, .055); tube(c, [[s.x - .08, s.y - .12], [s.x, s.y + .2]], .1, CHROME);
     pilote(c, v.tete[0], v.tete[1], v.tete[2], { assis: [-.4, -.6], pull: '#ff7a2f', mains: [.38, -.82], casque: '#fff', bande: '#1668cc', lunettes: 1, foulard: '#ff4f8b' }, p); barre(c, [[-.36, -.56], [.08, -.4], [.02, -.08]], .19, '#3f4a8a'); ligne(c, [[-.28, -.57], [.02, -.47]], .05, '#6a78c4'); rr(c, -.08, -.12, .3, .13, .05); peindre(c, '#fff', .045);
-    volume(c, [[-1.42, -.38], [-1.22, -.56], [-.1, -.5], [.12, -.22], [.36, -.66], [.8, -.68], [1.36, -.26], [1.42, -.06], [1.2, .1], [-1.22, .12]], .1, k, () => { poly(c, [[-1.5, -.18], [.2, -.12], [1.0, -.42], [1.4, -.24], [.3, .02], [-1.5, .0]]); c.fillStyle = '#ffd23f'; c.fill(); poly(c, [[-1.5, -.02], [.3, .02], [1.4, -.24], [1.4, -.16], [.3, .1], [-1.5, .06]]); c.fillStyle = '#ff5436'; c.fill(); fin(c, k, [[.44, -.62], [.3, .1]]); for (let i = 0; i < 3; i++) ligne(c, [[.62 + i * .13, -.52 + i * .05], [.56 + i * .13, -.4 + i * .05]], .045, ton(k[1], -.45)); }, .07);
+    volume(c, [[-1.42, -.38], [-1.22, -.56], [-.1, -.5], [.12, -.22], [.36, -.66], [.8, -.68], [1.36, -.26], [1.42, -.06], [1.2, .1], [-1.22, .12]], .1, k, c => { poly(c, [[-1.5, -.18], [.2, -.12], [1.0, -.42], [1.4, -.24], [.3, .02], [-1.5, .0]]); c.fillStyle = '#ffd23f'; c.fill(); poly(c, [[-1.5, -.02], [.3, .02], [1.4, -.24], [1.4, -.16], [.3, .1], [-1.5, .06]]); c.fillStyle = '#ff5436'; c.fill(); fin(c, k, [[.44, -.62], [.3, .1]]); for (let i = 0; i < 3; i++) ligne(c, [[.62 + i * .13, -.52 + i * .05], [.56 + i * .13, -.4 + i * .05]], .045, ton(k[1], -.45)); }, .07);
     volume(c, [[-1.32, -.72], [-1.14, -.78], [-.14, -.62], [-.12, -.48], [-1.28, -.54]], .05, ['#5a4b70', '#32273f'], null, .055); tube(c, [[.46, -.66], [.34, -.88]], .06, FER[0]); poly(c, [[.42, -.64], [.5, -1.14], [.62, -1.12], [.9, -.62]], .05); peindre(c, 'rgba(178,232,255,.82)', .055); ligne(c, [[.56, -1.0], [.7, -.72]], .05, 'rgba(255,255,255,.85)'); phare(c, 1.16, -.28, .12); feuR(c, -1.46, -.36, .1, .16);
   },
   chopper(c, v, W, p) {
@@ -1554,14 +1573,14 @@ const CARROSSERIE = {
     tube(c, [[.42, -.78], [b.x, b.y]], .12, CHROME); rond(c, b.x, b.y, .075); peindre(c, CHROME, .04); tube(c, [[-.1, .1], [a.x, a.y]], .11, CHROME); for (const [l, q] of [[.22, ENCRE], [.14, k[1]]]) { c.beginPath(); c.arc(a.x, a.y, a.r + .09, -3.0, -.4); c.lineWidth = l; c.strokeStyle = q; c.stroke(); } c.beginPath(); c.arc(a.x, a.y, a.r + .12, -2.7, -1); c.lineWidth = .04; c.strokeStyle = 'rgba(255,255,255,.6)'; c.stroke();
     tube(c, [[-.92, -.4], [-1.14, -1.2], [-1.02, -1.28]], .06, CHROME); rr(c, -1.22, -.98, .15, .34, .06); peindre(c, '#4a4058', .045); for (const y of [.12, .27]) { tube(c, [[.1, y - .08], [-.5, y], [-1.42, y]], .11, CHROME); ligne(c, [[-1.4, y], [-1.44, y]], .09, ENCRE); } if (crache(p, 34, 0)) flamme(c, -1.46, .2, .3);
     ligne(c, [[-.94, -.36], [-.3, -.22], [.4, -.76], [.34, .16], [-.36, .24]], .17, ENCRE); ligne(c, [[-.94, -.36], [-.3, -.22], [.4, -.76], [.34, .16], [-.36, .24]], .09, k[1]); poly(c, [[-.34, .24], [-.36, -.06], [-.12, -.3], [.12, -.3], [.32, -.06], [.28, .24]], .08); peindre(c, gradV(c, -.3, .24, '#b9bed4', '#5b607c'), .06); for (const x of [-.2, .16]) { c.save(); c.translate(x, -.16); c.rotate(x * 1.8); rr(c, -.13, -.24, .26, .34, .05); peindre(c, CHROME, .045); for (let i = 0; i < 4; i++) ligne(c, [[-.1, -.18 + i * .075], [.1, -.18 + i * .075]], .028, ENCRE); c.restore(); } rond(c, 0, .1, .12); peindre(c, CHROME, .045);
-    volume(c, [[-.28, -.42], [-.08, -.74], [.32, -.82], [.48, -.68], [.24, -.42]], .11, k, () => flammes(c, .5, -.6, .7, .15, ['#ffd84a', '#fff3a6']), .06); volume(c, [[-1.1, -.58], [-.94, -.68], [-.6, -.5], [-.24, -.5], [-.28, -.34], [-.84, -.36]], .07, ['#5a4b70', '#32273f'], null, .055);
+    volume(c, [[-.28, -.42], [-.08, -.74], [.32, -.82], [.48, -.68], [.24, -.42]], .11, k, c => flammes(c, .5, -.6, .7, .15, ['#ffd84a', '#fff3a6']), .06); volume(c, [[-1.1, -.58], [-.94, -.68], [-.6, -.5], [-.24, -.5], [-.28, -.34], [-.84, -.36]], .07, ['#5a4b70', '#32273f'], null, .055);
     barre(c, [[-.6, -.54], [.0, -.42], [.26, .06]], .19, '#3f4a8a'); ligne(c, [[-.5, -.55], [-.06, -.47]], .05, '#6a78c4'); rr(c, .18, .0, .3, .15, .05); peindre(c, '#4a3222', .05); tube(c, [[.4, -.76], [.24, -1.18], [.1, -1.2]], .06, CHROME);
     pilote(c, v.tete[0], v.tete[1], v.tete[2], { assis: [-.64, -.56], pull: '#3a2f4a', mains: [.12, -1.18], gants: '#6b3f2a', casque: '#4a4f6a', bande: '#ff5436', lunettes: 1, foulard: '#e2312b' }, p); const hx = v.tete[0] + p.tx, hy = v.tete[1] + p.ty; c.beginPath(); c.moveTo(hx - .06, hy + .1); c.quadraticCurveTo(hx + .1, hy + .06, hx + .26, hy + .1); c.quadraticCurveTo(hx + .24, hy + .3, hx + .1, hy + .4); c.quadraticCurveTo(hx - .04, hy + .3, hx - .06, hy + .1); c.closePath(); peindre(c, '#a8562a', .045); phare(c, .56, -.72, .12);
   },
   pompier(c, v, W, p) {
     const k = p.c || ['#ff5244', '#b8152a']; rr(c, -2.4, .02, 4.8, .3, .06); peindre(c, NOIR[1], .06);
     volume(c, [[.9, -.6], [.94, -1.42], [1.04, -1.52], [2.06, -1.52], [2.18, -1.42], [2.44, -.66], [2.44, -.5]], .1, k, null, .075); auVolant(c, v, [[1.14, -.62], [1.14, -1.34], [2.0, -1.34], [2.26, -.62]], .07, { assis: [1.3, -.45], pull: '#2b3a6b', casque: '#ffd23f', visiere: 1 }, p); ligne(c, [[1.76, -1.34], [1.78, -.62]], .07, ENCRE);
-    volume(c, [[-2.7, -1.14], [-2.6, -1.24], [.82, -1.24], [.88, -.64], [2.4, -.64], [2.66, -.5], [2.7, .2], [2.6, .28], [-2.64, .28], [-2.72, .18]], .1, k, () => { c.fillStyle = '#fff'; c.fillRect(-2.8, -.24, 5.6, .16); c.fillStyle = '#ffd23f'; c.fillRect(-2.8, -.1, 5.6, .05); creux(c, v, 0); creux(c, v, 1); creux(c, v, 2); fin(c, k, [[.96, -.62], [.96, .3]], [[1.98, -.62], [2.02, .3]]); }, .08);
+    volume(c, [[-2.7, -1.14], [-2.6, -1.24], [.82, -1.24], [.88, -.64], [2.4, -.64], [2.66, -.5], [2.7, .2], [2.6, .28], [-2.64, .28], [-2.72, .18]], .1, k, c => { c.fillStyle = '#fff'; c.fillRect(-2.8, -.24, 5.6, .16); c.fillStyle = '#ffd23f'; c.fillRect(-2.8, -.1, 5.6, .05); creux(c, v, 0); creux(c, v, 1); creux(c, v, 2); fin(c, k, [[.96, -.62], [.96, .3]], [[1.98, -.62], [2.02, .3]]); }, .08);
     for (let i = 0; i < 3; i++) { const x = -2.5 + i * 1.09; rr(c, x, -1.02, .96, .68, .06); peindre(c, gradV(c, -1.02, -.34, '#f0f3fb', '#a9aec6'), .06); for (let j = 1; j < 5; j++) ligne(c, [[x + .06, -1.02 + j * .135], [x + .9, -1.02 + j * .135]], .03, '#7f86a3'); rr(c, x + .38, -.44, .2, .06, .02); c.fillStyle = ENCRE; c.fill(); } ligne(c, [[1.1, -.42], [1.26, -.42]], .055, CHROME); numero(c, 1.5, -.42, .13, '18', '#ffd23f');
     c.save(); c.translate(-2.46, -1.36); c.rotate(-.03); for (const y of [-.24, .02]) tube(c, [[-.3, y], [3.24, y]], .08, CHROME); for (let i = 0; i < 11; i++) ligne(c, [[-.12 + i * .32, -.2], [-.12 + i * .32, -.02]], .06, '#c3c9de'); c.restore();
     const g = Math.sin(p.t * 12) > 0; rr(c, 1.18, -1.72, .5, .2, .08); peindre(c, g ? '#8fdcff' : '#2f7de1', .055); rr(c, 1.26, -1.68, .12, .07, .03); c.fillStyle = 'rgba(255,255,255,.8)'; c.fill(); if (g) { rond(c, 1.43, -1.62, .5); c.fillStyle = 'rgba(127,212,255,.28)'; c.fill(); }
@@ -1572,7 +1591,7 @@ const CARROSSERIE = {
     const k = p.c || ['#ffffff', '#aab4da']; for (const w of W) { tube(c, [[w.x * .66, .04], [w.x, w.y]], .09, CHROME); ressort(c, w.x * .84 + (w.x ? 0 : .14), -.06, w.x, w.y, .08, '#53c7f0'); }
     rr(c, -1.34, .0, 2.7, .18, .06); peindre(c, NOIR[0], .055); tube(c, [[-1.24, -.4], [-1.28, -1.02]], .07, FER[0]); c.save(); c.translate(-1.28, -1.1); c.rotate(-.7 + Math.sin(p.t * 2) * .08 + p.tx); c.beginPath(); c.arc(0, 0, .36, 0, Math.PI); c.closePath(); peindre(c, gradV(c, 0, .36, '#fff', '#aab4da'), .06); ligne(c, [[0, 0], [0, -.26]], .05, ENCRE); rond(c, 0, -.29, .06); peindre(c, '#ff4f8b', .035); c.restore(); poly(c, [[-.5, -.3], [-.56, -.98], [-.4, -1.02], [-.16, -.26]], .07); peindre(c, '#ff8a3d', .055);
     pilote(c, v.tete[0], v.tete[1], v.tete[2], { assis: [-.1, -.3], pull: '#eef1fb', bulle: 1, mains: [.5, -.56], gants: '#ff8a3d' }, p); tube(c, [[.56, -.24], [.54, -.56]], .06, FER[0]); rond(c, .54, -.6, .06); peindre(c, '#ff4f8b', .035);
-    volume(c, [[-1.62, -.46], [-.54, -.46], [-.42, -.2], [.42, -.2], [.62, -.42], [1.28, -.38], [1.66, -.12], [1.6, .1], [-1.56, .12]], .1, k, () => { fin(c, ['#fff', '#8d97c4'], [[-.48, -.4], [-.48, .1]], [[.5, -.36], [.52, .1]]); rr(c, -.4, -.1, 1.96, .09, .04); c.fillStyle = '#2f7de1'; c.fill(); rr(c, -.4, .01, 1.96, .035, .02); c.fillStyle = '#ff5436'; c.fill(); });
+    volume(c, [[-1.62, -.46], [-.54, -.46], [-.42, -.2], [.42, -.2], [.62, -.42], [1.28, -.38], [1.66, -.12], [1.6, .1], [-1.56, .12]], .1, k, c => { fin(c, ['#fff', '#8d97c4'], [[-.48, -.4], [-.48, .1]], [[.5, -.36], [.52, .1]]); rr(c, -.4, -.1, 1.96, .09, .04); c.fillStyle = '#2f7de1'; c.fill(); rr(c, -.4, .01, 1.96, .035, .02); c.fillStyle = '#ff5436'; c.fill(); });
     rr(c, -1.52, -.36, .94, .32, .05); peindre(c, '#2b4fa8', .05); for (let i = 1; i < 5; i++) ligne(c, [[-1.52 + i * .188, -.34], [-1.52 + i * .188, -.06]], .025, '#8fc4ff'); ligne(c, [[-1.5, -.2], [-.6, -.2]], .025, '#8fc4ff'); poly(c, [[-1.46, -.33], [-1.2, -.33], [-1.4, -.07], [-1.49, -.07]]); c.fillStyle = 'rgba(255,255,255,.3)'; c.fill(); for (const x of [.72, 1.0]) { rond(c, x, -.25, .05); c.fillStyle = '#8d97c4'; c.fill(); } phare(c, 1.44, -.14, .12);
     for (const x of [-.62, .62]) { volume(c, [[x - .12, .12], [x + .12, .12], [x + .18, .3], [x - .18, .3]], .02, FER, null, .05); if (p.plane) { c.save(); c.translate(x, .3); c.rotate(-Math.PI / 2); flamme(c, 0, 0, .6 + .2 * Math.sin(p.t * 50 + x), '#53c7f0'); c.restore(); } }
     for (const w of W) roue(c, w.x, w.y, w.r, w.rot, { crans: 14, gros: 1, j: 'massif', jante: '#dfe5f7', creux: '#7f88b0' });
@@ -1581,7 +1600,7 @@ const CARROSSERIE = {
     const k = p.c || ['#ffe552', '#ff8f0a']; if (crache(p, 42, -.3)) { flamme(c, -1.94, .1, .52, '#53c7f0'); flamme(c, -1.94, .2, .4, '#53c7f0'); } rr(c, -1.5, .06, 3.0, .24, .05); peindre(c, NOIR[1], .05); for (const y of [.1, .21]) { rr(c, -1.98, y - .05, .24, .1, .04); peindre(c, CHROME, .04); }
     for (const x of [-1.42, -1.66]) ligne(c, [[x, -.44], [x - .06, -.82]], .1, ENCRE); volume(c, [[-2.06, -.98], [-1.9, -1.0], [-1.14, -.84], [-1.14, -.74], [-2.04, -.82]], .04, NOIR, null, .055);
     volume(c, [[-1.5, -.42], [-.52, -.88], [-.36, -.93], [.1, -.93], [.26, -.88], [1.16, -.3], [-1.4, -.3]], .1, NOIR, null, .07); auVolant(c, v, [[-.74, -.38], [-.4, -.82], [.08, -.82], [.86, -.34]], .07, { assis: [-.2, .04], pull: '#e2312b', casque: '#fff', bande: '#e2312b', lunettes: 1 }, p); ligne(c, [[-.02, -.82], [.18, -.36]], .055, ENCRE); for (let i = 0; i < 3; i++) ligne(c, [[-1.2 + i * .14, -.42], [-1.02 + i * .14, -.56]], .04, '#7f86a3');
-    volume(c, [[-1.94, -.4], [-1.74, -.56], [-1.3, -.46], [-.8, -.38], [.92, -.36], [1.56, -.2], [2.0, .06], [1.96, .24], [-1.86, .28], [-1.98, .06]], .09, k, () => {
+    volume(c, [[-1.94, -.4], [-1.74, -.56], [-1.3, -.46], [-.8, -.38], [.92, -.36], [1.56, -.2], [2.0, .06], [1.96, .24], [-1.86, .28], [-1.98, .06]], .09, k, c => {
       poly(c, [[-1.4, -.34], [-.46, -.22], [.5, .1], [-1.4, .16]]); c.fillStyle = ton(k[1], -.2); c.fill(); poly(c, [[-.62, -.2], [-.4, -.17], [-.22, .06], [-.56, .06]], .03); c.fillStyle = '#1d1428'; c.fill(); for (let i = 0; i < 3; i++) ligne(c, [[-.56 + i * .02, -.12 + i * .06], [-.36 + i * .05, -.12 + i * .06]], .025, '#7f86a3'); creux(c, v, 0, .07); creux(c, v, 1, .07); fin(c, k, [[-.66, -.36], [-.7, .12]], [[.62, -.34], [.5, .08], [.6, .24]], [[1.0, -.32], [1.84, .0]]); c.fillStyle = '#2a2136'; c.fillRect(-.76, .14, 1.4, .16); poly(c, [[-1.7, -.52], [-1.3, -.44], [-1.4, -.36], [-1.76, -.42]]); c.fillStyle = ton(k[0], .45); c.fill(); }, .075);
     poly(c, [[1.24, -.24], [1.66, -.12], [1.78, .0], [1.4, -.1]], .03); peindre(c, '#eafcff', .045); ligne(c, [[1.42, -.16], [1.62, -.08]], .04, '#53c7f0'); feuR(c, -1.98, -.3, .2, .11); volume(c, [[1.6, .16], [2.12, .14], [2.1, .28], [1.5, .3]], .03, NOIR, null, .05); poly(c, [[.66, -.4], [.84, -.54], [.98, -.48], [.88, -.36]], .03); peindre(c, k[0], .045);
     W.forEach((w, i) => { const [x, y, R] = arc0(v, i, .07); c.beginPath(); c.arc(x, y, R, Math.PI * 1.02, Math.PI * 1.98); c.lineWidth = .05; c.strokeStyle = ENCRE; c.stroke(); tube(c, [[w.x * .7, .1], [w.x, w.y]], .08, FER[0]); spire(c, x, y - R + .05, w.x, w.y, .08, '#53c7f0'); }); for (const w of W) roue(c, w.x, w.y, w.r, w.rot, { jante: '#fff', creux: '#e2312b' });
@@ -1590,8 +1609,8 @@ const CARROSSERIE = {
     const k = p.c || ['#a5cc62', '#547d33']; tube(c, [[-1.3, -.9], [-1.44, -1.9]], .035, NOIR[0]); poly(c, [[-1.44, -1.88], [-1.92, -1.78], [-1.42, -1.62]], .02); peindre(c, '#ff5436', .045);
     pilote(c, v.tete[0], v.tete[1], v.tete[2], { assis: [-.15, -1], pull: '#4d6a3a', casque: '#8a6040', bande: '#5f3e27', lunettes: 1 }, p);
     const r = p.gaz ? Math.sin(p.t * 30) * .01 : 0; ligne(c, [[.6, -.86 + r], [2.3, -.98 + r]], .28, ENCRE); ligne(c, [[.6, -.86 + r], [2.3, -.98 + r]], .19, k[1]); ligne(c, [[.6, -.9 + r], [2.3, -1.02 + r]], .05, ton(k[0], .35)); rr(c, 1.3, -1.06 + r, .2, .3, .05); peindre(c, k[0], .055); rr(c, 2.18, -1.15 + r, .38, .34, .06); peindre(c, gradV(c, -1.15, -.81, '#747993', '#3a3e55'), .06); ligne(c, [[2.3, -1.06 + r], [2.3, -.9 + r]], .04, ENCRE);
-    const cam = (l) => { for (const [x, y, s] of l) { c.fillStyle = ton(k[1], -.3); c.beginPath(); c.ellipse(x, y, s, s * .5, .25, 0, TAU); c.fill(); } }; volume(c, [[-1.12, -.48], [-1.04, -.9], [-.8, -1.1], [.5, -1.16], [.86, -1.0], [.98, -.72], [.92, -.46]], .13, k, () => { cam([[-.7, -.94, .22], [.5, -.62, .26]]); fin(c, k, [[-.5, -1.2], [-.56, -.46]]); }, .075); volume(c, [[-.5, -1.12], [-.44, -1.28], [.18, -1.28], [.26, -1.14]], .05, k, null, .06); etoile(c, -.02, -.78, .2, '#fff6dc'); rr(c, -1.36, -.86, .3, .32, .05); peindre(c, k[1], .055);
-    volume(c, [[-2.12, -.44], [-1.84, -.62], [1.72, -.6], [2.18, -.26], [2.0, .1], [-2.04, .1]], .1, k, () => { cam([[-1.4, -.4, .26], [.3, -.34, .24], [1.5, -.3, .2]]); fin(c, k, [[-.9, -.62], [-.9, .1]], [[1.0, -.62], [1.0, .1]]); for (const x of [-1.7, -1.1, -.6, .7, 1.3]) { rond(c, x, -.16, .03); c.fillStyle = ton(k[1], -.45); c.fill(); } }, .075);
+    const cam = (c, l) => { for (const [x, y, s] of l) { c.fillStyle = ton(k[1], -.3); c.beginPath(); c.ellipse(x, y, s, s * .5, .25, 0, TAU); c.fill(); } }; volume(c, [[-1.12, -.48], [-1.04, -.9], [-.8, -1.1], [.5, -1.16], [.86, -1.0], [.98, -.72], [.92, -.46]], .13, k, c => { cam(c, [[-.7, -.94, .22], [.5, -.62, .26]]); fin(c, k, [[-.5, -1.2], [-.56, -.46]]); }, .075); volume(c, [[-.5, -1.12], [-.44, -1.28], [.18, -1.28], [.26, -1.14]], .05, k, null, .06); etoile(c, -.02, -.78, .2, '#fff6dc'); rr(c, -1.36, -.86, .3, .32, .05); peindre(c, k[1], .055);
+    volume(c, [[-2.12, -.44], [-1.84, -.62], [1.72, -.6], [2.18, -.26], [2.0, .1], [-2.04, .1]], .1, k, c => { cam(c, [[-1.4, -.4, .26], [.3, -.34, .24], [1.5, -.3, .2]]); fin(c, k, [[-.9, -.62], [-.9, .1]], [[1.0, -.62], [1.0, .1]]); for (const x of [-1.7, -1.1, -.6, .7, 1.3]) { rond(c, x, -.16, .03); c.fillStyle = ton(k[1], -.45); c.fill(); } }, .075);
     phare(c, 1.92, -.34, .1); rr(c, -2.22, -.44, .2, .18, .05); peindre(c, FER[1], .05); chenille(c, W, .11, W[0].rot, '#6b607c');
     for (let i = 0; i < 5; i++) volume(c, boite(-2.1 + i * .84, -.18, .82, .3), .05, k, null, .055);
   },
@@ -1621,7 +1640,7 @@ function arbre(c, i, t, tr) {
   if (i % 3 === 1) { tronc(c, 1.3, .15, tr); touffe(c, [[0, -1.25, .44], [.05, -1.85, .54], [-.05, -2.45, .5], [.02, -3, .38], [0, -3.4, .22]], t); }
   else { tronc(c, 1.7, .2, tr); ligne(c, [[0, -1.1], [-.45, -1.6]], .11, tr[0]); ligne(c, [[0, -1.2], [.45, -1.75]], .11, tr[1]); touffe(c, i % 3 ? [[-.62, -1.75, .5], [.66, -1.85, .52], [0, -1.95, .66], [-.3, -2.45, .58], [.36, -2.5, .56], [.02, -2.95, .46]] : [[-.85, -1.95, .5], [.88, -2, .48], [-.35, -2.15, .66], [.4, -2.2, .64], [0, -2.65, .62]], t); }
 }
-function sapin(c, t, neige, n = 4) { tronc(c, .5, .15, ['#7a5238', '#5b3a28']); for (let i = 0; i < n; i++) { const y = -.28 - i * .6, l = 1.08 - i * .21, b = [[l, y + .06], [l * .62, y - .08], [l * .32, y + .1], [0, y - .04]]; forme(c, t[1], [[0, y - 1.08], ...b, [-l * .32, y + .1], [-l * .62, y - .08], [-l, y + .06]], .05); forme(c, t[2], [[0, y - 1.08], ...b], .04); forme(c, t[0], [[-.04, y - 1], [-l * .3, y - .42], [-l * .72, y - .06], [-l * .4, y - .2]], .02); if (neige) forme(c, '#fff', [[0, y - 1.12], [l * .56, y - .4], [l * .34, y - .34], [l * .14, y - .52], [-l * .12, y - .3], [-l * .34, y - .46], [-l * .62, y - .34]], .06); } }
+function sapin(c, t, neige, n = 4) { tronc(c, .5, .15, ['#7a5238', '#5b3a28']); for (let i = 0; i < n; i++) { const y = -.28 - i * .6, l = 1.08 - i * .21, b = [[l, y + .06], [l * .62, y - .08], [l * .32, y + .1], [0, y - .04]]; forme(c, t[1], [[0, y - 1.08], ...b, [-l * .32, y + .1], [-l * .62, y - .08], [-l, y + .06]], .05); forme(c, t[2], [[0, y - 1.08], ...b], .04); forme(c, t[0], [[-.04, y - 1], [-l * .3, y - .42], [-l * .72, y - .06], [-l * .4, y - .2]]); if (neige) forme(c, '#fff', [[0, y - 1.12], [l * .56, y - .4], [l * .34, y - .34], [l * .14, y - .52], [-l * .12, y - .3], [-l * .34, y - .46], [-l * .62, y - .34]], .02 * l); } }
 function rocher(c, w, h, [cl, mo, so]) { forme(c, mo, [[-w, .2], [-w * .84, -h * .5], [-w * .3, -h], [w * .35, -h * .86], [w * .86, -h * .4], [w, .2]], .1); forme(c, cl, [[-w * .78, -h * .46], [-w * .28, -h * .95], [w * .3, -h * .82], [0, -h * .5], [-w * .42, -h * .36]], .05); forme(c, so, [[w * .33, -h * .8], [w * .82, -h * .39], [w * .96, .18], [w * .2, .18], [w * .02, -h * .48]], .05); }
 function brins(c, n, h, cols, e = .16) { for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * e, q = h * (.65 + .5 * hasard(i * 7 + n)), d = x * .8; c.beginPath(); c.moveTo(x - .05, .1); c.quadraticCurveTo(x, -q * .6, x + d, -q); c.quadraticCurveTo(x + .09, -q * .5, x + .06, .1); c.fillStyle = cols[i % cols.length]; c.fill(); } }
 function fleur(c, x, h, col, coeur = '#ffc928') { ligne(c, [[x, .1], [x * 1.1, -h]], .045, '#3a9a3b'); ovale(c, '#4fb84a', x * 1.05 + .07, -h * .45, .09, .04, -.6); for (let j = 0; j < 6; j++) ovale(c, col, x * 1.1 + Math.cos(j * TAU / 6) * .09, -h + Math.sin(j * TAU / 6) * .09, .075, .055, j * TAU / 6); disque(c, coeur, x * 1.1, -h, .055); }
@@ -1790,45 +1809,77 @@ function toile(w, h) { const k = document.createElement('canvas'); k.width = Mat
 const PETITS = {}; // plans des vignettes, gardés : elles sont refaites à chaque passage
 function creerCouches(id, H, dpr) { return H * dpr > 260 ? peindrePlans(id, H, dpr) : PETITS[id + H] || (PETITS[id + H] = peindrePlans(id, H, dpr)); }
 function peindrePlans(id, H, dpr) {
-  const L = Math.round(H * 3.6), S = H / 400, r = (i, s = 1) => hasard(i * 17 + s * 101), haut = H * .52;
-  return PLANS[id]({ L, S, r, H }).map(p => {
+  const L = Math.round(H * .18) * 20, S = H / 400, r = (i, s = 1) => hasard(i * 17 + s * 101), haut = H * .52;
+  const petit = H * dpr > 260 ? creerCouches(id, 100, 1) : null, l = PLANS[id]({ L, S, r, H }).map((p, rang) => {
     const h = H * .86, k = toile(L * dpr, h * dpr), c = k.getContext('2d'), yy = x => haut + p.crete(x / L * TAU) * H, tour = (x, fn) => { for (const q of [-L, 0, L]) { c.save(); c.translate(x + q, yy(x)); fn(c); c.restore(); } };
     c.scale(dpr, dpr); c.lineJoin = c.lineCap = 'round'; if (p.av) p.av(c, tour, yy);
     c.save(); c.beginPath(); c.moveTo(-2, h + 2); for (let x = -2; x <= L + 4; x += 4) c.lineTo(x, yy(x)); c.lineTo(L + 4, h + 2); c.closePath(); c.fillStyle = gradV(c, haut - H * .05, h, p.cols[0], p.ombre || p.cols[1]); c.fill(); c.clip();
     c.beginPath(); for (let x = -2; x <= L + 4; x += 4) c.lineTo(x, yy(x)); c.lineWidth = 9 * S; c.strokeStyle = 'rgba(255,255,255,.17)'; c.stroke(); if (p.dedans) { c.translate(0, haut - H * .2); p.dedans(c, x => yy(x) - haut + H * .2); } c.restore();
     if (p.ap) p.ap(c, tour, yy); if (p.voile) { c.globalCompositeOperation = 'source-atop'; c.globalAlpha = p.voile[1]; c.fillStyle = p.voile[0]; c.fillRect(0, 0, L, h); }
-    const fin = p.ombre || p.cols[1]; return { k, f: p.f, y: p.y - .52, h, col: p.voile ? mel(fin, p.voile[0], p.voile[1]) : fin, L };
+    // première ligne peinte, et hauteur à partir de laquelle tout est couvert : le reste n'est jamais recopié
+    let vide; if (petit) vide = petit[rang].vide * H / petit.H; else { const d = c.getImageData(0, 0, k.width, k.height).data; let n = 0; while (n < k.width * k.height && !d[n * 4 + 3]) n++; vide = Math.max(0, Math.floor(n / k.width) - 2) * h / k.height; }
+    let bas = 0; for (let x = 0; x <= L; x += 4) bas = Math.max(bas, yy(x));
+    const plein = Math.min(h, bas + 2);
+    const fin = p.ombre || p.cols[1]; return { vide, plein, k, f: p.f, y: p.y - .52, h, col: p.voile ? mel(fin, p.voile[0], p.voile[1]) : fin, L };
   });
+  l.H = H; return l;
 }
 
 /* ---------- ciel ---------- */
 function nuage(c, x, y, s, a = '#fff', b = 'rgba(150,190,225,.5)') { const l = [[0, 0, 13], [15, -11, 15], [34, -15, 18], [54, -8, 14], [68, 1, 11]]; c.save(); c.translate(x, y); c.scale(s, s); for (const [d, k, col] of [[3, 1, b], [-1.5, .93, a]]) { c.beginPath(); for (const [px, py, r] of l) { c.moveTo(px + r * k, py + d); c.arc(px, py + d, r * k, 0, TAU); } c.rect(0, d - 2, 68, 13 * k); c.fillStyle = col; c.save(); c.beginPath(); c.rect(-20, -60, 120, 70 + d); c.clip(); c.beginPath(); for (const [px, py, r] of l) { c.moveTo(px + r * k, py + d); c.arc(px, py + d, r * k, 0, TAU); } c.rect(0, d - 4, 68, 15); c.fill('nonzero'); c.restore(); } c.restore(); }
 const NUAGES = { campagne: ['#fff', '#cfe6f6'], plage: ['#fff', '#c5e8f7'], neige: ['#fff', '#cbdff4'], desert: ['#ffe9c4', '#ffb98a'], automne: ['#fff3dc', '#ffcf9c'], feuglace: ['#5d3a78', '#43285f'], champi: ['#a9ead2', '#6cc0b4'], bonbon: ['#fff', '#ffc4e2'] };
 const dansCiel = (i, s, W, H, cx) => [((hasard(i + s) * 1.2 * W - cx * .012) % (W * 1.1) + W * 1.1) % (W * 1.1) - W * .05, hasard(i + s + 99) * H * .5];
-/* Ciel, astres, nuages puis plans. cx, cy : caméra en pixels */
-function dessinerFond(c, W, H, id, couches, cx, cy, t) {
+/* La partie immobile du ciel, gardée en image */
+function peindreCiel(c, W, H, id) {
   const P = PAL[id], S = H / 400, g = c.createLinearGradient(0, 0, 0, H * .7); P.ciel.forEach((q, i) => g.addColorStop(i / (P.ciel.length - 1), q)); c.fillStyle = g; c.fillRect(0, 0, W, H);
   const lueur = (x, y, r, col, a) => { const q = c.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${col},${a})`); q.addColorStop(1, `rgba(${col},0)`); c.fillStyle = q; c.fillRect(x - r, y - r, r * 2, r * 2); };
-  if (P.nuit || id === 'feuglace') { for (let i = 0; i < (P.nuit ? 90 : 34); i++) { const [x, y] = dansCiel(i, 0, W, H, cx); c.globalAlpha = .35 + .6 * Math.abs(sin(t * .8 + i)); c.fillStyle = i % 7 ? '#fff' : '#ffe9a8'; const q = (.6 + 1.2 * hasard(i + 40)) * S; if (i % 11) { rond(c, x, y, q); c.fill(); } else { c.beginPath(); for (let j = 0; j < 8; j++) { const w = j & 1 ? q * .5 : q * 3; c.lineTo(x + Math.cos(j * TAU / 8) * w, y + sin(j * TAU / 8) * w); } c.fill(); } } c.globalAlpha = 1; }
+  if (P.nuit || id === 'feuglace') for (let i = 0; i < (P.nuit ? 90 : 34); i++) { const [x, y] = dansCiel(i, 0, W, H, 0); c.globalAlpha = .35 + .6 * hasard(i + 60); c.fillStyle = i % 7 ? '#fff' : '#ffe9a8'; rond(c, x, y, (.6 + 1.2 * hasard(i + 40)) * S); c.fill(); } c.globalAlpha = 1;
   if (id === 'lune') {
     lueur(W * .3, H * .22, H * .5, '190,90,220', .28); lueur(W * .52, H * .12, H * .42, '80,120,255', .22);
     const x = W * .76, y = H * .23, q = H * .12; lueur(x, y, q * 2.2, '110,190,255', .45); c.save(); rond(c, x, y, q); c.fillStyle = '#3d9bef'; c.fill(); c.clip(); c.fillStyle = '#6fd36b'; for (const [a, b, r1, r2] of [[-.4, -.35, .5, .3], [-.15, -.1, .25, .3], [.35, .15, .4, .45], [-.5, .55, .35, .2], [.5, -.7, .3, .16]]) ovale(c, '#6fd36b', x + a * q, y + b * q, r1 * q, r2 * q, .5); for (const [a, b, r1] of [[-.2, -.05, .6], [.3, .5, .4], [.1, -.6, .45]]) ovale(c, 'rgba(255,255,255,.8)', x + a * q, y + b * q, q * r1, q * .08, -.2); c.beginPath(); c.arc(x, y, q * 1.05, 0, TAU); c.arc(x - q * .4, y - q * .3, q * 1.12, 0, TAU, true); c.fillStyle = 'rgba(12,6,48,.5)'; c.fill(); c.restore();
     const a = W * .2, b = H * .17, s = H * .04; c.save(); c.translate(a, b); c.rotate(-.35); c.lineWidth = s * .34; c.strokeStyle = '#ffd9a0'; c.beginPath(); c.ellipse(0, 0, s * 2, s * .55, 0, Math.PI, TAU); c.stroke(); disque(c, '#c9743f', 0, 0, s); disque(c, '#f5a65c', -s * .14, -s * .14, s * .82); c.beginPath(); c.ellipse(0, 0, s * 2, s * .55, 0, 0, Math.PI); c.stroke(); c.restore();
-    const e = t % 7; if (e < .7) { const x = W * (.2 + .5 * hasard((t / 7 | 0) + 5)) + e * W * .35, y = H * .06 + e * H * .22; const z = c.createLinearGradient(x, y, x - 90 * S, y - 38 * S); z.addColorStop(0, '#fff'); z.addColorStop(1, 'rgba(255,255,255,0)'); ligne(c, [[x, y], [x - 90 * S, y - 38 * S]], 2.2 * S, z); }
   } else if (id === 'ville') {
-    const x = W * .78, y = H * .2, q = H * .09; lueur(x, y, q * 3.4, '255,225,190', .4); disque(c, '#fff3c4', x, y, q); for (const [a, b, e] of [[-.3, -.2, .22], [.3, .25, .28], [.2, -.45, .14], [-.35, .45, .16]]) disque(c, '#ead79f', x + a * q, y + b * q, e * q); c.globalAlpha = .1; for (const [b, v] of [[.22, .35], [.58, -.28]]) { c.save(); c.translate(W * b, H * .62); c.rotate(sin(t * v + b * 9) * .5); forme(c, '#cfe0ff', [[-4 * S, 0], [4 * S, 0], [44 * S, -H * .8], [-44 * S, -H * .8]]); c.restore(); } c.globalAlpha = 1;
+    const x = W * .78, y = H * .2, q = H * .09; lueur(x, y, q * 3.4, '255,225,190', .4); disque(c, '#fff3c4', x, y, q); for (const [a, b, e] of [[-.3, -.2, .22], [.3, .25, .28], [.2, -.45, .14], [-.35, .45, .16]]) disque(c, '#ead79f', x + a * q, y + b * q, e * q);
   } else {
     const x = W * (id === 'desert' || id === 'automne' ? .68 : .8), y = H * (id === 'desert' ? .33 : id === 'automne' ? .26 : .19), q = H * (id === 'desert' ? .12 : .075), col = id === 'neige' ? '255,250,225' : id === 'champi' ? '235,255,200' : '255,238,150';
-    lueur(x, y, H * .6, col, .55); if (id !== 'champi' && id !== 'feuglace') { c.save(); c.translate(x, y); c.rotate(t * .03); const z = c.createRadialGradient(0, 0, 0, 0, 0, H * .6); z.addColorStop(0, `rgba(${col},.3)`); z.addColorStop(1, `rgba(${col},0)`); c.fillStyle = z; c.beginPath(); for (let i = 0; i < 12; i++) { const a = i * TAU / 12; c.moveTo(0, 0); c.lineTo(Math.cos(a) * H * .62, sin(a) * H * .62); c.lineTo(Math.cos(a + .2) * H * .62, sin(a + .2) * H * .62); } c.fill(); c.restore(); }
+    lueur(x, y, H * .6, col, .55); if (id !== 'champi' && id !== 'feuglace') { c.save(); c.translate(x, y); const z = c.createRadialGradient(0, 0, 0, 0, 0, H * .6); z.addColorStop(0, `rgba(${col},.3)`); z.addColorStop(1, `rgba(${col},0)`); c.fillStyle = z; c.beginPath(); for (let i = 0; i < 12; i++) { const a = i * TAU / 12; c.moveTo(0, 0); c.lineTo(Math.cos(a) * H * .62, sin(a) * H * .62); c.lineTo(Math.cos(a + .2) * H * .62, sin(a + .2) * H * .62); } c.fill(); c.restore(); }
     disque(c, `rgba(${col},.45)`, x, y, q * 1.3); disque(c, `rgb(${col})`, x, y, q); disque(c, 'rgba(255,255,255,.55)', x - q * .12, y - q * .14, q * .72);
-    if (id === 'bonbon') { c.lineCap = 'butt'; ['#ff7a8a', '#ffb45c', '#ffe27a', '#9be88a', '#8fd8ff', '#c9a5ff'].forEach((f, i) => { c.beginPath(); c.arc(W * .3 - cx * .02 % W * .1, H * .62, H * (.5 - i * .026), Math.PI, 0); c.lineWidth = H * .027; c.globalAlpha = .5; c.strokeStyle = f; c.stroke(); }); c.globalAlpha = 1; }
-    if (id === 'neige') for (let j = 0; j < 2; j++) { c.beginPath(); for (let x = 0; x <= W; x += 24) c.lineTo(x, H * (.1 + j * .07) + sin(x / W * 5 + t * .25 + j * 2) * H * .035); for (let x = W; x >= 0; x -= 24) c.lineTo(x, H * (.19 + j * .07) + sin(x / W * 5 + t * .25 + j * 2 + .4) * H * .04); c.closePath(); c.fillStyle = j ? 'rgba(170,255,225,.13)' : 'rgba(255,255,255,.13)'; c.fill(); }
-    const [a, b] = NUAGES[id]; for (let i = 0; i < 8; i++) { const l = W + 190 * S, x = (((hasard(i + 3) * l + i * 90 - cx * (.012 + .008 * (i % 3)) - t * (2 + i % 3)) % l) + l) % l - 100 * S; c.globalAlpha = i % 3 ? .95 : .6; nuage(c, x, H * (.07 + .26 * hasard(i + 11)), S * (.55 + .75 * hasard(i + 23)), a, b); } c.globalAlpha = 1;
+    if (id === 'bonbon') { c.lineCap = 'butt'; ['#ff7a8a', '#ffb45c', '#ffe27a', '#9be88a', '#8fd8ff', '#c9a5ff'].forEach((f, i) => { c.beginPath(); c.arc(W * .3, H * .62, H * (.5 - i * .026), Math.PI, 0); c.lineWidth = H * .027; c.globalAlpha = .5; c.strokeStyle = f; c.stroke(); }); c.globalAlpha = 1; }
+    if (id === 'neige') for (let j = 0; j < 2; j++) { c.beginPath(); for (let x = 0; x <= W; x += 24) c.lineTo(x, H * (.1 + j * .07) + sin(x / W * 5 + j * 2) * H * .035); for (let x = W; x >= 0; x -= 24) c.lineTo(x, H * (.19 + j * .07) + sin(x / W * 5 + j * 2 + .4) * H * .04); c.closePath(); c.fillStyle = j ? 'rgba(170,255,225,.13)' : 'rgba(255,255,255,.13)'; c.fill(); }
+  }
+}
+/* Ciel, nuages puis plans. cx, cy : caméra en pixels ; bas : hauteur sous laquelle le sol cache tout */
+function dessinerFond(c, W, H, id, couches, cx, cy, t, bas = H) {
+  const P = PAL[id], S = H / 400, M = c.getTransform(), e = M.a, w = Math.ceil(W * e), ar = e >= 1.5 ? Math.round : v => v; bas = clamp(bas, 0, H);
+  const place = couches.map(k => H * k.y + clamp(-cy * k.f * .35, -H * .1, H * .13)), finCiel = Math.min(bas, place[0] + couches[0].plein);
+  let ciel = couches.ciel; if (!ciel || ciel.w !== w || ciel.e !== e || ciel.H !== H) { const k = toile(w, H * e), q = k.getContext('2d', { alpha: false }); q.scale(e, e); peindreCiel(q, W, H, id); ciel = couches.ciel = { k, w, e, H }; couches.nuage = null; }
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); { const h = Math.min(ciel.k.height, Math.ceil(finCiel * e)); if (h > 0) c.drawImage(ciel.k, 0, 0, w, h, M.e, M.f, w, h); } c.setTransform(M);
+  if (P.nuit) for (let i = 0; i < 9; i++) { const [x, y] = dansCiel(i + 300, 0, W, H, 0), q = (1 + 1.2 * hasard(i + 40)) * S; c.globalAlpha = .3 + .7 * Math.abs(sin(t * .8 + i)); c.fillStyle = '#fff'; c.beginPath(); for (let j = 0; j < 8; j++) { const w = j & 1 ? q * .5 : q * 3; c.lineTo(x + Math.cos(j * TAU / 8) * w, y + sin(j * TAU / 8) * w); } c.fill(); } c.globalAlpha = 1;
+  if (id === 'lune') {
+    const e = t % 7; if (e < .7) { const x = W * (.2 + .5 * hasard((t / 7 | 0) + 5)) + e * W * .35, y = H * .06 + e * H * .22; const z = c.createLinearGradient(x, y, x - 90 * S, y - 38 * S); z.addColorStop(0, '#fff'); z.addColorStop(1, 'rgba(255,255,255,0)'); ligne(c, [[x, y], [x - 90 * S, y - 38 * S]], 2.2 * S, z); }
+  } else if (id === 'ville') {
+    c.globalAlpha = .1; for (const [b, v] of [[.22, .35], [.58, -.28]]) { c.save(); c.translate(W * b, H * .62); c.rotate(sin(t * v + b * 9) * .5); forme(c, '#cfe0ff', [[-4 * S, 0], [4 * S, 0], [44 * S, -H * .8], [-44 * S, -H * .8]]); c.restore(); } c.globalAlpha = 1;
+  } else {
+    if (!couches.nuage) { const q = S * 1.3 * e, k = couches.nuage = toile(102 * q, 58 * q), g = k.getContext('2d'); g.scale(k.width / 102, k.height / 58); nuage(g, 18, 38, 1, ...NUAGES[id]); }
+    for (let i = 0; i < 8; i++) { const l = W + 190 * S, x = (((hasard(i + 3) * l + i * 90 - cx * (.012 + .008 * (i % 3)) - t * (2 + i % 3)) % l) + l) % l - 100 * S; c.globalAlpha = i % 3 ? .95 : .6; { const n = couches.nuage, z = S * (.55 + .75 * hasard(i + 23)), y = H * (.07 + .26 * hasard(i + 11)); if (x < W + 20 * S) c.drawImage(n, x - 18 * z, y - 38 * z, 102 * z, 58 * z); } } c.globalAlpha = 1;
     if (id === 'campagne' || id === 'plage' || id === 'automne') { c.lineCap = 'round'; for (let i = 0; i < 6; i++) { const x = ((t * (14 + i % 2 * 3) + i * 26 * S + (i > 3 ? W * .5 : 0) - cx * .03) % (W * 1.3) + W * 1.3) % (W * 1.3) - W * .15, y = H * (.14 + .05 * (i % 3) + (i > 3 ? .1 : 0)) + sin(t + i) * 3 * S, b = sin(t * 7 + i * 1.7) * 3.4 * S; c.beginPath(); c.moveTo(x - 7 * S, y - b); c.quadraticCurveTo(x - 3 * S, y - 3 * S, x, y); c.quadraticCurveTo(x + 3 * S, y - 3 * S, x + 7 * S, y - b); c.lineWidth = 2 * S; c.strokeStyle = id === 'plage' ? '#fff' : 'rgba(60,60,100,.7)'; c.stroke(); } }
   }
-  for (const k of couches) { const y = H * k.y + clamp(-cy * k.f * .35, -H * .1, H * .13), d = ((cx * k.f) % k.L + k.L) % k.L; for (let x = -d; x < W; x += k.L) c.drawImage(k.k, x, y, k.L + .6, k.h); if (y + k.h < H) { c.fillStyle = k.col; c.fillRect(0, y + k.h - 1, W, H - y - k.h + 2); } }
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  couches.forEach((k, i) => {
+    const y = place[i], f = Math.min(bas, i + 1 < couches.length ? place[i + 1] + couches[i + 1].plein : y + k.h), z = k.k.height / k.h, s0 = Math.floor(k.vide * z), s1 = Math.min(k.k.height, Math.ceil((f - y) * z)); if (s1 <= s0) return;
+    const d = ((cx * k.f) % k.L + k.L) % k.L, net = Math.abs(z - e) < 1e-6, l = k.L * e, dy = M.f + ar(y * e + s0 * e / z), dh = (s1 - s0) * e / z;
+    for (let x = -d * e; x < w; x += l) c.drawImage(k.k, 0, s0, k.k.width, s1 - s0, M.e + ar(x), dy, net ? k.k.width : l + .6 * e, dh);
+    if (i === couches.length - 1 && y + k.h < bas) { c.fillStyle = k.col; c.fillRect(M.e, M.f + (y + k.h - 1) * e, w, (bas - y - k.h + 2) * e); }
+  });
+  c.restore();
 }
 
+function enterre(c, id, g, T0) {
+  if (!g) { ovale(c, 'rgba(25,8,35,.2)', .05, .05, .33, .33); ovale(c, mel(T0, '#ffffff', .22), 0, 0, .3, .3); return ovale(c, 'rgba(255,255,255,.28)', -.07, -.09, .13, .09); }
+  if (id === 'bonbon') { disque(c, ['#ff7fbd', '#53c7f0', '#ffc928'][g - 1], 0, 0, .2); c.beginPath(); c.arc(0, 0, .12, -2.7, -1.6); c.lineWidth = .05; c.strokeStyle = '#fff'; return c.stroke(); }
+  if (id === 'feuglace' || id === 'champi' || id === 'lune' || id === 'neige') return cristal(c, [[0, .55, .13], [.2, .36, .1, .4]], id === 'feuglace' ? ['#ffe58a', '#ff8a2e', '#d9431c'] : id === 'champi' ? ['#d6fff0', '#5fe0c0', '#2fa08c'] : ['#e8fdff', '#8fdcf2', '#5aa8d8']);
+  c.scale(.8, .8); ligne(c, [[-.3, 0], [.3, 0]], .1, '#f3e2c4'); for (const [a, b] of [[-.3, -.06], [-.3, .06], [.3, -.06], [.3, .06]]) disque(c, '#f3e2c4', a, b, .085);
+}
 /* ---------- sol : pts = [[x,y]...] en mètres, bas = profondeur visible ---------- */
 const COULE = { neige: [.34, 1.6], feuglace: [.36, 1.7], bonbon: [.5, 1.9], champi: [.3, 2.1], campagne: [.3, 3.1], automne: [.28, 2.8], plage: [.1, .8], desert: [.12, .7] };
 function dessinerSol(c, id, pts, bas) {
@@ -1839,6 +1890,9 @@ function dessinerSol(c, id, pts, bas) {
   // pierres, racines et surprises prises dans la terre, toujours au même endroit
   let vu; for (let i = 0; i < n - 1; i++) {
     const [x, s] = pts[i], k = Math.round(x / PAS); if (k === vu) continue; vu = k; const h = hasard(k * 3 + 5); if (h > .34) continue; const y = s + .85 + h * 13; if (y > bas) continue; const w = .12 + hasard(k + 1) * .22, e = w * (.6 + .3 * hasard(k + 2)), q = hasard(k + 9);
+    if (vite && id !== 'ville') { // une image par sorte d'objet, étirée et tournée
+      const g = q < .72 ? 0 : id === 'bonbon' ? 1 + ((k % 3) + 3) % 3 : 1, l = lutin('sol' + id + g, -.62, -.62, .62, .62, c => enterre(c, id, g, T0), 1); c.save(); c.translate(x, y); if (g) { if (id !== 'bonbon') c.rotate(h * 30); } else { c.rotate(.3); c.scale(w / .3, e / .3); } poser(c, l); c.restore(); continue;
+    }
     if (q < .72) { ovale(c, 'rgba(25,8,35,.2)', x + .03, y + .04, w * 1.1, e * 1.1, .3); ovale(c, mel(T0, '#ffffff', .22), x, y, w, e, .3); ovale(c, 'rgba(255,255,255,.28)', x - w * .25, y - e * .3, w * .45, e * .3, .3); }
     else if (id === 'feuglace' || id === 'champi' || id === 'lune' || id === 'neige') { c.save(); c.translate(x, y); c.rotate(h * 30); cristal(c, [[0, .55, .13], [.2, .36, .1, .4]], id === 'feuglace' ? ['#ffe58a', '#ff8a2e', '#d9431c'] : id === 'champi' ? ['#d6fff0', '#5fe0c0', '#2fa08c'] : ['#e8fdff', '#8fdcf2', '#5aa8d8']); c.restore(); }
     else if (id === 'ville') { c.fillStyle = 'rgba(255,255,255,.1)'; c.fillRect(x - .5, y, 1, .1); c.fillRect(x - .3, y + .2, .8, .1); }
@@ -1853,6 +1907,32 @@ function dessinerSol(c, id, pts, bas) {
   trace(.11); c.lineWidth = .26; c.strokeStyle = P.herbe[0]; c.stroke(); trace(.03); c.lineWidth = .06; c.strokeStyle = P.herbe[2]; c.stroke();
   if (id === 'campagne' || id === 'automne' || id === 'champi') { c.beginPath(); for (let i = 0; i < n - 1; i++) { const [x, y] = pts[i], k = Math.round(x / PAS), q = hasard(k * 7 + 3); if (q < .45) continue; const h = .1 + .2 * q; c.moveTo(x - .13, y + .08); c.lineTo(x - .16, y - h * .7); c.lineTo(x - .04, y + .02); c.lineTo(x + .02, y - h); c.lineTo(x + .08, y + .02); c.lineTo(x + .2, y - h * .6); c.lineTo(x + .17, y + .08); } c.fillStyle = P.herbe[0]; c.fill(); }
 }
+/* ============================================================
+   4 sexies. FLUIDITÉ : ce qui ne change pas d'une image à l'autre est peint une fois, puis recopié
+   ============================================================ */
+let vite = 0, lutVeh = '', lutN = 0; // vite : pixels par mètre des images gardées, 0 = dessin direct
+const LUT = new Map(), LUT_MAX = 260;
+/* Image gardée d'un dessin contenu dans le cadre [x0, y0, x1, y1] ; une forme d'encombrement inconnu est recadrée */
+const loupe = { k: null, c: null };
+function lutin(cle, x0, y0, x1, y1, peint, recadre) {
+  let s = LUT.get(cle); if (s) return s; const e = vite, a = lutVeh, m = 2 / e; vite = 0; lutVeh = '';
+  const cadre = (n, w, h, z) => { const c = n.getContext('2d'); c.setTransform(z, 0, 0, z, -x0 * z, -y0 * z); c.lineJoin = c.lineCap = 'round'; peint(c); };
+  if (recadre) {
+    if (!loupe.k) { loupe.k = toile(64, 64); loupe.c = loupe.k.getContext('2d', { willReadFrequently: true }); } const l = loupe.c, z = 64 / (x1 - x0), t = 64 / (y1 - y0);
+    l.setTransform(1, 0, 0, 1, 0, 0); l.globalAlpha = 1; l.clearRect(0, 0, 64, 64); l.save(); l.setTransform(z, 0, 0, t, -x0 * z, -y0 * t); l.lineJoin = l.lineCap = 'round'; peint(l); l.restore();
+    const d = l.getImageData(0, 0, 64, 64).data; let a0 = 64, b0 = 64, a1 = 0, b1 = 0; for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) if (d[(y * 64 + x) * 4 + 3]) { a0 = Math.min(a0, x); a1 = Math.max(a1, x + 1); b0 = Math.min(b0, y); b1 = Math.max(b1, y + 1); }
+    if (a1 > a0) { x1 = x0 + (a1 + 1) / z; x0 += (a0 - 1) / z; y1 = y0 + (b1 + 1) / t; y0 += (b0 - 1) / t; }
+  }
+  x0 -= m; y0 -= m; const w = Math.ceil((x1 + m - x0) * e), h = Math.ceil((y1 + m - y0) * e), k = toile(w, h); cadre(k, w, h, e); vite = e; lutVeh = a;
+  if (LUT.size >= LUT_MAX) LUT.delete(LUT.keys().next().value); s = { k, x: x0, y: y0, l: w / e, h: h / e }; LUT.set(cle, s); return s;
+}
+const poser = (c, s, dx = 0, dy = 0) => c.drawImage(s.k, s.x + dx, s.y + dy, s.l, s.h);
+/* Pièce posée à des cotes fixes (deux décimales) : tout le reste suit la suspension et se dessine directement */
+const fixe = pts => pts.every(p => Math.abs(p[0] * 100 - Math.round(p[0] * 100)) + Math.abs(p[1] * 100 - Math.round(p[1] * 100)) < 1e-6);
+const cadreDe = (pts, m) => [Math.min(...pts.map(p => p[0])) - m, Math.min(...pts.map(p => p[1])) - m, Math.max(...pts.map(p => p[0])) + m, Math.max(...pts.map(p => p[1])) + m];
+let echLut = 0; // les images sont refaites quand la taille de l'écran ou la finesse change
+function reglerVite(e) { e = Math.round(e * (dpr < 1.5 ? 1.4 : 1.1)); if (e !== echLut) { LUT.clear(); echLut = e; } vite = e; }
+function objetDecor(c, id, k) { if (!vite) return DECOR[id](c, k, PAL[id]); poser(c, lutin(id + k, -3.2, -4.8, 3.2, .9, q => DECOR[id](q, k, PAL[id]), 1)); }
 /* ============================================================
    5. SON : moteur et effets créés avec Web Audio
    ============================================================ */
@@ -1978,6 +2058,8 @@ const scene = $('scene'), toileP = $('toile'), ctx = toileP.getContext('2d', { a
 let W = 800, H = 400, dpr = 1, qualite = 1, couches = {}, ecran = '', unite = 1;
 const doux = matchMedia('(prefers-reduced-motion:reduce)').matches;
 function tactile() { return matchMedia('(pointer:coarse)').matches || matchMedia('(hover:none)').matches; }
+/* change la finesse de l'image sans rien recalculer d'autre */
+function finesse() { dpr = Math.min(devicePixelRatio || 1, 2) * qualite; toileP.width = Math.round(W * dpr); toileP.height = Math.round(H * dpr); }
 function dimensionner() {
   const w = innerWidth, h = innerHeight; if (!w || !h) return;
   const mobile = tactile(), tourne = mobile && h > w;
@@ -1987,11 +2069,12 @@ function dimensionner() {
   scene.style.width = sw + 'px'; scene.style.height = sh + 'px';
   scene.style.transform = tourne ? `translateX(${w}px) rotate(90deg)` : `translate(${dx}px,${dy}px)`;
   W = sw; H = sh; unite = Math.min(H / 400, W / 711, 1.75); scene.style.fontSize = unite * 10 + 'px';
-  dpr = Math.min(devicePixelRatio || 1, 2) * qualite;
   scene.style.setProperty('--badge', clamp(unite, .8, 1.3));
-  toileP.width = Math.round(W * dpr); toileP.height = Math.round(H * dpr); couches = {}; marge = Math.max(0, (parseFloat(getComputedStyle($('pf')).paddingBottom) || 0) - 14 * unite);
+  finesse(); if (couches.H !== H) couches = { H }; marge = Math.max(0, (parseFloat(getComputedStyle($('pf')).paddingBottom) || 0) - 14 * unite);
 }
-const couchesDe = id => couches[id] || (couches = { [id]: creerCouches(id, H, Math.min(dpr, 1.5)) })[id];
+// finesse trouvée la dernière fois ; un cran de mieux est retenté à chaque ouverture du jeu
+try { const q = +localStorage.getItem('hillrush-finesse'); if (q >= .5 && q < 1) qualite = Math.min(1, q + .125); } catch (e) {}
+const couchesDe = id => couches[id] || (couches = { H, [id]: creerCouches(id, H, Math.min(devicePixelRatio || 1, 2, 1200 / H)) })[id];
 addEventListener('resize', () => { dimensionner(); if (dlgId) ajusterDlg(); }); addEventListener('orientationchange', () => setTimeout(dimensionner, 250));
 
 /* ---------- écrans ---------- */
@@ -2010,7 +2093,7 @@ const vignettes = {};
 /* Dessine un morceau de monde entre x0 et x1 (en mètres) ; milieu() dessine ce qui roule dessus */
 function dessinerMonde(c, T, x0, x1, bas, t, milieu, bornes) {
   const id = T.m.id; c.lineJoin = c.lineCap = 'round';
-  for (const d of T.decor) if (d.x > x0 - 3 && d.x < x1 + 3) { c.save(); c.translate(d.x, T.sol(d.x)); c.scale(d.e, d.e); DECOR[id](c, d.k, PAL[id]); c.restore(); }
+  for (const d of T.decor) if (d.x > x0 - 3 && d.x < x1 + 3) { c.save(); c.translate(d.x, T.sol(d.x)); c.scale(d.e, d.e); objetDecor(c, id, d.k); c.restore(); }
   if (bornes) bornes();
   dessinerTrous(c, T, x0, x1, bas, t); dessinerPonts(c, T, x0, x1, bas, 0, t); dessinerSignes(c, T, x0, x1, t);
   for (const o of T.objets) if (!o.pris && o.x > x0 - 1 && o.x < x1 + 1) o.t === 'p' ? piece(c, o.x, o.y, o.v, t + o.ph) : bidon(c, o.x, o.y, t);
@@ -2139,7 +2222,8 @@ function dessinerPartie(c) {
   const id = P.m.id, E = Math.min(W / 20.5, H / 9.6) * cam.z * (['bus', 'monstre', 'pompier', 'tank'].includes(P.v.id) ? .92 : 1);
   const sx = doux ? 0 : cam.sec * 9 * Math.sin(tempsG * 71), sy = doux ? 0 : cam.sec * 9 * Math.cos(tempsG * 83);
   const ox = W * .36 - cam.x * E + sx, oy = H * .53 - cam.y * E + sy, x0 = -ox / E, x1 = (W - ox) / E, bas = (H - oy) / E, T = P.t;
-  dessinerFond(c, W, H, id, couchesDe(id), cam.x * 34 * H / 400, cam.y * 26 * H / 400, tempsG);
+  let creux = -1e9; for (let i = Math.floor(x0 / PAS) - 1; i <= x1 / PAS + 1; i++) creux = Math.max(creux, T.sol(i * PAS));
+  dessinerFond(c, W, H, id, couchesDe(id), cam.x * 34 * H / 400, cam.y * 26 * H / 400, tempsG, oy + creux * E + 2); reglerVite(Math.min(W / 20.5, H / 9.6) * dpr);
   c.save(); c.translate(ox, oy); c.scale(E, E); c.lineJoin = c.lineCap = 'round';
   dessinerMonde(c, T, x0, x1, bas, tempsG, () => {
     for (const p of parts) { const k = p.vie / p.v0; c.globalAlpha = Math.min(1, k * 1.5) * .9; c.fillStyle = p.col; rond(c, p.x, p.y, p.r * (p.gr > 1 ? 1 + (p.gr - 1) * (1 - k) : lerp(p.gr, 1, k))); c.fill(); } c.globalAlpha = 1;
@@ -2156,7 +2240,7 @@ function dessinerPartie(c) {
   if (gy - cam.ry < 20) for (const [f, e] of [[1, .14], [.78, .22]]) { c.beginPath(); for (let i = 0; i <= 8; i++) { const q = cam.rx - l * f + 2 * l * f * i / 8; c.lineTo(q, Math.min(gy + 1.5, T.sol(q, cam.ry)) + .1); } c.lineWidth = e; c.stroke(); } c.globalAlpha = 1;
   if (P.longueur) decorCourse(c, T, x0, x1, 1);
   c.restore();
-  dessinerAir(c, W, H, id, cam.x * E, cam.y * E, tempsG);
+  vite = 0; dessinerAir(c, W, H, id, cam.x * E, cam.y * E, tempsG);
   if (id === 'desert') { c.strokeStyle = 'rgba(255,238,196,.4)'; c.lineWidth = 1.6 * H / 400; for (let i = 0; i < 12; i++) { const l2 = W * 1.4, x = ((hasard(i) * l2 - tempsG * (140 + 90 * hasard(i + 9)) - cam.x * E * .7) % l2 + l2) % l2 - W * .2, y = H * (.25 + .5 * hasard(i + 31)) + Math.sin(tempsG * 2 + i) * 8; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + W * .04, y - 4, x + W * .09, y + 2); c.stroke(); } }
 }
 /* Texte animé : les lettres rebondissent l'une après l'autre */
@@ -2175,8 +2259,8 @@ let dern = 0, lent = 0, nImg = 0;
 function image(t) {
   requestAnimationFrame(image);
   const brut = (t - dern) / 1000; dern = t; const dt = clamp(brut, .001, .05); tempsG += dt;
-  // appareil lent : on réduit la finesse de l'image plutôt que la fluidité
-  if (ecran === 'jeu' && brut < .2) { lent += brut; if (++nImg === 90) { if (lent / 90 > .024 && qualite > .5) { qualite = Math.max(.5, qualite - .2); dimensionner(); } lent = nImg = 0; } }
+  // appareil lent : on réduit la finesse de l'image plutôt que la fluidité, et on s'en souvient
+  if (ecran === 'jeu' && brut < .2) { lent += brut; if (++nImg === 40) { if (lent / 40 > .0215 && qualite > .5) { qualite = Math.max(.5, qualite - (lent / 40 > .03 ? .25 : .125)); finesse(); try { localStorage.setItem('hillrush-finesse', qualite); } catch (e) {} } lent = nImg = 0; } }
   const c = ctx; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.globalAlpha = 1;
   if (ecran === 'jeu') simuler(dt);
   if (ecran === 'jeu' || ecran === 'pause' || ecran === 'resultat' || ecran === 'etape') { if (ecran !== 'pause') majGrains(dt); dessinerPartie(c); if (ecran === 'jeu' || ecran === 'pause') bord(c); dessinerTextes(c, ecran === 'pause' ? 0 : dt); }
