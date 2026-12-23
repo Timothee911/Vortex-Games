@@ -86,7 +86,7 @@ const JEUX = [
     url: BASE + 'Vortex-Games/nuit-sans-fin/', video: true, shots: 5, pos: '72% 50%', teinte: '#3a2489',
     court: 'Dix minutes à tenir, seul contre des centaines de monstres.',
     texte: ['Ton héros attaque tout seul. Toi, tu choisis où aller : esquive, ramasse les gemmes et ne te laisse pas encercler.', 'À chaque niveau, tu prends une carte parmi trois. Une arme au maximum, associée au bon bonus, évolue et change de forme. Au bout de dix minutes, le Roi sans Sommeil arrive.'],
-    points: ['Quatre héros, chacun avec son arme de départ', 'Huit armes et leurs huit évolutions', 'Vingt vagues, trois mini-boss et un boss final', 'Des pièces à gagner pour des améliorations permanentes'],
+    points: ['Quatre héros, chacun avec son arme de départ', 'Huit armes et leurs huit évolutions', 'Vingt vagues, trois mini-boss et un boss final', 'Une forêt, un cimetière, un temple et un marais à explorer', 'Des pièces à gagner pour des améliorations permanentes'],
     touches: [['Se déplacer', 'Z Q S D ou flèches'], ['Choisir une carte', 'Clic, ou 1 à 3'], ['Pause', 'Échap']],
     touchesTel: 'Pose le pouce n’importe où et glisse pour bouger. Ça marche en portrait comme en paysage.'
   },
