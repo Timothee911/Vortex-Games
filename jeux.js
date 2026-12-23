@@ -73,8 +73,8 @@ const JEUX = [
     touchesTel: 'Dans Canyon, pilote au doigt. Relâcher encaisse.'
   },
   {
-    id: 'headclash', slug: 'head-clash', nom: 'Head Clash', genre: 'Football arcade', famille: 'Sport', dim: '2D', tel: true, sortie: '2026-12-23', maj: '2026-12-23',
-    url: BASE + 'Vortex-Games/head-clash/', video: true, shots: 5, pos: '74% 60%', teinte: '#26307a',
+    id: 'headclash', slug: 'Head-Clash', nom: 'Head Clash', genre: 'Football arcade', famille: 'Sport', dim: '2D', tel: true, sortie: '2026-12-23', maj: '2026-12-23',
+    url: BASE + 'Head-Clash/', video: true, shots: 5, pos: '74% 60%', teinte: '#26307a',
     court: 'Deux grosses têtes, un ballon, soixante secondes.',
     texte: ['Un duel de football vu de côté. Tu cours, tu sautes, tu tapes de la tête ou du pied, et celui qui marque le plus en une minute gagne. En cas d’égalité, le but en or décide.', 'La jauge se remplit pendant le match. Une fois pleine, elle lance le super tir de ton personnage : boule de feu, ballon glacé, tornade, ballon géant… L’adversaire peut le contrer s’il tire au bon moment.'],
     points: ['Huit personnages, chacun avec son super tir', 'Match rapide, tournoi de huit ou duel à deux sur le même écran', 'Quatre stades : rue, plage, neige et stade de nuit', 'Des pièces à gagner pour débloquer personnages et stades'],
