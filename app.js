@@ -43,7 +43,7 @@ const ENVIES = [
   ['Dompter les collines', 'hillrush', 'Quatorze véhicules, et gare au tonneau.'],
   ['Fuir la police', 'cavale', 'Seize voitures pour leur échapper.'],
   ['Être le dernier debout', 'stormdrop', 'Une île, une tempête, 50 ou 100 joueurs contrôlés par le jeu.'],
-  ['Bâtir un empire', 'crown', 'Pierre après pierre, jusqu’au niveau 12.'],
+  ['Bâtir un empire', 'crown', 'Pierre après pierre, jusqu’au niveau 15.'],
   ['Survivre aux vagues', 'defense', 'Place tes tours et protège ton château des monstres.'],
   ['Tenir jusqu’à l’aube', 'nuit', 'Dix minutes au milieu des monstres, une arme de plus à chaque niveau.'],
   ['Marquer de la tête', 'headclash', 'Une minute de match, des super tirs et un ami à battre.'],
@@ -53,7 +53,7 @@ const P = {
   accueil: () => { const une = UNE.filter(par), envies = ENVIES.filter(e => par(e[1])), film = par('nfs'); return `
   <section class="une" id="une">${une.map((id, n) => `<div class="im ${n ? '' : 'on'}">${hero(par(id), '', !n)}</div>`).join('')}
     <div class="w"><h1>Des jeux à lancer tout de suite</h1>
-      <div class="act"><a class="b" href="#jeux">Découvrir les jeux</a><a class="b b2" href="#store">Ouvrir le Store</a><button class="b b2 inst" type="button" data-installe>${ic('installe')}Installer l’application</button></div>
+      <div class="act"><a class="b" href="#store">Découvrir les jeux</a><button class="b b2 inst" type="button" data-installe>${ic('installe')}Installer l’application</button></div>
       <div class="choix">${une.map((id, n) => `<button type="button" class="${n ? '' : 'on'}"><i></i><span>${par(id).nom}<small>${par(id).genre}</small></span></button>`).join('')}</div></div></section>
   <section class="sec w envies"><div><h2>Tu as envie de quoi ?</h2><ul>${envies.map((e, n) => `<li><button type="button" data-envie="${n}" class="${n ? '' : 'on'}"><b>${e[0]}</b><span><em>${e[2]}</em></span></button></li>`).join('')}</ul></div>
     <div class="scene">${envies.map((e, n) => { const j = par(e[1]); return `<a href="#jeu-${j.id}" class="${n ? '' : 'on'}" ${n ? 'tabindex="-1"' : ''}><img src="${img(j.id + '-hero-s')}" style="object-position:${j.pos}" alt="" loading="lazy"><span><b>${j.nom}</b><em class="ln" style="font-style:normal">Voir le jeu</em></span></a>`; }).join('')}</div></section>
@@ -61,12 +61,10 @@ const P = {
     <div class="w"><h2 style="max-width:14ch">Prends la route avec NFS Dubai Ultimate</h2><p>Forêt, désert et montagne enneigée sur une seule carte, sans écran de chargement entre les deux. Choisis une planque et pars.</p><div class="acts">${jouer(par('nfs'))}<a class="b b2" href="#jeu-nfs">Voir la fiche</a></div></div></section>`}
   <section class="sec w"><div class="tete"><h2>Quoi de neuf</h2><a class="ln" href="#actus">Toutes les actualités</a></div>
     <div class="news"><a class="gr" href="#actu-${ACTUS[0].id}"><span class="cad"><img src="${img(ACTUS[0].img)}" alt="" loading="lazy"></span><time datetime="${ACTUS[0].date}">${jour(ACTUS[0].date)}</time><h3>${ACTUS[0].titre}</h3><p>${ACTUS[0].chapo}</p></a>
-    <ul class="ps">${ACTUS.slice(3, 7).map(a => `<li><a href="#actu-${a.id}"><span class="cad"><img src="${img(a.img)}" alt="" loading="lazy"></span><span><time datetime="${a.date}">${jour(a.date)}</time><h3>${a.titre}</h3></span></a></li>`).join('')}</ul></div></section>
+    <ul class="ps">${ACTUS.slice(1, 5).map(a => `<li><a href="#actu-${a.id}"><span class="cad"><img src="${img(a.img)}" alt="" loading="lazy"></span><span><time datetime="${a.date}">${jour(a.date)}</time><h3>${a.titre}</h3></span></a></li>`).join('')}</ul></div></section>
   <section class="pont sec"><div class="w"><div><h2>Tous les jeux sont dans le Store</h2><p>Trie par genre, regarde un extrait, garde tes favoris de côté. Tout est gratuit et rien ne s’achète.</p><a class="b" href="#store">Ouvrir le Store</a></div>
     <div class="eventail">${['cavale', 'echecs', 'survival', 'crown'].filter(par).map(i => `<a href="#jeu-${i}" aria-label="${par(i).nom}"><img src="${img(i + '-poster')}" alt="" loading="lazy"></a>`).join('')}</div></div></section>
   <section class="sec w" style="padding-bottom:0"><div class="faits"><div><h3>Rien à installer</h3><p>Le jeu s’ouvre dans un nouvel onglet. Pas de lanceur, pas de mise à jour à attendre.</p></div><div><h3>Sur téléphone aussi</h3><p>Dix jeux sur onze se jouent au doigt. NFS Dubai Ultimate demande un clavier ou une manette.</p></div><div><h3>Un seul compte</h3><p>Il garde ta progression d’un appareil à l’autre. Sans compte, tu peux jouer quand même. <a class="ln" href="#compte">En savoir plus</a></p></div></div></section>`; },
-
-  jeux: () => `<div class="titre w"><h1>Les jeux</h1><p>Onze jeux, du battle royale aux échecs sur cinq étages. Chacun a son rythme.</p></div><div class="w">${JEUX.map(j => `<section class="grand"><a href="#jeu-${j.id}" aria-label="${j.nom}"><span class="cad"><img src="${img(j.id + '-hero-s')}" style="object-position:${j.pos}" alt="" loading="lazy"></span></a><div><h2>${j.nom}</h2><p>${j.court}</p><div class="acts">${jouer(j)}<a class="b b2" href="#jeu-${j.id}">Voir la fiche</a></div></div></section>`).join('')}</div>`,
 
   actus: () => `<div class="titre w"><h1>Actualités</h1></div><div class="w"><a class="gr" href="#actu-${ACTUS[0].id}" style="display:block;margin-bottom:54px"><span class="cad"><img src="${img(ACTUS[0].img)}" alt="" style="aspect-ratio:21/9"></span><time datetime="${ACTUS[0].date}">${jour(ACTUS[0].date)}</time><h2>${ACTUS[0].titre}</h2><p>${ACTUS[0].chapo}</p></a><h2 class="sr">Actualités plus anciennes</h2><div class="acs">${ACTUS.slice(1).map(actu).join('')}</div></div>`,
 
@@ -124,7 +122,7 @@ const va = (j, k, x) => k === 'app' ? (x === 'Téléphone' ? j.tel : true) : j[k
 function touches(j) { return `<table><tbody>${j.touches.map(t => `<tr><td>${t[0]}</td><td>${t[1]}</td></tr>`).join('')}${j.tel && j.touchesTel ? `<tr><td>Sur téléphone</td><td>${j.touchesTel}</td></tr>` : ''}</tbody></table>`; }
 
 /* ---------- barre, onglets, pied ---------- */
-const MENU = { main: [['jeux', 'Jeux', 'grille'], ['actus', 'Actualités', 'journal'], ['apropos', 'À propos', 0], ['aide', 'Aide', 'aide']], store: [['store', 'Découvrir', 'sac'], ['store-parcourir', 'Parcourir', 'grille'], ['store-bibliotheque', 'Bibliothèque', 'livres']] };
+const MENU = { main: [['actus', 'Actualités', 'journal'], ['apropos', 'À propos', 0], ['aide', 'Aide', 'aide']], store: [['store', 'Découvrir', 'sac'], ['store-parcourir', 'Parcourir', 'grille'], ['store-bibliotheque', 'Bibliothèque', 'livres']] };
 function cadre(site, ici) {
   const st = site === 'store', cur = h => h === ici ? 'aria-current="page"' : '';
   if (document.body.dataset.site !== site || !$('#bar').innerHTML) {
@@ -151,7 +149,8 @@ $('#remonte').onclick = () => scrollTo({ top: 0, behavior: calme ? 'auto' : 'smo
 let stop = [];
 function dessine() {
   let h = location.hash.slice(1) || depart, m;
-  if (MODE !== 'deux' && (MODE === 'store') !== auStore(h) && (auStore(h) || /^(accueil|jeux|actus|actu-.+|apropos|aide|compte|confidentialite)$/.test(h))) { location.replace(SITES[auStore(h) ? 'store' : 'main'] + '#' + h); return; }
+  if (h === 'jeux') h = 'store'; // ancien onglet Jeux : tout est dans le Store
+  if (MODE !== 'deux' && (MODE === 'store') !== auStore(h) && (auStore(h) || /^(accueil|actus|actu-.+|apropos|aide|compte|confidentialite)$/.test(h))) { location.replace(SITES[auStore(h) ? 'store' : 'main'] + '#' + h); return; }
   stop.forEach(f => f()); stop = [];
   let nom = h, arg;
   if (m = h.match(/^(jeu|actu)-(.+)$/)) [, nom, arg] = m;

@@ -42,9 +42,9 @@
   ],
   "shortcuts": [
     {
-      "name": "Les jeux",
-      "short_name": "Jeux",
-      "url": "./?source=app#jeux",
+      "name": "Les actualités",
+      "short_name": "Actualités",
+      "url": "./?source=app#actus",
       "icons": [
         {
           "src": "icons/icon-192.png",

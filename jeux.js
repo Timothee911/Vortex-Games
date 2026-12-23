@@ -28,11 +28,11 @@ const JEUX = [
     touchesTel: 'Glisse le pouce gauche pour tourner.'
   },
   {
-    id: 'crown', slug: 'crown-and-stone', nom: 'Crown & Stone', genre: 'Construction', famille: 'Stratégie', dim: '3D', tel: true, sortie: '2026-12-10', maj: '2026-12-22',
+    id: 'crown', slug: 'crown-and-stone', nom: 'Crown & Stone', genre: 'Construction', famille: 'Stratégie', dim: '3D', tel: true, sortie: '2026-12-10', maj: '2026-12-23',
     url: BASE + 'crown-and-stone/', video: true, shots: 4, pos: '55% 60%', teinte: '#24508f',
     court: 'D’un campement à une cité fortifiée.',
-    texte: ['Au départ, une tente et une enceinte vide. Récolte la pierre, le bois, le blé et l’or, puis bâtis ta cité bâtiment par bâtiment.', 'L’hôtel de ville monte jusqu’au niveau 12 et change d’allure à chaque niveau. Autour, tu formes chevaliers, cavaliers, archers et balistes.'],
-    points: ['Douze hôtels de ville différents', 'Quatre ressources à produire et à stocker', 'Remparts et porte à renforcer', 'Patrouilles qui rapportent du butin'],
+    texte: ['Au départ, une tente et une enceinte vide. Récolte la pierre, le bois, le blé et l’or, puis bâtis ta cité bâtiment par bâtiment.', 'L’hôtel de ville monte jusqu’au niveau 15 et change d’allure à chaque niveau. Autour, tu formes chevaliers, cavaliers, archers et balistes.'],
+    points: ['Quinze hôtels de ville différents', 'Quatre ressources à produire et à stocker', 'Remparts et porte à renforcer', 'Patrouilles qui rapportent du butin'],
     touches: [['Se déplacer', 'Glisser'], ['Zoomer', 'Molette'], ['Choisir un bâtiment', 'Clic'], ['Bâtir', 'Bouton Construire']],
     touchesTel: 'Glisse pour te déplacer, pince pour zoomer. Le jeu reste en paysage.'
   },
@@ -102,6 +102,14 @@ const JEUX = [
 ];
 
 const ACTUS = [
+  { id: 'sauvegarde-solide', date: '2026-12-23', img: 'crown-2', titre: 'Ta progression est mieux protégée', chapo: 'La sauvegarde en ligne a été revue pour tous les jeux reliés au compte.',
+    corps: ['Une ancienne partie ne peut plus en remplacer une plus récente, même avec le jeu ouvert sur deux appareils.', 'Si internet coupe, ta partie reste sur l’appareil et repart en ligne toute seule.', 'Une partie remplacée est gardée en secours. Tu la retrouves dans le jeu, en appuyant sur le badge de ton compte.'] },
+  { id: 'crown-quinze', date: '2026-12-23', jeu: 'crown', img: 'crown-1', titre: 'Crown & Stone monte au niveau 15', chapo: 'Trois hôtels de ville de plus, avec leurs bâtiments et leurs remparts.',
+    corps: ['Les niveaux 13, 14 et 15 s’ajoutent aux douze premiers. Chacun a son hôtel de ville.', 'Une partie jouée sans internet est gardée, puis envoyée au retour du réseau.'] },
+  { id: 'head-clash-refonte', date: '2026-12-23', jeu: 'headclash', img: 'headclash-3', titre: 'Head Clash change de look', chapo: 'Huit personnages et quatre stades redessinés, et un ballon qui prend de l’effet.',
+    corps: ['La tête, le corps et les pieds touchent maintenant le ballon chacun à leur façon.', 'Les joueurs peuvent entrer jusqu’au fond de la cage, et les boutons sont plus clairs.', 'Le jeu est aussi plus fluide : il s’allège tout seul quand l’appareil a du mal.'] },
+  { id: 'nuit-decors', date: '2026-12-23', jeu: 'nuit', img: 'nuit-2', titre: 'Nuit Sans Fin refait ses décors', chapo: 'De nouveaux décors, quelques heures après son arrivée.',
+    corps: ['Les images et la vidéo de sa fiche ont été refaites pour les montrer.'] },
   { id: 'hill-rush-dispositifs', date: '2026-12-23', jeu: 'hillrush', img: 'hillrush-5', titre: 'Hill Rush refait ses voitures', chapo: 'Quatorze véhicules redessinés, et douze dispositifs à monter dessus.',
     corps: ['Carrosseries, roues, suspensions et pilotes ont été refaits, avec bien plus de détails.', 'Les dispositifs se trouvent dans les coffres. L’aimant attire les pièces, les ailes font planer, l’arceau protège la tête.', 'Chaque véhicule en porte jusqu’à trois. Les emplacements s’ouvrent en améliorant le véhicule.', 'Les dix mondes ont aussi de nouveaux décors : volcans, voiliers, château de sucre, base lunaire.'] },
   { id: 'hill-rush', date: '2026-12-23', jeu: 'hillrush', img: 'hillrush-1', titre: 'Hill Rush démarre', chapo: 'De la course de collines en 2D, avec quatorze véhicules et un éditeur de pistes.',

@@ -11,10 +11,15 @@ const Compte = (() => {
     const r = await fetch(SB.url + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: SB.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: s.rt }) }).catch(() => null);
     const j = r ? await r.json().catch(() => ({})) : {};
     if (!r) return null; // réseau coupé : on garde la session
-    if (!r.ok || !j.access_token) return false;
+    if (!r.ok || !j.access_token) {
+      const n = lit(); if (n && n.at !== s.at) { s = n; return true; } // un jeu ouvert vient de la renouveler
+      return r.status >= 500 || r.status === 429 || r.status === 408 ? null : false; // serveur en panne : on garde la session
+    }
     s = { ...s, at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000 - 30000 }; garde(s); return true;
   }
-  const finie = () => { s = null; garde(null); change(); };
+  const finie = () => {
+    if (s) try { localStorage.setItem('tim_perdu', JSON.stringify({ uid: s.uid, pseudo: s.pseudo, email: s.email })); } catch (e) { /* stockage bloqué */ } // les jeux gardent la partie de cet appareil
+    s = null; garde(null); change(); };
   async function sb(chemin, opt = {}, avec = true, encore = false) {
     const rate = { ok: false, status: 0, j: null };
     if (avec) { const n = lit(); if (!n && s) { s = null; change(); } else if (n) s = n; } // un jeu ou un autre onglet a pu renouveler la session
@@ -26,7 +31,7 @@ const Compte = (() => {
     const r = await fetch(SB.url + chemin, { ...opt, headers: h }).catch(() => null);
     if (!r) return rate;
     const t = await r.text(); let j = null; try { j = t ? JSON.parse(t) : null; } catch (e) { /* réponse vide */ }
-    if (avec && s && r.status === 401) { if (!encore && await renouvelle()) return sb(chemin, opt, avec, true); finie(); }
+    if (avec && s && r.status === 401) { const k = encore ? false : await renouvelle(); if (k) return sb(chemin, opt, avec, true); if (k === false) finie(); }
     return { ok: r.ok, status: r.status, j };
   }
   const jeu = g => 'game=eq.' + encodeURIComponent(g);

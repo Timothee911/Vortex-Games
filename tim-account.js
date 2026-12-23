@@ -10,6 +10,7 @@
  *  La connexion et la création de compte se font UNIQUEMENT sur le site Vortex Games. La session (clé « tim_sb »)
  *  est partagée par tous les jeux (même site) : connecté sur Vortex Games = connecté dans les jeux.
  *  Sans connexion (invité), la progression n'est PAS enregistrée : elle repart de zéro au rechargement.
+ *  Session perdue sans l'avoir voulu (clé « tim_perdu ») : la partie reste lisible et enregistrée sur l'appareil, et repart en ligne à la reconnexion.
  */
 (function () {
   'use strict';
@@ -42,12 +43,35 @@
   }
   var MK = 'tim_sync_' + GAME;
   var readMarker = function () { try { return JSON.parse(_get.call(LS, MK) || 'null'); } catch (e) { return null; } };
-  var writeMarker = function (h, sent) { try { _set.call(LS, MK, JSON.stringify({ hash: h, sent: sent, ts: Date.now() })); } catch (e) {} };   // hash : dernière partie commune avec le compte ; sent : partie envoyée sans réponse reçue
+  var writeMarker = function (h, sent) { try { _set.call(LS, MK, JSON.stringify({ hash: h, sent: sent, uid: sess && sess.uid, ts: Date.now() })); } catch (e) {} };   // hash : dernière partie commune avec le compte ; sent : partie envoyée sans réponse reçue
 
   /* ---------- Session (même format que le site Vortex Games) ---------- */
   var sess = null;
   var loadSess = function () { try { sess = JSON.parse(_get.call(LS, 'tim_sb') || 'null'); } catch (e) { sess = null; } };
   var saveSess = function (v) { sess = v; try { v ? _set.call(LS, 'tim_sb', JSON.stringify(v)) : _rem.call(LS, 'tim_sb'); } catch (e) {} };
+  var lost = null;   // session finie toute seule (trop ancienne, fermée par le serveur) : qui jouait ici
+  function readLost() { try { lost = sess ? null : JSON.parse(_get.call(LS, 'tim_perdu') || 'null'); } catch (e) { lost = null; } }
+  function loseSess() {
+    if (sess) try { _set.call(LS, 'tim_perdu', JSON.stringify({ uid: sess.uid, pseudo: sess.pseudo, email: sess.email })); } catch (e) {}
+    saveSess(null); readLost(); ready = false; setStatus('off');
+  }
+  var guest = function () { return !sess && !lost; };
+  /* Renouvelle la session. true : c'est bon ; false : elle est vraiment finie ; null : réseau ou serveur en panne, on la garde */
+  var renewing = null;
+  function renew() {
+    if (renewing) return renewing;
+    var old = sess;
+    renewing = fetch(SB.url + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: SB.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: old.rt }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) {
+        if (r.ok && j.access_token) { keepSession(j); return true; }
+        loadSess();
+        if (sess && sess.at !== old.at) return true;   // un autre jeu ouvert vient de la renouveler
+        return r.status >= 400 && r.status < 500 && r.status !== 429 && r.status !== 408 ? false : null;
+      }); })
+      .catch(function () { return null; })
+      .then(function (k) { renewing = null; return k; });
+    return renewing;
+  }
   function keepSession(j, pseudo) {
     var u = j.user || {};
     saveSess({ at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000 - 30000, uid: u.id || (sess && sess.uid), email: u.email || (sess && sess.email),
@@ -56,9 +80,10 @@
       photo: (u.user_metadata && u.user_metadata.avatar_url) || (sess && sess.photo) || '',
       color: (u.user_metadata && u.user_metadata.color) || (sess && sess.color) || '' });
   }
-  function api(path, opt, auth) {
+  function api(path, opt, auth, again) {
     opt = opt || {};
-    if (auth !== false) { var had = sess; loadSess(); if (had && !sess) { ready = false; setStatus('off'); } }   // session renouvelée ou fermée ailleurs
+    if (auth !== false) checkSess();   // session renouvelée, ouverte ou fermée ailleurs
+    var down = function () { throw new Error('session'); };
     var go = function () {
       var h = { apikey: SB.key, 'Content-Type': 'application/json' };
       for (var k in (opt.headers || {})) h[k] = opt.headers[k];
@@ -67,18 +92,25 @@
         return r.text().then(function (t) {
           var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {}
           var code = String((j && (j.error_code || j.code || j.msg || j.message)) || '').toLowerCase();
-          if (auth !== false && sess && (r.status === 401 || (r.status === 403 && /session|jwt|token/.test(code)))) { saveSess(null); ready = false; setStatus('off'); }   // session fermée : retour en invité
+          if (auth !== false && sess && (r.status === 401 || (r.status === 403 && /session|jwt|token/.test(code)))) {
+            if (again || !sess.rt) loseSess();
+            else return renew().then(function (k) { if (k) return api(path, opt, auth, true); if (k === false) loseSess(); else down(); return { ok: false, status: 401, j: j }; });
+          }
           return { ok: r.ok, status: r.status, j: j };
         });
       });
     };
-    if (auth !== false && sess && Date.now() > sess.exp && sess.rt) {
-      return fetch(SB.url + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: SB.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: sess.rt }) })
-        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
-        .then(function (r) { if (r.ok && r.j.access_token) keepSession(r.j); else { saveSess(null); render(); } return go(); })
-        .catch(function () { return go(); });
-    }
+    if (auth !== false && sess && Date.now() > sess.exp && sess.rt)
+      return renew().then(function (k) { if (k === null) down(); if (k === false) { loseSess(); return { ok: false, status: 401, j: null }; } return go(); });
     return go();
+  }
+  /* Le compte a changé pendant que ce jeu était ouvert : il se relance avec la bonne partie, sans rien écrire avant */
+  function checkSess() {
+    if (frozen) return;
+    var u = sess && sess.uid; loadSess(); readLost(); var n = sess && sess.uid;
+    if (u === n) return;
+    ready = false;
+    if (n) reloadSoon(); else setStatus('off');
   }
   /* ---------- Synchronisation des sauvegardes ---------- */
   var status = 'off', ready = false, timer = null, pushing = false, dirty = false;
@@ -93,21 +125,43 @@
       rm.forEach(function (k) { _rem.call(LS, k); });
     } catch (e) {}
   }
+  /* Copies de secours : toute partie remplacée est gardée ici, on peut la reprendre depuis le badge du compte */
+  var SK = 'tim_secours_' + GAME;
+  function readBackups() { try { return (JSON.parse(_get.call(LS, SK) || '[]') || []).filter(function (x) { return x && x.d && sess && x.u === sess.uid; }); } catch (e) { return []; } }
+  function backup(data) {
+    if (!sess || !data || !Object.keys(data).length) return;
+    var h = hash(data), l = readBackups().filter(function (x) { return hash(x.d) !== h; });
+    l.unshift({ t: Date.now(), u: sess.uid, d: data }); l = l.slice(0, 3);
+    while (l.length && JSON.stringify(l).length > 700000) l.pop();
+    try { _set.call(LS, SK, JSON.stringify(l)); } catch (e) {}
+  }
+  /* Deux comptes sur le même appareil (frères…) : chacun retrouve sa partie, même pas encore envoyée */
+  function rightOwner() {
+    var mk = readMarker(), g = 'tim_garde_' + GAME + '_';
+    if (!sess || !mk || !mk.uid || mk.uid === sess.uid) return;
+    try {
+      _set.call(LS, g + mk.uid, JSON.stringify({ d: snapshot(), m: mk }));
+      var mine = JSON.parse(_get.call(LS, g + sess.uid) || 'null');
+      apply(mine ? mine.d : {});
+      if (mine) { _set.call(LS, MK, JSON.stringify(mine.m)); _rem.call(LS, g + sess.uid); } else _rem.call(LS, MK);
+    } catch (e) {}
+  }
+
   // La partie en ligne vient d'être copiée ici : le jeu ouvert ne doit plus écrire l'ancienne par-dessus avant d'être relancé
   function reloadSoon() {
-    var f = 'tim_reload_' + GAME, last = 0;
+    var f = 'tim_reload_' + GAME, last = [];
     frozen = true; ready = false;
-    try { last = +sessionStorage.getItem(f) || 0; } catch (e) {}
-    setTimeout(function () {
-      try { sessionStorage.setItem(f, String(Date.now())); } catch (e) {}
+    try { last = [].concat(JSON.parse(sessionStorage.getItem(f) || '[]')).slice(-2); } catch (e) {}
+    setTimeout(function () {   // deux redémarrages de suite sont normaux (connexion, puis partie reçue) ; au troisième on attend, pour ne jamais tourner en boucle
+      try { sessionStorage.setItem(f, JSON.stringify(last.concat(Date.now()))); } catch (e) {}
       location.reload();
-    }, Math.max(0, Math.min(15000, last + 15000 - Date.now())));
+    }, last.length < 2 ? 0 : Math.max(0, Math.min(15000, last[0] + 15000 - Date.now())));
   }
   /* On n'écrit en ligne que si personne n'a enregistré depuis notre dernière lecture (autre téléphone, autre application).
      Sinon rien n'est écrasé : on relit la partie en ligne et on compare. */
   function push(keepalive, force) {
     clearTimeout(timer); timer = null;
-    if (!sess || !ready || pushing || frozen) { dirty = true; return Promise.resolve(); }
+    if (!sess || !ready || pushing || frozen || (waiting && !force)) { dirty = true; return Promise.resolve(); }
     var snap = snapshot(), h = hash(snap), mk = readMarker(), base = ver;
     if (!force && mk && mk.hash === h) { dirty = false; return Promise.resolve(); }   // rien de nouveau à envoyer
     var row = { data: snap, updated_at: new Date().toISOString() }, q = 'select=updated_at';
@@ -125,38 +179,61 @@
       })
       .catch(function () { pushing = false; setStatus('err'); });
   }
+  /* Deux appareils ouverts en même temps : celui qui vient de recevoir la partie de l'autre n'envoie plus rien tant qu'on n'y touche pas.
+     Sinon ils se renverraient la partie sans fin. */
+  var WK = 'tim_attend_' + GAME, waiting = false;
+  try { waiting = sessionStorage.getItem(WK) === '1'; sessionStorage.removeItem(WK); } catch (e) {}
+  function resume() { if (waiting) { comeBack(); waiting = false; } }   // on reprend ici : d'abord vérifier l'autre
+  ['pointerdown', 'pointermove', 'keydown', 'touchstart'].forEach(function (n) { addEventListener(n, function (e) { if (e.isTrusted) resume(); }, true); });
+  if (waiting && navigator.getGamepads) var pad = setInterval(function () {   // manette
+    if (!waiting) return clearInterval(pad);
+    try { [].forEach.call(navigator.getGamepads(), function (g) { if (g && g.buttons.some(function (b) { return b.pressed; })) resume(); }); } catch (e) {}
+  }, 500);
   function schedule() { if (!sess || !ready || timer || frozen) return; timer = setTimeout(function () { push(false); }, 4000); }
   function flush() { if (sess && ready && (timer || dirty)) push(true); }
 
   /* clean : la partie d'ici n'avait rien de nouveau au moment de la demande. base, sentHash : envoi qui vient d'être refusé */
   function initialSync(clean, base, sentHash) {
     if (!sess) { setStatus('off'); return Promise.resolve(); }
+    var first = !tried; tried = true;
     setStatus('sync'); ready = false;
     return api('/rest/v1/saves?select=data,updated_at&game=eq.' + encodeURIComponent(GAME)).then(function (r) {
       if (!r.ok) { setStatus(r.status === 404 ? 'nodb' : 'err'); return; }
       var cloud = r.j && r.j[0], local = snapshot(), lh = hash(local), mk = readMarker(), localEmpty = !Object.keys(local).length;
       ver = cloud ? cloud.updated_at : null;
-      if (!cloud) { ready = true; return (localEmpty || base ? setStatus(base ? 'err' : 'ok') : push(false)); }
+      if (!cloud) { ready = true; if (emptyStart && adoptGuest()) return push(false).then(reloadSoon); return (localEmpty || base ? setStatus(base ? 'err' : 'ok') : push(false)); }
       if (base && cloud.updated_at === base) { writeMarker(sentHash); ready = true; setStatus('ok'); return; }   // refusé par le serveur, pas par une autre application
       var ch = hash(cloud.data || {});
       if (ch === lh) { writeMarker(lh); ready = true; setStatus('ok'); return; }
-      var take = function () { apply(cloud.data); writeMarker(ch); setStatus('ok'); reloadSoon(); };
-      if (localEmpty || clean || (mk && mk.hash === lh)) return take();
-      if (mk && (mk.hash === ch || mk.sent === ch)) { ready = true; return push(false); }
+      var known = !!mk && (mk.hash === ch || mk.sent === ch);   // rien de nouveau en ligne depuis notre dernier passage
+      var take = function () { if (!known && !(first && emptyStart) && !(mk && mk.hash === lh)) backup(local); apply(cloud.data); writeMarker(ch); setStatus('ok'); try { sessionStorage.setItem(WK, '1'); } catch (e) {} reloadSoon(); };
+      if (localEmpty || (first && emptyStart)) return take();
+      if (known) { ready = true; return push(false); }
+      if (clean || mk && mk.hash === lh) return take();
       if (asking) return;
       asking = true;
       return askConflict(cloud.updated_at).then(function (c) {
         asking = false;
         if (c === 'cloud') return take();
-        ready = true; return push(false, true);
+        backup(cloud.data); ready = true; return push(false, true);
       });
     }).catch(function () { setStatus('err'); });
   }
+  // Joué en invité puis connecté sans avoir encore de partie sur le compte : on garde celle d'invité
+  var emptyStart = false, tried = false, GK = 'tim_invite_' + GAME;
+  function adoptGuest() {
+    try {
+      var g = JSON.parse(sessionStorage.getItem(GK) || 'null'); sessionStorage.removeItem(GK);
+      if (!g || Date.now() - g.t > 18e5 || !Object.keys(g.d).length) return false;
+      apply(g.d); return true;
+    } catch (e) { return false; }
+  }
   // On revient dans un jeu resté ouvert : a-t-on joué ailleurs entre-temps ?
   function comeBack() {
+    checkSess();
     if (!sess || frozen || asking || pushing || status === 'sync') return;
     if (!ready || status === 'err') return retry();
-    var mk = readMarker(), clean = !!mk && mk.hash === hash(snapshot()), v = ver;
+    var mk = readMarker(), clean = waiting || !!mk && mk.hash === hash(snapshot()), v = ver;
     ready = false;
     api('/rest/v1/saves?select=updated_at&game=eq.' + encodeURIComponent(GAME)).then(function (r) {
       var now = r.ok ? (r.j && r.j[0] ? r.j[0].updated_at : null) : v;
@@ -175,7 +252,7 @@
   // Intercepte toutes les écritures du jeu dans le stockage pour déclencher la sauvegarde
   Storage.prototype.setItem = function (k, v) {
     try {
-      if (this === LS && !sess && watched(String(k))) { guestMem[String(k)] = String(v); return; }   // invité : rien n'est écrit sur l'appareil
+      if (this === LS && guest() && watched(String(k))) { guestMem[String(k)] = String(v); return; }   // invité : rien n'est écrit sur l'appareil
     } catch (e) {}
     try { if (this === LS && frozen && watched(String(k))) return; } catch (e) {}
     var r = _set.apply(this, arguments);
@@ -184,7 +261,7 @@
   };
   Storage.prototype.removeItem = function (k) {
     try {
-      if (this === LS && !sess && watched(String(k))) { delete guestMem[String(k)]; return; }
+      if (this === LS && guest() && watched(String(k))) { delete guestMem[String(k)]; return; }
     } catch (e) {}
     try { if (this === LS && frozen && watched(String(k))) return; } catch (e) {}
     var r = _rem.apply(this, arguments);
@@ -193,15 +270,18 @@
   };
   Storage.prototype.getItem = function (k) {
     try {
-      if (this === LS && !sess && watched(String(k))) return Object.prototype.hasOwnProperty.call(guestMem, String(k)) ? guestMem[String(k)] : null;   // invité : on ne voit pas la progression de l'appareil
+      if (this === LS && guest() && watched(String(k))) return Object.prototype.hasOwnProperty.call(guestMem, String(k)) ? guestMem[String(k)] : null;   // invité : on ne voit pas la progression de l'appareil
     } catch (e) {}
     return _get.apply(this, arguments);
   };
-  addEventListener('pagehide', flush);
+  addEventListener('pagehide', function () {
+    flush();
+    if (guest() && Object.keys(guestMem).length) try { sessionStorage.setItem(GK, JSON.stringify({ t: Date.now(), d: guestMem })); } catch (e) {}
+  });
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') setTimeout(flush, 0); else comeBack(); });   // setTimeout : le jeu écrit d'abord sa partie
   addEventListener('pageshow', function (e) { if (e.persisted) comeBack(); });
   addEventListener('storage', function (e) {
-    if (e.key === 'tim_sb') { var had = !!sess; loadSess(); render(); if (sess && !had) initialSync(); if (!sess) { ready = false; setStatus('off'); } }
+    if (e.key === 'tim_sb') { checkSess(); render(); }
   });
 
   /* ---------- Interface : bouton + fenêtre ---------- */
@@ -232,7 +312,7 @@
     'echecs-a-trois-dimensions': '#nav #menu-btn, #nav .logo2'
   };
   if (SHIFT[GAME]) CSS += SHIFT[GAME] + '{margin-left:158px !important}';
-  var STAT = { off: 'Invité', sync: 'Sauvegarde…', ok: 'Sauvegardé en ligne', err: 'Sauvegarde impossible (réseau ?)', nodb: 'Base de données pas encore créée', big: 'Sauvegarde trop volumineuse' };
+  var STAT = { off: 'Pas connecté', sync: 'Sauvegarde…', ok: 'Sauvegardé en ligne', err: 'Sauvegarde impossible (réseau ?)', nodb: 'Base de données pas encore créée', big: 'Sauvegarde trop volumineuse' };
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   function place() {
     var s = root.style; s.top = s.bottom = s.left = s.right = 'auto';
@@ -260,8 +340,8 @@
     var ring = sess && /^#[0-9a-f]{6}$/i.test(sess.color || '') ? ' style="--ring:' + sess.color + '"' : '';
     var face = sess ? (ok(sess.photo) ? '<img src="' + esc(sess.photo) + '" alt="">' : esc((((sess.pseudo || sess.email || '?') + '').trim()[0] || '?').toUpperCase()) ) : '👤';
     btn.className = 'b' + (sess ? '' : ' off');
-    btn.innerHTML = '<span class="av"' + ring + '>' + face + (sess ? '<i class="d ' + status + '"></i>' : '') + '</span><span class="n">' + (sess ? who : 'Invité') + '</span>';
-    btn.title = sess ? STAT[status] || '' : 'Invité : ta progression n\u2019est pas enregistrée. Connecte-toi sur Vortex Games.';
+    btn.innerHTML = '<span class="av"' + ring + '>' + face + (sess ? '<i class="d ' + status + '"></i>' : '') + '</span><span class="n">' + (sess ? who : lost ? 'Reconnecte-toi' : 'Invité') + '</span>';
+    btn.title = sess ? STAT[status] || '' : lost ? 'Ta session est finie. Ta partie est gardée sur cet appareil.' : 'Invité : ta progression n\u2019est pas enregistrée. Connecte-toi sur Vortex Games.';
     if (!panel.hidden) renderPanel();
   }
   var msgBox = function () { return panel.querySelector('.m'); };
@@ -270,7 +350,9 @@
   function renderPanel() {
     if (sess) {
       panel.innerHTML = '<h4>👤 ' + esc(sess.pseudo || 'Mon compte') + '</h4><p>' + esc(sess.email || '') + '</p><p><i class="d ' + status + '" style="display:inline-block;margin-right:6px"></i>' + (STAT[status] || '') + '</p>' +
-        '<button class="a" data-a="sync">↻ Sauvegarder maintenant</button><button class="a s" data-a="site">Mon compte sur Vortex Games</button><div class="m"></div>';
+        '<button class="a" data-a="sync">↻ Sauvegarder maintenant</button><button class="a s" data-a="site">Mon compte sur Vortex Games</button>' + readBackups().map(function (x, i) { return '<button class="a s" data-a="back" data-i="' + i + '">Reprendre la partie du ' + new Date(x.t).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) + '</button>'; }).join('') + '<div class="m"></div>';
+    } else if (lost) {
+      panel.innerHTML = '<h4>Ta session est finie</h4><p>Ta partie est <b>gardée sur cet appareil</b>. Reconnecte-toi pour qu\u2019elle soit de nouveau enregistrée en ligne.</p><button class="a" data-a="login">Se reconnecter</button>';
     } else {
       panel.innerHTML = '<h4>Tu joues en invité</h4><p>Ta progression n\u2019est <b>pas enregistrée</b> : elle repart de zéro quand tu recharges la page.</p>' +
         '<p>Connecte-toi sur le site Vortex Games pour la garder, sur tous tes appareils.</p><button class="a" data-a="login">🔐 Se connecter sur Vortex Games</button>';
@@ -281,6 +363,11 @@
     var t = e.target; if (!t.dataset) return;
     if (t.dataset.a === 'login') location.href = loginUrl();
     if (t.dataset.a === 'site') location.href = SITE;
+    if (t.dataset.a === 'back') {   // l'actuelle devient à son tour une copie de secours
+      var x = readBackups()[+t.dataset.i]; if (!x || !ready) { say('Réessaie dans un instant.'); return; }
+      backup(snapshot()); apply(x.d); say('Un instant…');
+      var sent = push(false, true); frozen = true; sent.then(reloadSoon);   // rien ne doit s'écrire entre l'envoi et le redémarrage
+    }
     if (t.dataset.a === 'sync') { ready = true; push(false, true); say('Envoi…'); }
   }
   function askConflict(when) {
@@ -304,8 +391,11 @@
     panel.addEventListener('click', onPanel);
     render();
   }
-  loadSess();
-  if (sess) initialSync();      // démarre tout de suite : la sauvegarde en ligne est appliquée avant que le jeu ne charge sa progression
+  loadSess(); readLost(); rightOwner();
+  if (sess) try { _rem.call(LS, 'tim_perdu'); } catch (e) {}
+  emptyStart = !Object.keys(snapshot()).length;
+  var mk0 = readMarker();
+  if (sess) initialSync(!!mk0 && mk0.hash === hash(snapshot()));      // démarre tout de suite : la sauvegarde en ligne est appliquée avant que le jeu ne charge sa progression
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 
   window.TimAccount = { session: function () { return sess; }, saveNow: function () { ready = true; return push(false, true); }, game: GAME,

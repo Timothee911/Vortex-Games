@@ -846,10 +846,12 @@
       const r = await fetch(SB.url + "/auth/v1/token?grant_type=refresh_token", { method: "POST", headers: { apikey: SB.key, "Content-Type": "application/json" }, body: JSON.stringify({ refresh_token: sess.rt }) }).catch(() => null);
       const j = r ? await r.json().catch(() => ({})) : {};
       if (r && r.ok && j.access_token) { j.user = j.user || { id: sess.uid, email: sess.email }; keepSession(j); return true; }
-      return false;
+      const st = SBS.get(); if (st && st.at !== sess.at) { sess = st; return true; }   // un jeu ouvert vient de la renouveler
+      return !r || r.status >= 500 || r.status === 429 || r.status === 408 ? null : false;   // null : réseau ou serveur en panne, on garde la session
     }
     // La session n'existe plus sur le serveur (déconnexion sur un autre appareil, session trop ancienne…)
     function sessionExpired() {
+      if (sess) try { localStorage.setItem("tim_perdu", JSON.stringify({ uid: sess.uid, pseudo: sess.pseudo, email: sess.email })); } catch (e) {}   // les jeux gardent la partie de cet appareil
       sess = null; SBS.set(null); FAVS = new Set(); refreshAuthUI();
       if (document.getElementById("profil").classList.contains("active")) renderProfile();
       setMode("login"); showAuth(true);
@@ -864,15 +866,16 @@
       }
       const headers = Object.assign({ apikey: SB.key, "Content-Type": "application/json" }, opt.headers || {});
       if (auth && sess) {
-        if (Date.now() > sess.exp && sess.rt && !(await refreshSession())) { sessionExpired(); return { ok: false, status: 401, j: null }; }
+        if (Date.now() > sess.exp && sess.rt) { const k = await refreshSession(); if (!k) { if (k === false) sessionExpired(); return { ok: false, status: k === false ? 401 : 0, j: null }; } }
         headers.Authorization = "Bearer " + sess.at;
       }
       const r = await fetch(SB.url + path, Object.assign({}, opt, { headers }));
       const t = await r.text(); let j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {}
       const code = String((j && (j.error_code || j.code || j.msg || j.message)) || "").toLowerCase();
       if (auth && sess && !path.startsWith("/auth/v1/logout") && (r.status === 401 || (r.status === 403 && /session|jwt|token/.test(code)))) {
-        if (!retried && await refreshSession()) return sb(path, opt, auth, true);   // on réessaie une fois avec une session neuve
-        sessionExpired();
+        const k = retried ? false : await refreshSession();
+        if (k) return sb(path, opt, auth, true);   // on réessaie une fois avec une session neuve
+        if (k === false) sessionExpired();
       }
       return { ok: r.ok, status: r.status, j };
     }
@@ -1062,6 +1065,7 @@
     };
     A("auth-logout").onclick = async () => {
       try { await sb("/auth/v1/logout?scope=local", { method: "POST" }); } catch (e) {}   // déconnecte SEULEMENT cet appareil
+      try { localStorage.removeItem("tim_perdu"); } catch (e) {}   // déconnexion voulue : rien ne reste visible en invité
       sess = null; SBS.set(null); FAVS = new Set();
       clearAuthForm(true); authMode = "login"; hideVerify(); setMsg("auth-msg", ""); setMsg("auth-msg2", "");
       refreshAuthUI(); showAuth(false);
