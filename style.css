@@ -133,6 +133,8 @@ time{color:var(--mute);font-size:15px}
 .grand:nth-child(even)>a{grid-column:5/13}.grand:nth-child(even)>div{grid-column:1/6}
 .grand p{margin:14px 0 22px;color:var(--mute)}
 .titre{padding-block:clamp(36px,6vw,84px) clamp(22px,3vw,40px)}
+.titre .gros{display:inline-flex;align-items:center;justify-content:center;margin-top:26px;min-height:64px;padding:0 36px;font-size:20px}
+@media(max-width:640px){.titre .gros{display:flex;width:100%;padding:0 16px;font-size:18px}}
 .titre p{margin-top:16px;font-size:19px;color:var(--mute);max-width:58ch}
 
 /* textes */

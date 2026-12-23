@@ -1195,7 +1195,7 @@
       const box = document.getElementById("profil-body");
       if (!sess) {
         box.innerHTML = `<div class="pf-card pf-empty"><h3>Ton profil Vortex Games</h3><p style="color:var(--muted);margin-bottom:16px">Connecte-toi pour voir ton profil : ton avatar, ta progression dans chaque jeu, tes favoris et tes succès.</p>
-          <button class="pf-btn main" id="pf-login">Se connecter / créer un compte</button></div>`;
+          <button class="pf-btn main" id="pf-login" style="min-height:60px;padding:0 clamp(12px,4vw,32px);font-size:clamp(1rem,4.3vw,1.15rem);max-width:100%">Se connecter / créer un compte</button></div>`;
         document.getElementById("pf-login").onclick = () => { setMode("login"); showAuth(true); };
         return;
       }
