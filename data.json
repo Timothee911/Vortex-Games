@@ -151,6 +151,22 @@
       "texte": "Un jeu de survie vu de dessus, dans une nuit pleine de monstres ! Ton héros attaque tout seul : tu te déplaces, tu esquives et tu ramasses les gemmes. À chaque niveau, choisis une carte parmi trois, combine 8 armes et fais-les évoluer. Tiens 10 minutes face à 20 vagues, 3 mini-boss et un boss final. 4 héros et une boutique d'améliorations permanentes. Jouable sur ordinateur et sur téléphone, en portrait ou en paysage.",
       "visible": true,
       "nouveau": true
+    },
+    {
+      "nom": "Hill Rush",
+      "emoji": "🏔️",
+      "image": "img/hill-rush.jpg",
+      "glow": "255, 201, 40",
+      "lien": "hill-rush",
+      "url": "hill-rush/",
+      "tags": [
+        "2D",
+        "Course",
+        "14 véhicules"
+      ],
+      "texte": "Un jeu de course de collines en 2D ! Accélère, freine et dose bien les gaz : si l'avant se lève trop, tu te retournes. Coupes contre trois adversaires dans six mondes, quatre mondes sans fin en Aventure, tremplins, ravins, grottes et chemins à deux étages. 14 véhicules à débloquer et à améliorer, coffres, épreuves du jour et un éditeur pour dessiner tes propres pistes au doigt. Jouable sur ordinateur et sur téléphone, en mode paysage.",
+      "visible": true,
+      "nouveau": true
     }
   ],
   "banner": {

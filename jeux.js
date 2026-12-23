@@ -73,6 +73,15 @@ const JEUX = [
     touchesTel: 'Dans Canyon, pilote au doigt. Relâcher encaisse.'
   },
   {
+    id: 'hillrush', slug: 'hill-rush', nom: 'Hill Rush', genre: 'Course de collines', famille: 'Course', dim: '2D', tel: true, sortie: '2026-12-23', maj: '2026-12-23',
+    url: BASE + 'Vortex-Games/hill-rush/', video: true, shots: 5, pos: '66% 45%', teinte: '#17585f',
+    court: 'Une pédale de gaz, une de frein, et des collines qui te retournent.',
+    texte: ['Tu conduis vu de côté, avec deux pédales. Garder le pied au plancher ne suffit pas : l’avant se lève, et la voiture finit sur le toit. Il faut doser, freiner en l’air et bien retomber.', 'En coupe, tu affrontes trois adversaires en une à quatre étapes. En Aventure, tu roules le plus loin possible avant la panne sèche.'],
+    points: ['Quatorze véhicules à débloquer, du scooter au tank', 'Dix mondes avec tremplins, ravins, grottes et chemins à deux étages', 'Trois épreuves différentes chaque jour', 'Un éditeur pour dessiner tes pistes et les partager avec un code'],
+    touches: [['Accélérer, freiner', 'Flèches droite et gauche, ou D et Q'], ['Basculer en l’air', 'Les mêmes touches'], ['Pause', 'Échap'], ['Couper le son', 'M']],
+    touchesTel: 'Frein sous le pouce gauche, gaz sous le pouce droit. Le jeu reste en paysage.'
+  },
+  {
     id: 'nuit', slug: 'nuit-sans-fin', nom: 'Nuit Sans Fin', genre: 'Survie', famille: 'Action', dim: '2D', tel: true, sortie: '2026-12-23', maj: '2026-12-23',
     url: BASE + 'Vortex-Games/nuit-sans-fin/', video: true, shots: 5, pos: '72% 50%', teinte: '#3a2489',
     court: 'Dix minutes à tenir, seul contre des centaines de monstres.',
@@ -93,6 +102,8 @@ const JEUX = [
 ];
 
 const ACTUS = [
+  { id: 'hill-rush', date: '2026-12-23', jeu: 'hillrush', img: 'hillrush-1', titre: 'Hill Rush démarre', chapo: 'De la course de collines en 2D, avec quatorze véhicules et un éditeur de pistes.',
+    corps: ['Six mondes pour les coupes, contre trois adversaires, et quatre mondes sans fin en Aventure. Chacun a ses obstacles : champignons à sauter, ponts sur la plage, toits de la ville.', 'Au garage, les véhicules à débloquer attendent derrière un rideau transparent. Moteur, suspension, pneus et réservoir s’améliorent.', 'Avec un compte Vortex Games, tes pièces, tes véhicules et tes pistes te suivent d’un appareil à l’autre.'] },
   { id: 'nuit-sans-fin', date: '2026-12-23', jeu: 'nuit', img: 'nuit-1', titre: 'Nuit Sans Fin arrive sur Vortex Games', chapo: 'Dix minutes à survivre en pleine nuit, avec un héros qui attaque tout seul.',
     corps: ['Quatre héros, huit armes et vingt vagues de monstres. Chaque niveau propose trois cartes, et les bonnes associations font évoluer les armes.', 'Trois mini-boss barrent la route avant le Roi sans Sommeil, le boss de la dixième minute. Même perdue, une partie rapporte des pièces pour devenir plus fort.', 'On y joue au clavier ou d’un seul pouce, en portrait ou en paysage. Avec un compte Vortex Games, tes pièces et tes héros te suivent d’un appareil à l’autre.'] },
   { id: 'head-clash', date: '2026-12-23', jeu: 'headclash', img: 'headclash-1', titre: 'Head Clash arrive sur Vortex Games', chapo: 'Du football à grosses têtes, en matchs d’une minute, seul ou à deux.',
