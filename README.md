@@ -5,7 +5,6 @@ Le site principal : https://timothee911.github.io/Vortex-Games/
 - `index.html` : accueil, jeux, actualités, à propos, aide
 - `compte.html` : connexion, profil et espace admin
 - `cavale/` et `defense-de-base/` : les deux jeux hébergés ici
-- `head-clash/` : redirection vers le vrai jeu, dans le dépôt Head-Clash
 - `tim-account.js` : la sauvegarde en ligne utilisée par tous les jeux, ne pas déplacer
 - `data.json` : jeux visibles, annonce et maintenance, modifiés depuis l'admin
 
