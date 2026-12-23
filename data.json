@@ -120,6 +120,22 @@
       "texte": "Une course-poursuite en 3D contre la police ! Fonce dans une ville colorée pleine de petits bâtiments, ramasse l'or, saute sur les tremplins et fais tomber les lampadaires. Ramasse 4 boosts (onde de choc, aimant, voiture explosive, ressort), sème patrouilles, motos, SWAT et hélicoptère, puis dépense ton or dans 16 voitures. Missions et cadeau du jour, et la Couronne pour multiplier ton or. Jouable sur ordinateur et sur téléphone, en mode paysage.",
       "visible": true,
       "nouveau": true
+    },
+    {
+      "nom": "Head Clash",
+      "emoji": "⚽",
+      "image": "img/head-clash.jpg",
+      "glow": "255, 90, 43",
+      "lien": "head-clash",
+      "url": "head-clash/",
+      "tags": [
+        "2D",
+        "Football",
+        "2 joueurs"
+      ],
+      "texte": "Un jeu de football arcade en 2D à grosses têtes ! Cours, saute, frappe de la tête ou du pied et marque plus de buts que l'adversaire en 60 secondes, avec but en or en cas d'égalité. 8 personnages avec chacun son super tir (boule de feu, ballon glacé, tornade, ballon géant…), 4 stades, des bonus sur le terrain et des pièces à gagner. Match rapide, tournoi de 8 ou duel à 2 joueurs sur le même écran. Jouable sur ordinateur et sur téléphone, en mode paysage.",
+      "visible": true,
+      "nouveau": true
     }
   ],
   "banner": {

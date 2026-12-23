@@ -71,10 +71,21 @@ const JEUX = [
     points: ['Un jeu du jour avec XP doublée', 'Trois défis renouvelés chaque jour', '19 succès et un classement', 'Thèmes et badges à débloquer'],
     touches: [['Lancer une partie', 'Espace ou Entrée'], ['Tout le reste', 'Souris']],
     touchesTel: 'Dans Canyon, pilote au doigt. Relâcher encaisse.'
+  },
+  {
+    id: 'headclash', slug: 'head-clash', nom: 'Head Clash', genre: 'Football arcade', famille: 'Sport', dim: '2D', tel: true, sortie: '2026-12-23', maj: '2026-12-23',
+    url: BASE + 'Vortex-Games/head-clash/', video: true, shots: 5, pos: '74% 60%', teinte: '#26307a',
+    court: 'Deux grosses têtes, un ballon, soixante secondes.',
+    texte: ['Un duel de football vu de côté. Tu cours, tu sautes, tu tapes de la tête ou du pied, et celui qui marque le plus en une minute gagne. En cas d’égalité, le but en or décide.', 'La jauge se remplit pendant le match. Une fois pleine, elle lance le super tir de ton personnage : boule de feu, ballon glacé, tornade, ballon géant… L’adversaire peut le contrer s’il tire au bon moment.'],
+    points: ['Huit personnages, chacun avec son super tir', 'Match rapide, tournoi de huit ou duel à deux sur le même écran', 'Quatre stades : rue, plage, neige et stade de nuit', 'Des pièces à gagner pour débloquer personnages et stades'],
+    touches: [['Se déplacer', 'Q et D'], ['Sauter', 'Z'], ['Tirer', 'F'], ['Super tir', 'G'], ['Joueur 2', 'Flèches, K et L'], ['Pause', 'Échap']],
+    touchesTel: 'Les boutons sont sous tes pouces. À deux, chacun prend un côté de l’écran.'
   }
 ];
 
 const ACTUS = [
+  { id: 'head-clash', date: '2026-12-23', jeu: 'headclash', img: 'headclash-1', titre: 'Head Clash arrive sur Vortex Games', chapo: 'Du football à grosses têtes, en matchs d’une minute, seul ou à deux.',
+    corps: ['Huit personnages, huit super tirs et quatre stades où le ballon ne rebondit pas pareil. Le sable le freine, la neige fait glisser les joueurs.', 'On y joue au clavier ou au doigt, contre l’ordinateur, en tournoi, ou à deux sur le même écran.', 'Avec un compte Vortex Games, tes pièces, tes déblocages et ton tournoi en cours te suivent d’un appareil à l’autre.'] },
   { id: 'crown-telephone', date: '2026-12-22', jeu: 'crown', img: 'crown-4', titre: 'Crown & Stone passe sur téléphone', chapo: 'La cité se bâtit maintenant au doigt, avec un menu Construire réparé et un jeu plus léger.',
     corps: ['Le menu Construire défile correctement, au doigt comme à la souris. Les décors du menu et des troupes ont été redessinés.', 'Le jeu démarre aussi sur les appareils où la 3D est bloquée, grâce à un moteur de secours. Il a été allégé au passage.', 'La veille, douze hôtels de ville avaient déjà remplacé l’ancien modèle : un par niveau.'] },
   { id: 'cinq-langues', date: '2026-12-19', img: 'nfs-2', titre: 'Le site parle cinq langues', chapo: 'Français, anglais, espagnol, allemand et italien.',
