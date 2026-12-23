@@ -102,6 +102,8 @@ const JEUX = [
 ];
 
 const ACTUS = [
+  { id: 'hill-rush-dispositifs', date: '2026-12-23', jeu: 'hillrush', img: 'hillrush-5', titre: 'Hill Rush refait ses voitures', chapo: 'Quatorze véhicules redessinés, et douze dispositifs à monter dessus.',
+    corps: ['Carrosseries, roues, suspensions et pilotes ont été refaits, avec bien plus de détails.', 'Les dispositifs se trouvent dans les coffres. L’aimant attire les pièces, les ailes font planer, l’arceau protège la tête.', 'Chaque véhicule en porte jusqu’à trois. Les emplacements s’ouvrent en améliorant le véhicule.', 'Les dix mondes ont aussi de nouveaux décors : volcans, voiliers, château de sucre, base lunaire.'] },
   { id: 'hill-rush', date: '2026-12-23', jeu: 'hillrush', img: 'hillrush-1', titre: 'Hill Rush démarre', chapo: 'De la course de collines en 2D, avec quatorze véhicules et un éditeur de pistes.',
     corps: ['Six mondes pour les coupes, contre trois adversaires, et quatre mondes sans fin en Aventure. Chacun a ses obstacles : champignons à sauter, ponts sur la plage, toits de la ville.', 'Au garage, les véhicules à débloquer attendent derrière un rideau transparent. Moteur, suspension, pneus et réservoir s’améliorent.', 'Avec un compte Vortex Games, tes pièces, tes véhicules et tes pistes te suivent d’un appareil à l’autre.'] },
   { id: 'nuit-sans-fin', date: '2026-12-23', jeu: 'nuit', img: 'nuit-1', titre: 'Nuit Sans Fin arrive sur Vortex Games', chapo: 'Dix minutes à survivre en pleine nuit, avec un héros qui attaque tout seul.',
