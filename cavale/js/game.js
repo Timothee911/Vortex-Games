@@ -14,6 +14,15 @@ const rnd = Math.random;
 const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 let save = D.loadSave();
+// Partie quittée avant la fin : on compte ce qui avait été noté
+function crediterPartie() {
+  if (!save.encours) return;
+  const q = save.encours, n = v => Number.isFinite(v) && v > 0 ? v : 0; delete save.encours;
+  save.gold += Math.round(n(q.g)); save.rec.bestSurvive = Math.max(save.rec.bestSurvive, n(q.t)); save.rec.best5 = Math.max(save.rec.best5, n(q.t5)); save.rec.best5Clean = Math.max(save.rec.best5Clean, n(q.b5)); save.runs = (save.runs || 0) + 1;
+  save.scores.push({ s: Math.round(n(q.s)), t: Math.round(n(q.t)), d: String(q.d || ''), car: String(q.car || '') }); save.scores.sort((a, b) => b.s - a.s); save.scores = save.scores.slice(0, 8);
+  D.writeSave(save);
+}
+crediterPartie();
 const snd = new Sound(); snd.on = save.set.sound; snd.musicOn = save.set.music;
 const isTouch = matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent));
 const isPhone = isTouch && Math.min(window.screen.width, window.screen.height) < 820;
@@ -802,13 +811,23 @@ function startRun() {
   touchSteer = 0;
 }
 
+// Partie en cours : si la page se ferme, les gains sont notés dans la sauvegarde et comptés à la prochaine ouverture. Si on revient, la note est effacée et la partie continue.
+function noterPartie() {
+  if (!run || !['play', 'pause', 'ending'].includes(state)) return;
+  save.encours = { g: run.gold, t: run.t, t5: run.t5, b5: run.best5Clean, s: run.score, d: D.todayKey(), car: selCar().name }; D.writeSave(save);
+}
+function effacerNote() { if (save.encours) { delete save.encours; D.writeSave(save); } }
+addEventListener('pagehide', noterPartie);
+addEventListener('pageshow', e => { if (e.persisted) effacerNote(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) noterPartie(); else effacerNote(); });
+
 function endRun(reason) {
   if (state !== 'play') return;
   state = 'ending'; run.reason = reason; run.endT = 1.6; timeScale = 0.3; buzz([120, 60, 220]); touchSteer = 0;
   snd.bad(); snd.siren(0, 0);
 }
 function finishRun() {
-  state = 'over'; timeScale = 1;
+  state = 'over'; timeScale = 1; delete save.encours;
   const mult = crownMult();
   const goldBase = Math.round(run.gold / mult), goldTotal = Math.round(run.gold);
   save.gold += goldTotal;
@@ -1455,6 +1474,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-go]'); if (!b) return;
   snd.init(); snd.click();
   const go = b.dataset.go;
+  if (go !== 'resume') { noterPartie(); crediterPartie(); }   // quitter ou recommencer depuis la pause garde les gains
   if (go === 'play') startRun();
   else if (go === 'resume') { state = 'play'; showScreen(null); document.body.classList.add('playing'); }
   else if (go === 'quit') { state = 'menu'; snd.engine(0, 0, false, false); snd.siren(0, 0); snd.skid(0); document.body.classList.remove('playing'); showScreen('menu'); }

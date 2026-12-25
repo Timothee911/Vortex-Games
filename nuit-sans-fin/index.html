@@ -420,6 +420,8 @@ const sauv = (() => {
       for (const k in base.records) base.records[k] = num(l.records && l.records[k]);
       for (const k in HEROS) if (Array.isArray(l.heros) && l.heros.includes(k) && !base.heros.includes(k)) base.heros.push(k);
       if (base.heros.includes(l.choix)) base.choix = l.choix;
+      const q = l.encours, r = base.records;   // partie fermée avant la fin
+      if (q && typeof q === 'object') { base.pieces += Math.floor(num(q.pieces)); r.temps = Math.max(r.temps, num(q.temps)); r.kills = Math.max(r.kills, num(q.kills)); r.niveau = Math.max(r.niveau, num(q.niveau)); r.total += num(q.kills); r.parties++; if (q.v) r.victoires++; base.repris = true; }
     }
   } catch (e) { /* stockage absent ou illisible : on repart de zéro */ }
   return base;
@@ -1736,8 +1738,15 @@ function pause() {
   $('p-bonus').innerHTML = Object.keys(G.passifs).map(k => `<span><img alt="" src="${icone(k)}">${PASSIFS[k].nom} ${G.passifs[k]}</span>`).join(''); montrer('pause');
 }
 function reprendre() { if (G.etat === 'pause') montrer('jeu'); }
+/* Partie en cours : si la page se ferme, les gains sont notés dans la sauvegarde et comptés à la prochaine ouverture. Si on revient, la note est effacée et la partie continue. */
+const primes = v => [G.pieces, Math.floor(Math.min(G.t, DUREE) / 60 * 7), Math.floor(G.kills / 40), G.elites * 3, v ? 200 : 0];
+function noterPartie() { if (!G.hero || !['jeu', 'niveau', 'pause'].includes(G.etat)) return; const v = !!(G.fin && G.fin.v); sauv.encours = { pieces: Math.round(primes(v).reduce((s, x) => s + x, 0) * G.base.or), temps: G.t, kills: G.kills, niveau: G.niv, v }; sauver(); }
+function effacerNote() { if (sauv.encours) { delete sauv.encours; sauver(); } }
+addEventListener('pagehide', noterPartie); addEventListener('pageshow', e => { if (e.persisted) effacerNote(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) noterPartie(); else effacerNote(); });
+if (sauv.repris) { delete sauv.repris; sauver(); }
 function terminer() {
-  const v = !!(G.fin && G.fin.v), r = sauv.records, t = G.t, prime = [G.pieces, Math.floor(Math.min(t, DUREE) / 60 * 7), Math.floor(G.kills / 40), G.elites * 3, v ? 200 : 0];
+  const v = !!(G.fin && G.fin.v), r = sauv.records, t = G.t, prime = primes(v); delete sauv.encours;
   const total = Math.round(prime.reduce((s, x) => s + x, 0) * G.base.or), bat = (k, n) => { const b = n > r[k]; if (b) r[k] = n; return b; }, deja = r.parties > 0;
   const nt = bat('temps', t), nk = bat('kills', G.kills), nn = bat('niveau', G.niv); r.parties++; r.total += G.kills; if (v) r.victoires++; sauv.pieces += total;
   const neufs = Object.keys(HEROS).filter(k => !sauv.heros.includes(k) && HEROS[k].ok(sauv)); sauv.heros.push(...neufs); sauver();

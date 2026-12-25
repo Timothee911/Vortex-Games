@@ -321,7 +321,7 @@ addEventListener('resize',resize);
 
 function startWave(){
   if(!G||G.over||G.active)return;
-  const n=++G.wave;G.active=true;G.auto=0;
+  const n=++G.wave;G.active=true;G.auto=0;record(); // noté dès le début de la vague : quitter ne le fait plus perdre
   const q=[],count=8+Math.floor(n*1.4);
   for(let i=0;i<count;i++){
     let t='normal';
@@ -452,10 +452,9 @@ function update(dt){
   }
   if(!G.active&&G.auto>0){G.auto-=dt;if(G.auto<=0)startWave()}
 }
+function record(){const key='defbase2-'+mapI+'-'+diffI;try{if(G.wave>(+localStorage.getItem(key)||0))localStorage.setItem(key,G.wave)}catch(e){}}
 function finish(win){
-  G.over=true;
-  const key='defbase2-'+mapI+'-'+diffI;
-  try{if(G.wave>(+localStorage.getItem(key)||0))localStorage.setItem(key,G.wave)}catch(e){}
+  G.over=true;record();
   $('endT').textContent=win?'🏆 Victoire !':'💥 Base détruite';
   $('endP').textContent=win?'Tu as survécu aux 30 vagues.':`Tu es tombé à la vague ${G.wave}.`;
   $('endless').style.display=win?'':'none';

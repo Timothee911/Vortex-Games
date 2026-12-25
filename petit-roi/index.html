@@ -256,6 +256,13 @@ let dernier="";
 const save=()=>{const t=JSON.stringify(S);if(t===dernier)return;try{localStorage.setItem(CLE,t);dernier=t}catch(e){}};
 /* le cadeau de la boutique revient chaque jour */
 function nouveauJour(){if(S.jour===jourdhui())return;const avant=S.jour;S.jour=jourdhui();if(avant)S.cadeau=false}
+/* Partie en cours : si la page se ferme, les gains sont notés dans la sauvegarde et comptés à la prochaine ouverture. Si on revient, la note est effacée et la partie continue. */
+function noterPartie(){if(!G||G.fin||!(G.vague>1||G.tue))return;const v=Math.max(0,G.vague-1);S.enCours={i:G.i,v,vague:G.vague,tue:G.tue,tours:G.tours.length}}
+function crediter(q){
+ const n=(v,m)=>Math.max(0,Math.min(m,Math.floor(+v)||0)),i=n(q.i,ARENES.length-1),v=n(q.v,ARENES[i].vagues),tue=n(q.tue,1e5);
+ S.or+=v*8+Math.floor(tue/2);S.gem+=Math.floor(v/4);S.xp+=v*12;S.rec[i]=Math.max(S.rec[i],v);
+ S.q.tue=(S.q.tue||0)+tue;S.q.tours=(S.q.tours||0)+n(q.tours,1e3);S.q.vague=Math.max(S.q.vague||0,n(q.vague,ARENES[i].vagues));S.q.parties=(S.q.parties||0)+1;
+}
 function charge(){
  let o=null;try{o=JSON.parse(localStorage.getItem(CLE))}catch(e){}
  if(o&&typeof o==="object"){
@@ -273,9 +280,10 @@ function charge(){
   const ami=a=>a&&typeof a.p==="string"&&a.p.trim()?{p:a.p.trim().slice(0,14),t:n(a.t,99999),r:n(a.r,99),s:n(a.s,CAPES.length-1)}:null;
   S.amis=tab(o.amis).map(ami).filter(Boolean).slice(0,100);S.defi=ami(o.defi);
  }
- nouveauJour();choix=S.max;dernier=JSON.stringify(S);
- setInterval(save,1000);addEventListener("pagehide",save);
- document.addEventListener("visibilitychange",()=>{if(document.hidden)save();else if(S.jour!==jourdhui()){nouveauJour();if(!G)menu()}},true);
+ if(o&&o.enCours&&typeof o.enCours==="object")crediter(o.enCours);
+ nouveauJour();choix=S.max;dernier=o&&o.enCours?"":JSON.stringify(S);save();
+ setInterval(save,1000);addEventListener("pagehide",()=>{noterPartie();save()});addEventListener("pageshow",e=>{if(e.persisted)delete S.enCours});
+ document.addEventListener("visibilitychange",()=>{if(document.hidden){noterPartie();save();return}if(S.enCours){delete S.enCours;save()}if(S.jour!==jourdhui()){nouveauJour();if(!G)menu()}},true);
 }
 const up=k=>S.up[k]||0;
 let onglet="combat",choix=0,sousCol="heros";
@@ -476,7 +484,7 @@ document.querySelectorAll(".nv button").forEach(b=>b.onclick=()=>aller(b.dataset
 
 /* ---------- fin de partie : récompenses ---------- */
 function terminer(gagne){
- G.fin=true;setTimeout(save,0);
+ G.fin=true;delete S.enCours;setTimeout(save,0);
  const v=gagne?G.vague:Math.max(0,G.vague-1),or=v*8+Math.floor(G.tue/2)+(gagne?60:0),gem=Math.floor(v/4)+(gagne?5:0),xp=v*12+(gagne?60:0),tr=gagne?30:v>=5?0:-Math.min(S.trophees,10);
  S.or+=or;S.gem+=gem;S.xp+=xp;S.trophees+=tr;S.rec[G.i]=Math.max(S.rec[G.i],v);if(gagne&&G.i===S.max&&S.max<2){S.max++;choix=S.max}
  S.q.tue=(S.q.tue||0)+G.tue;S.q.tours=(S.q.tours||0)+G.tours.length;S.q.vague=Math.max(S.q.vague||0,G.vague);S.q.parties=(S.q.parties||0)+1;
@@ -674,7 +682,7 @@ function auMenu(){G=null;document.body.classList.remove("bataille");$("jeu").sty
 $("sonj").onclick=couperSon;
 $("quit").onclick=()=>{if(!G||G.fin)return;G.pause=true;joy=null;manette();$("ft").textContent="Pause";$("fp").textContent="";$("retour").textContent="Continuer";$("abandon").style.display="";$("fin").style.display="flex"};
 $("retour").onclick=()=>{if(G.fin)auMenu();else{G.pause=false;$("fin").style.display="none"}};
-$("abandon").onclick=auMenu;
+$("abandon").onclick=()=>{noterPartie();if(S.enCours){crediter(S.enCours);delete S.enCours}auMenu();save()};
 function boucle(t){
  const dt=Math.min(.05,(t-last)/1000||0);last=t;
  if(G){if(!G.fin&&!G.pause)maj(dt);if(G)dessiner(dt)}
