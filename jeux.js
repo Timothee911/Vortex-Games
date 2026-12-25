@@ -74,7 +74,7 @@ const JEUX = [
   },
   {
     id: 'petit-roi', slug: 'petit-roi', nom: 'La Garde du Petit Roi', genre: 'Tower defense', famille: 'Stratégie', dim: '2D', tel: true, sortie: '2026-12-25', maj: '2026-12-25',
-    url: BASE + 'Vortex-Games/petit-roi/', video: false, shots: 4, pos: '50% 50%', teinte: '#1f4a8a',
+    url: BASE + 'Vortex-Games/petit-roi/', video: false, shots: 4, pos: '58% 50%', teinte: '#1f4a8a',
     court: 'Un petit roi à cheval, des vagues de monstres, un château à défendre.',
     texte: ['Tu joues un petit roi qui tire sans arrêt. Les monstres montent par le chemin, et chaque mort rapporte des pièces. Dépose-les sur les cases au sol pour bâtir tours, remparts et château.', 'Trois arènes de plus en plus dures, avec géants, mini-boss et boss. Entre deux combats, le lobby offre une boutique, des coffres, des styles de héros et de bâtiments, des défis entre amis et un passe de combat.'],
     points: ['Châteaux, tours et remparts à trois niveaux', 'Trois arènes : vallée, dunes et pic gelé', 'Cinq coffres de rareté différente', 'Huit styles de héros et cinq styles de bâtiments'],
@@ -111,6 +111,8 @@ const JEUX = [
 ];
 
 const ACTUS = [
+  { id: 'petit-roi', date: '2026-12-25', jeu: 'petit-roi', img: 'petit-roi-hero-s', titre: 'La Garde du Petit Roi arrive sur Vortex Games', chapo: 'Un petit roi à cheval, des vagues de monstres et un château à défendre.',
+    corps: ['Le roi tire tout seul. Toi, tu le déplaces, tu ramasses l’or des monstres et tu le déposes sur les cases au sol pour bâtir tours, remparts et château.', 'Trois arènes s’enchaînent : la Vallée Verte et ses 10 vagues, les Dunes Rouges et leurs 14 vagues, puis le Pic Gelé et ses 18 vagues. Des géants en armure se mêlent aux vagues, et un seigneur de guerre attend à la dernière.', 'Entre deux combats, tu ouvres des coffres et tu changes l’allure du roi et de ses bâtiments. On y joue au clavier, à la souris ou au doigt.'] },
   { id: 'sauvegarde-solide', date: '2026-12-23', img: 'crown-2', titre: 'Ta progression est mieux protégée', chapo: 'La sauvegarde en ligne a été revue pour tous les jeux reliés au compte.',
     corps: ['Une ancienne partie ne peut plus en remplacer une plus récente, même avec le jeu ouvert sur deux appareils.', 'Si internet coupe, ta partie reste sur l’appareil et repart en ligne toute seule.', 'Une partie remplacée est gardée en secours. Tu la retrouves dans le jeu, en appuyant sur le badge de ton compte.'] },
   { id: 'crown-quinze', date: '2026-12-23', jeu: 'crown', img: 'crown-1', titre: 'Crown & Stone monte au niveau 15', chapo: 'Trois hôtels de ville de plus, avec leurs bâtiments et leurs remparts.',

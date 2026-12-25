@@ -4,7 +4,7 @@ Le site principal : https://timothee911.github.io/Vortex-Games/
 
 - `index.html` : accueil, jeux, actualités, à propos, aide
 - `compte.html` : connexion, profil et espace admin
-- `cavale/`, `defense-de-base/`, `nuit-sans-fin/` et `hill-rush/` : les quatre jeux hébergés ici (le code source de Hill Rush est dans le dépôt Hill-Rush)
+- `cavale/`, `defense-de-base/`, `nuit-sans-fin/`, `hill-rush/` et `petit-roi/` : les cinq jeux hébergés ici (le code source de Hill Rush est dans le dépôt Hill-Rush)
 - `tim-account.js` : la sauvegarde en ligne utilisée par tous les jeux, ne pas déplacer
 - `data.json` : jeux visibles, annonce et maintenance, modifiés depuis l'admin
 
