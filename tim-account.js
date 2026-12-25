@@ -189,7 +189,8 @@
     if (!waiting) return clearInterval(pad);
     try { [].forEach.call(navigator.getGamepads(), function (g) { if (g && g.buttons.some(function (b) { return b.pressed; })) resume(); }); } catch (e) {}
   }, 500);
-  function schedule() { if (!sess || !ready || timer || frozen) return; timer = setTimeout(function () { push(false); }, 4000); }
+  var closing = false;   // la page se ferme : un jeu qui écrit sa partie à ce moment-là l'envoie aussitôt
+  function schedule() { if (closing && sess && ready && !pushing) { push(true); return; } if (!sess || !ready || timer || frozen) return; timer = setTimeout(function () { push(false); }, 4000); }
   function flush() { if (sess && ready && (timer || dirty)) push(true); }
 
   /* clean : la partie d'ici n'avait rien de nouveau au moment de la demande. base, sentHash : envoi qui vient d'être refusé */
@@ -275,11 +276,11 @@
     return _get.apply(this, arguments);
   };
   addEventListener('pagehide', function () {
-    flush();
+    flush(); closing = true;
     if (guest() && Object.keys(guestMem).length) try { sessionStorage.setItem(GK, JSON.stringify({ t: Date.now(), d: guestMem })); } catch (e) {}
   });
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') setTimeout(flush, 0); else comeBack(); });   // setTimeout : le jeu écrit d'abord sa partie
-  addEventListener('pageshow', function (e) { if (e.persisted) comeBack(); });
+  addEventListener('pageshow', function (e) { closing = false; if (e.persisted) comeBack(); });
   addEventListener('storage', function (e) {
     if (e.key === 'tim_sb') { checkSess(); render(); }
   });

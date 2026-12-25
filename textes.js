@@ -456,6 +456,7 @@ VG.add([
 ['Huit styles de héros et cinq styles de bâtiments', 'Eight hero styles and five building styles', 'Ocho estilos de héroe y cinco de edificios', 'Acht Heldenstile und fünf Gebäudestile', 'Otto stili per l’eroe e cinque per gli edifici'],
 ['Z Q S D ou flèches, ou glisser à la souris', 'W A S D or arrow keys, or drag with the mouse', 'W A S D o flechas, o arrastrar con el ratón', 'W A S D oder Pfeiltasten, oder mit der Maus ziehen', 'W A S D o frecce, o trascinare con il mouse'],
 ['Glisse le doigt pour déplacer le roi. Il tire tout seul.', 'Slide your finger to move the king. He shoots by himself.', 'Desliza el dedo para mover al rey. Dispara solo.', 'Zieh mit dem Finger, um den König zu bewegen. Er schießt von allein.', 'Fai scorrere il dito per muovere il re. Spara da solo.'],
+['Avec un compte Vortex Games, tes pièces, tes styles et tes arènes te suivent d’un appareil à l’autre.', 'With a Vortex Games account, your coins, styles and arenas follow you from one device to another.', 'Con una cuenta de Vortex Games, tus monedas, estilos y arenas te siguen de un dispositivo a otro.', 'Mit einem Vortex-Games-Konto hast du deine Münzen, Stile und Arenen auf jedem Gerät dabei.', 'Con un account Vortex Games, monete, stili e arene ti seguono da un dispositivo all\'altro.'],
 
 /* actualités du 23 décembre */
 ['Ta progression est mieux protégée', 'Your progress is better protected', 'Tu progreso está mejor protegido', 'Dein Fortschritt ist besser geschützt', 'I tuoi progressi sono più protetti'],
