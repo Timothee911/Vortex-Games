@@ -13,7 +13,7 @@ self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return;           // Supabase, polices, etc. : en direct
   const path = url.pathname.slice(new URL(self.registration.scope).pathname.length);
-  if (/^(cavale|defense-de-base|nuit-sans-fin|hill-rush|video)\//.test(path)) return;                  // les jeux hébergés ici et les vidéos : en direct
+  if (/^(cavale|defense-de-base|nuit-sans-fin|hill-rush|petit-roi|video)\//.test(path)) return;                  // les jeux hébergés ici et les vidéos : en direct
   const isImg = /^(img|icons)\//.test(path) || /\.(png|jpg|jpeg|webp|svg)$/.test(path);
   if (isImg) {                                                                // images : d'abord la copie, puis mise à jour discrète
     e.respondWith(caches.open(VERSION).then(async c => {
