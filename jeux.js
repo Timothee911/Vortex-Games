@@ -73,7 +73,7 @@ const JEUX = [
     touchesTel: 'Dans Canyon, pilote au doigt. Relâcher encaisse.'
   },
   {
-    id: 'hillrush', slug: 'hill-rush', nom: 'Hill Rush', genre: 'Course de collines', famille: 'Course', dim: '2D', tel: true, sortie: '2026-12-23', maj: '2026-12-23',
+    id: 'hillrush', slug: 'hill-rush', nom: 'Hill Rush', genre: 'Course de collines', famille: 'Course', dim: '2D', tel: true, sortie: '2026-12-23', maj: '2026-12-25',
     url: BASE + 'Vortex-Games/hill-rush/', video: true, shots: 5, pos: '66% 45%', teinte: '#17585f',
     court: 'Une pédale de gaz, une de frein, et des collines qui te retournent.',
     texte: ['Tu conduis vu de côté, avec deux pédales. Garder le pied au plancher ne suffit pas : l’avant se lève, et la voiture finit sur le toit. Il faut doser, freiner en l’air et bien retomber.', 'En coupe, tu affrontes trois adversaires en une à quatre étapes. En Aventure, tu roules le plus loin possible avant la panne sèche.'],
