@@ -230,7 +230,7 @@ const $=i=>document.getElementById(i);
 const ARENES=[
  {nom:"Vallée Verte",vagues:10,mult:1,nb:1,allure:1,force:1,sol:"#6f9e35",sol2:"#8dbb43",ombre:"#4d7a2a",brin:"#a8cf55",bord:"#b59455",chemin:"#d9b978",arbre:"#2f6238",arbre2:"#3c7743",ciel:"#cfe4f2",fleur:["#ffffff","#fff3a0","#f4f4ff"]},
  {nom:"Dunes Rouges",vagues:14,mult:1.4,nb:1.2,allure:1.05,force:1.2,sol:"#c98a4c",sol2:"#dca261",ombre:"#a66a38",brin:"#b9a04a",bord:"#b9854e",chemin:"#ecd096",arbre:"#5d7a30",arbre2:"#75913c",ciel:"#f4ddbd",fleur:["#ffe08a","#ff9c6b"]},
- {nom:"Pic Gelé",vagues:18,mult:1.52,nb:1.3,allure:1.08,force:1.3,sol:"#d3e2ea",sol2:"#eef6fa",ombre:"#a9c0ce",brin:"#f8fdff",bord:"#8c9aa6",chemin:"#aab4bd",arbre:"#35635e",arbre2:"#4d7d76",ciel:"#dbe7f3",fleur:["#ffffff","#bfe3ff"]}];
+ {nom:"Pic Gelé",vagues:18,mult:1.46,nb:1.3,allure:1.08,force:1.3,sol:"#d3e2ea",sol2:"#eef6fa",ombre:"#a9c0ce",brin:"#f8fdff",bord:"#8c9aa6",chemin:"#aab4bd",arbre:"#35635e",arbre2:"#4d7d76",ciel:"#dbe7f3",fleur:["#ffffff","#bfe3ff"]}];
 /* ================= LOBBY ================= */
 const CAPES=[["#2f6fd6","Roi Bleu",0,"Commun"],["#c62828","Roi Écarlate",300,"Commun"],["#7b1fa2","Roi Pourpre",500,"Rare"],["#f9a825","Roi Solaire",100,"Rare"],["#c3362d","Chevalier Noir",150,"Épique"],["#f2bd3e","Roi d'Or",250,"Légendaire"],["#7fd0f0","Seigneur de Glace",null,"Passe"],["#4a9a3f","Gardien des Bois",null,"Passe"]];
 const OR_PRIX=[1,2]; /* ces styles se paient en or, les autres en gemmes */
@@ -587,14 +587,14 @@ function attaquer(m,cible,dt){
  const P=GESTE[m.type],avant=m.tc/P;m.tc+=dt;const q=m.tc/P;
  if(avant<IMPACT&&q>=IMPACT){
   const chateau=cible===G,gros=m.type==="o"||m.type==="k",X=m.x,Y=chateau?250:cible.y;
-  if(chateau){const n=Math.max(1,Math.round(m.deg*DEGCH[m.type]));G.pv-=n;G.choc=.22;G.fx.push({x:X,y:Y-18,vx:0,vy:-40,v:.8,txt:"-"+n,col:"#ff6b5e"})}
+  if(chateau){const n=Math.max(1,Math.floor(m.deg*DEGCH[m.type]));G.pv-=n;G.choc=.22;G.fx.push({x:X,y:Y-18,vx:0,vy:-40,v:.8,txt:"-"+n,col:"#ff6b5e"})}
   else{cible.hp-=m.deg*2*P;cible.choc=.22}
   const bois=chateau?nivChateau()<1:nivMur()<2;G.eclats=G.eclats||[];
   for(let i=0;i<(gros?14:5);i++)G.eclats.push({x:X+Math.random()*24-12,y:Y+3,z:.8+Math.random()*1.1,vx:(Math.random()-.5)*(gros?150:90),vz:2+Math.random()*(gros?5:3.2),v:.55+Math.random()*.25,a:Math.random()*6,t:(gros?3.4:2.2)+Math.random()*2.4,col:(bois?["#8a5a32","#5c3a20","#b98550"]:["#9aa0a6","#6f757c","#c4c8cc"])[i%3]});
   if(gros)G.boum=.16}
  if(q>=1)m.tc-=P;
 }
-const DEGCH={g:.12,b:.12,o:.08,k:.07};
+const DEGCH={g:.12,b:.12,o:.05,k:.06};
 function proche(x,y,portee){let b=null,bd=portee;for(const m of G.m){const d=Math.hypot(m.x-x,m.y-y);if(d<bd){bd=d;b=m}}return b}
 function frapper(m,deg){
  if(m.hp<=0)return;m.hp-=deg;
