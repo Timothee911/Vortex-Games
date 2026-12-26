@@ -37,11 +37,6 @@
   E("À propos", "About", "Acerca de", "Über uns", "Informazioni");
   E("Installer Vortex Games", "Install Vortex Games", "Instalar Vortex Games", "Vortex Games installieren", "Installa Vortex Games");
   E("Compris", "Got it", "Entendido", "Verstanden", "Capito");
-  E("Touche le bouton Partager de Safari (le carré avec une flèche), puis « Sur l'écran d'accueil ». Vortex Games apparaît alors comme une appli.",
-    "Tap Safari's Share button (the square with an arrow), then “Add to Home Screen”. Vortex Games then shows up like an app.",
-    "Toca el botón Compartir de Safari (el cuadrado con una flecha) y luego «Añadir a pantalla de inicio». Vortex Games aparecerá como una app.",
-    "Tippe in Safari auf „Teilen“ (das Quadrat mit dem Pfeil) und dann auf „Zum Home-Bildschirm“. Vortex Games erscheint dann wie eine App.",
-    "Tocca il pulsante Condividi di Safari (il quadrato con la freccia), poi «Aggiungi alla schermata Home». Vortex Games apparirà come un'app.");
   E("Ouvre le menu de ton navigateur, puis choisis « Installer l'application » ou « Ajouter à l'écran d'accueil ».",
     "Open your browser's menu, then choose “Install app” or “Add to Home screen”.",
     "Abre el menú de tu navegador y elige «Instalar aplicación» o «Añadir a la pantalla de inicio».",

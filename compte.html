@@ -1515,13 +1515,12 @@
       let deferred = null;
       const ua = navigator.userAgent, ios = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
       const say = t => { document.getElementById("ih-p").textContent = t; help.hidden = false; };
-      if (standalone()) return;
+      if (standalone() || ios) return;   // pas de version iPhone
       window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; btn.hidden = false; });
       window.addEventListener("appinstalled", () => { deferred = null; btn.hidden = true; });
-      if (ios) btn.hidden = false;
       btn.addEventListener("click", async () => {
         if (deferred) { deferred.prompt(); try { await deferred.userChoice; } catch (e) {} deferred = null; btn.hidden = true; return; }
-        say(ios ? "Touche le bouton Partager de Safari (le carré avec une flèche), puis « Sur l'écran d'accueil ». Vortex Games apparaît alors comme une appli." : "Ouvre le menu de ton navigateur, puis choisis « Installer l'application » ou « Ajouter à l'écran d'accueil ».");
+        say("Ouvre le menu de ton navigateur, puis choisis « Installer l'application » ou « Ajouter à l'écran d'accueil ».");
       });
       document.getElementById("ih-ok").addEventListener("click", () => { help.hidden = true; });
       help.addEventListener("click", e => { if (e.target === help) help.hidden = true; });
