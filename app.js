@@ -3,6 +3,7 @@
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 /* Où sommes-nous ? Site principal, Store, ou les deux dans la même page (aperçu). */
 const chemin = location.pathname.match(/^(.*\/)Vortex-Games(-Store)?\//i);
+const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const MODE = !chemin ? 'deux' : chemin[2] ? 'store' : 'main';
 const RACINE = chemin ? location.origin + chemin[1] : BASE;
 const SITES = { main: RACINE + 'Vortex-Games/', store: RACINE + 'Vortex-Games-Store/' };
@@ -28,6 +29,10 @@ let parDate = [...JEUX].sort((a, b) => b.sortie.localeCompare(a.sortie));
 
 /* ---------- morceaux ---------- */
 const jouer = (j, cl = '') => `<a class="b ${cl}" href="${j.url}" target="_blank" rel="noopener" data-joue="${j.id}">Jouer</a>`;
+const android = /android|harmonyos/i.test(navigator.userAgent);
+const apk = f => SITES.main + 'telecharger/' + f + '.apk';
+/* Sur Android, le fichier directement. Ailleurs, la page qui explique. */
+const charge = j => !APKS[j.id] ? '' : `<a class="b b2" ${android ? `href="${apk(APKS[j.id][0])}" download data-apk` : 'href="#telecharger"'}>${ic('installe')}Télécharger</a>`;
 const coeur = j => `<button class="ico fav" type="button" data-fav="${j.id}" aria-pressed="${favs.includes(j.id)}" aria-label="${j.nom} dans les favoris">${ic('coeur')}</button>`;
 const hero = (j, alt = '', prio) => `<img src="${img(j.id + '-hero')}" srcset="${img(j.id + '-hero-s')} 1280w, ${img(j.id + '-hero')} 2560w" sizes="100vw" style="object-position:${j.pos}" alt="${alt}" ${prio ? 'fetchpriority="high"' : 'loading="lazy"'}>`;
 const note = j => { const x = notes[j.slug]; return x && x.avis ? ` <span class="et">★</span> ${Number(x.moyenne).toLocaleString(loc(), { minimumFractionDigits: 1 })}` : ''; };
@@ -80,10 +85,17 @@ const P = {
     ['Est-ce vraiment gratuit ?', 'Oui. Il n’y a ni achat, ni abonnement. Les crédits de Galactic Casino sont virtuels et ne s’échangent pas contre de l’argent.'],
     ['Faut-il un compte ?', 'Non pour jouer. Oui pour garder ta progression après avoir fermé la page, retrouver tes parties sur un autre appareil ou laisser un avis.'],
     ['Quels jeux marchent sur téléphone ?', JEUX.filter(j => j.tel).map(j => j.nom).join(', ') + '. <span>Plusieurs restent affichés en paysage, même si tu tiens le téléphone droit.</span>'],
+    ['Peut-on télécharger les jeux ?', 'Oui, sur Android. La page « Télécharger » propose une application pour chaque jeu, et explique comment l’installer.'],
     ['Le jeu rame, que faire ?', 'Ferme les autres onglets, branche l’ordinateur et baisse la qualité dans les réglages du jeu quand elle existe. Vérifie aussi que l’accélération graphique est activée dans ton navigateur.'],
     ['J’ai oublié mon mot de passe', 'Ouvre la page de connexion et choisis « Mot de passe oublié ? ». Tu recevras un e-mail pour en créer un nouveau.']
   ].map(q => `<details><summary>${q[0]}</summary><div>${q[1]}</div></details>`).join('')}</div></div>
     <div class="duo" style="margin-top:clamp(48px,7vw,100px)"><h2>Commandes de chaque jeu</h2><div>${JEUX.map(j => `<details><summary>${j.nom}</summary><div style="max-width:none">${touches(j)}</div></details>`).join('')}</div></div></div>`,
+
+  telecharger: () => `<div class="titre w"><h1>Télécharge les jeux sur ton téléphone</h1><p>Chaque jeu existe en application Android, avec son icône. Une fois téléchargé, il s’ouvre en plein écran et marche sans internet.</p></div><div class="w">
+    ${android ? '' : `<p class="apk-note">${IOS ? 'Ces fichiers sont pour Android. Sur iPhone ou iPad, ouvre un jeu dans Safari, touche le bouton Partager, puis « Sur l’écran d’accueil ».' : 'Ces fichiers sont pour les téléphones et tablettes Android. Ouvre cette page sur ton téléphone pour les installer. Sur ordinateur, les jeux se lancent directement dans le navigateur.'}</p>`}
+    <ul class="apks"><li class="tout"><img src="${SITES.main}icons/icon-512.png" alt=""><div><h2>Vortex Games</h2><p>Le site, le Store et tous les jeux dans une seule application.</p></div><a class="b" href="${apk('Vortex-Games')}" download data-apk>${ic('installe')}Télécharger</a></li>
+    ${parDate.filter(j => APKS[j.id]).map(j => `<li><img src="${img(j.id + '-app')}" alt="" loading="lazy"><div><h3>${j.nom}</h3><p><span>${j.genre}</span>, <span>${APKS[j.id][1]} Mo</span></p>${j.id === 'nfs' ? '<p>Il faut une manette ou un clavier.</p>' : j.id === 'casino' ? '<p>Se joue avec internet.</p>' : ''}</div><a class="b b2" href="${apk(APKS[j.id][0])}" download data-apk aria-label="Télécharger ${j.nom}">${ic('installe')}Télécharger</a></li>`).join('')}</ul>
+    <div class="duo" style="margin-top:clamp(48px,7vw,100px)"><h2>Comment installer un jeu</h2><ol class="pas"><li>Appuie sur « Télécharger ». Si ton navigateur prévient que le fichier peut être dangereux, c’est son message habituel pour les applications qui ne viennent pas d’un magasin.</li><li>Ouvre le fichier téléchargé. La première fois, ton téléphone demande d’autoriser l’installation depuis ton navigateur.</li><li>Ouvre le jeu avec internet et attends la fin du téléchargement. Après, tu peux jouer sans réseau.</li><li>Connecte-toi dans le jeu pour garder ta progression et la retrouver partout.</li></ol></div></div>`,
 
   compte: () => `<div class="titre w"><h1>Ton compte Vortex Games</h1><p>Un compte suffit pour tous les jeux.</p>${Compte.qui ? `<a class="b gros" href="${profil()}">Ouvrir mon profil</a>` : `<a class="b gros" href="${connexion()}" ${MODE === 'deux' ? 'target="_blank" rel="noopener"' : ''}>Se connecter ou créer un compte</a>`}</div><div class="w"><div class="duo"><div><img src="${img('crown-poster')}" alt="" style="width:100%;aspect-ratio:4/4.4;object-fit:cover"></div><div style="align-self:center"><h2 style="margin-bottom:18px">Ce qu’il garde pour toi</h2><ul class="pts" style="grid-template-columns:1fr"><li>Ta progression, d’un appareil à l’autre</li><li>Tes jeux favoris</li><li>Tes notes et tes commentaires</li><li>Ton profil, avec ta photo et tes succès</li></ul></div></div></div>`,
 
@@ -113,7 +125,7 @@ const P = {
       <div class="desc">${j.texte.map(p => `<p>${p}</p>`).join('')}<h2>Dans le jeu</h2><ul class="pts">${j.points.map(p => `<li>${p}</li>`).join('')}</ul><h2>Commandes</h2>${touches(j)}
       <h2>Avis des joueurs</h2><div id="avis"><p class="dim">Chargement des avis</p></div>
       ${n.length ? `<h2>Actualités du jeu</h2><ul class="ps">${n.map(a => `<li><a href="#actu-${a.id}"><span class="cad"><img src="${img(a.img)}" alt="" loading="lazy"></span><span><time datetime="${a.date}">${jour(a.date)}</time><h3>${a.titre}</h3></span></a></li>`).join('')}</ul>` : ''}</div></div>
-      <aside class="cote" id="cote"><img src="${img(j.id + '-hero-s')}" style="object-position:${j.pos}" alt=""><div class="pr">Gratuit</div>${jouer(j)}<button class="b b2" type="button" data-fav="${j.id}" data-txt aria-pressed="${favs.includes(j.id)}">${favs.includes(j.id) ? 'Retirer des favoris' : 'Ajouter aux favoris'}</button>
+      <aside class="cote" id="cote"><img src="${img(j.id + '-hero-s')}" style="object-position:${j.pos}" alt=""><div class="pr">Gratuit</div>${jouer(j)}${charge(j)}<button class="b b2" type="button" data-fav="${j.id}" data-txt aria-pressed="${favs.includes(j.id)}">${favs.includes(j.id) ? 'Retirer des favoris' : 'Ajouter aux favoris'}</button>
       <table><tbody><tr><td>Genre</td><td>${j.genre}</td></tr><tr><td>Affichage</td><td>${j.dim}</td></tr><tr><td>Appareils</td><td>${j.tel ? 'Ordinateur et téléphone' : 'Ordinateur'}</td></tr><tr><td>Arrivé le</td><td>${jour(j.sortie)}</td></tr><tr><td>Mis à jour le</td><td>${jour(j.maj)}</td></tr></tbody></table></aside></div></div>
       ${rangee('Dans le même esprit', sim, 'sim')}</div><div class="colle" id="colle"><b>${j.nom}</b>${jouer(j)}</div>`; }
 };
@@ -123,7 +135,7 @@ const va = (j, k, x) => k === 'app' ? (x === 'Téléphone' ? j.tel : true) : j[k
 function touches(j) { return `<table><tbody>${j.touches.map(t => `<tr><td>${t[0]}</td><td>${t[1]}</td></tr>`).join('')}${j.tel && j.touchesTel ? `<tr><td>Sur téléphone</td><td>${j.touchesTel}</td></tr>` : ''}</tbody></table>`; }
 
 /* ---------- barre, onglets, pied ---------- */
-const MENU = { main: [['actus', 'Actualités', 'journal'], ['apropos', 'À propos', 0], ['aide', 'Aide', 'aide']], store: [['store', 'Découvrir', 'sac'], ['store-parcourir', 'Parcourir', 'grille'], ['store-bibliotheque', 'Bibliothèque', 'livres']] };
+const MENU = { main: [['actus', 'Actualités', 'journal'], ['telecharger', 'Télécharger', 'installe'], ['apropos', 'À propos', 0], ['aide', 'Aide', 'aide']], store: [['store', 'Découvrir', 'sac'], ['store-parcourir', 'Parcourir', 'grille'], ['store-bibliotheque', 'Bibliothèque', 'livres']] };
 function cadre(site, ici) {
   const st = site === 'store', cur = h => h === ici ? 'aria-current="page"' : '';
   if (document.body.dataset.site !== site || !$('#bar').innerHTML) {
@@ -151,7 +163,7 @@ let stop = [];
 function dessine() {
   let h = location.hash.slice(1) || depart, m;
   if (h === 'jeux') h = 'store'; // ancien onglet Jeux : tout est dans le Store
-  if (MODE !== 'deux' && (MODE === 'store') !== auStore(h) && (auStore(h) || /^(accueil|actus|actu-.+|apropos|aide|compte|confidentialite)$/.test(h))) { location.replace(SITES[auStore(h) ? 'store' : 'main'] + '#' + h); return; }
+  if (MODE !== 'deux' && (MODE === 'store') !== auStore(h) && (auStore(h) || /^(accueil|actus|actu-.+|apropos|aide|telecharger|compte|confidentialite)$/.test(h))) { location.replace(SITES[auStore(h) ? 'store' : 'main'] + '#' + h); return; }
   stop.forEach(f => f()); stop = [];
   let nom = h, arg;
   if (m = h.match(/^(jeu|actu)-(.+)$/)) [, nom, arg] = m;
@@ -333,6 +345,8 @@ async function reglages() {
   if (/^[a-z0-9-]{2,40}$/.test(d.gc || '') && !/^(localhost|127\.)/.test(location.hostname)) { const g = document.createElement('script'); g.async = true; g.src = 'https://gc.zgo.at/count.js'; g.dataset.goatcounter = 'https://' + d.gc + '.goatcounter.com/count'; document.head.append(g); }
 }
 
+document.addEventListener('click', e => { if (e.target.closest('[data-apk]')) dire(android ? 'Téléchargement lancé. Ouvre le fichier quand il est fini.' : 'Ce fichier s’installe sur un téléphone Android'); });
+
 /* ---------- installer l'application (site principal) ---------- */
 if (MODE === 'main') {
   // redirige.js garde l'invitation du navigateur si elle arrive avant ce fichier
@@ -343,6 +357,7 @@ if (MODE === 'main') {
   addEventListener('appinstalled', () => { window.invitation = null; visible(false); dire('Vortex Games est installé'); });
   document.addEventListener('click', async e => {
     if (!e.target.closest('[data-installe]')) return;
+    if (android) { location.hash = 'telecharger'; return; } // la vraie application plutôt qu'un raccourci du navigateur
     const inv = window.invitation;
     if (inv) { window.invitation = null; inv.prompt(); await inv.userChoice.catch(() => {}); return; }
     $('#inst-t').textContent = ios ? "Touche le bouton Partager de Safari (le carré avec une flèche), puis « Sur l'écran d'accueil ». Vortex Games apparaît alors comme une appli." : "Ouvre le menu de ton navigateur, puis choisis « Installer l'application » ou « Ajouter à l'écran d'accueil ».";
