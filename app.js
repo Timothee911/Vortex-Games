@@ -88,14 +88,12 @@ const P = {
     ['Est-ce vraiment gratuit ?', 'Oui. Il n’y a ni achat, ni abonnement. Les crédits de Galactic Casino sont virtuels et ne s’échangent pas contre de l’argent.'],
     ['Faut-il un compte ?', 'Non pour jouer. Oui pour garder ta progression après avoir fermé le jeu, retrouver tes parties sur un autre appareil ou laisser un avis.'],
     ['Quels jeux se jouent au doigt ?', JEUX.filter(j => j.tel).map(j => j.nom).join(', ') + '. <span>Plusieurs restent affichés en paysage, même si tu tiens le téléphone droit.</span>'],
-    ['Et sur iPhone ?', 'Vortex Games marche sur Android et sur ordinateur, pas sur iPhone.'],
     ['Le jeu rame, que faire ?', 'Ferme les autres applications, branche le téléphone et baisse la qualité dans les réglages du jeu quand elle existe.'],
     ['J’ai oublié mon mot de passe', 'Ouvre la page de connexion et choisis « Mot de passe oublié ? ». Tu recevras un e-mail pour en créer un nouveau.']
   ].map(q => `<details><summary>${q[0]}</summary><div>${q[1]}</div></details>`).join('')}</div></div>
     <div class="duo" style="margin-top:clamp(48px,7vw,100px)"><h2>Commandes de chaque jeu</h2><div>${JEUX.map(j => `<details><summary>${j.nom}</summary><div style="max-width:none">${touches(j)}</div></details>`).join('')}</div></div></div>`,
 
   telecharger: () => `<div class="titre w">${ordi ? '<h1>Joue sur ton ordinateur</h1><p>Les jeux s’ouvrent dans ton navigateur. Pour les télécharger, ouvre cette page sur un téléphone Android.</p>' : '<h1>Télécharge les jeux sur ton téléphone</h1><p>Chaque jeu existe en application Android, avec son icône. Une fois téléchargé, il s’ouvre en plein écran et marche sans internet.</p>'}</div><div class="w">
-    ${android || ordi ? '' : `<p class="apk-note">Les jeux marchent sur Android et sur ordinateur. Ouvre cette page sur l’un des deux pour jouer.</p>`}
     <ul class="apks">${ordi ? '' : `<li class="tout"><img src="${SITES.main}icons/icon-512.png" alt=""><div><h2>Vortex Games</h2><p>Le site, le Store et tous les jeux dans une seule application.</p></div><a class="b" href="${apk('Vortex-Games')}" download data-apk>${ic('installe')}Télécharger</a></li>`}
     ${parDate.filter(j => APKS[j.id]).map(j => `<li><img src="${img(j.id + '-app')}" alt="" loading="lazy"><div><h3>${j.nom}</h3><p><span>${j.genre}</span>${ordi ? '' : `, <span>${APKS[j.id][1]} Mo</span>`}</p>${j.id === 'nfs' ? '<p>Il faut une manette ou un clavier.</p>' : j.id === 'casino' ? '<p>Se joue avec internet.</p>' : ''}</div>${ordi ? jouer(j) : `<a class="b b2" href="${apk(APKS[j.id][0])}" download data-apk aria-label="Télécharger ${j.nom}">${ic('installe')}Télécharger</a>`}</li>`).join('')}</ul></div>`,
 
