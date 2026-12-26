@@ -36,6 +36,7 @@
   E("Voir tous les jeux", "See all games", "Ver todos los juegos", "Alle Spiele ansehen", "Vedi tutti i giochi");
   E("À propos", "About", "Acerca de", "Über uns", "Informazioni");
   E("Installer Vortex Games", "Install Vortex Games", "Instalar Vortex Games", "Vortex Games installieren", "Installa Vortex Games");
+  E("Obtenir", "Get", "Obtener", "Laden", "Ottieni");
   E("Compris", "Got it", "Entendido", "Verstanden", "Capito");
   E("Ouvre le menu de ton navigateur, puis choisis « Installer l'application » ou « Ajouter à l'écran d'accueil ».",
     "Open your browser's menu, then choose “Install app” or “Add to Home screen”.",

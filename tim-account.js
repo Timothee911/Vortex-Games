@@ -387,7 +387,45 @@
     });
   }
 
+  /* ---------- Icône du jeu, et « Sur l'écran d'accueil » pour l'iPhone ---------- */
+  var IOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var ACCUEIL = navigator.standalone === true;   // ouvert depuis l'écran d'accueil d'un iPhone
+  var NOMS = { 'stormdrop': 'StormDrop', 'nfs-game': 'NFS Dubai', 'cavale': 'Cavale', 'crown-and-stone': 'Crown & Stone', 'defense-de-base': 'Défense de base', 'survival-battle': 'Survival Battle', 'echecs-a-trois-dimensions': 'Échecs 3D', 'galactic-casino': 'Galactic Casino', 'petit-roi': 'Petit Roi', 'hill-rush': 'Hill Rush', 'nuit-sans-fin': 'Nuit Sans Fin', 'head-clash': 'Head Clash' };
+  var NEUVE = /^(nfs-game|cavale|defense-de-base|survival-battle|petit-roi|hill-rush|nuit-sans-fin|head-clash)$/;   // les autres ont déjà leur icône d'onglet
+  var PWA = SITE + 'pwa/' + GAME, miens = [];
+  function tete(tag, attrs) { var e = document.createElement(tag); for (var k in attrs) e.setAttribute(k, attrs[k]); document.head.appendChild(e); miens.push(e); }
+  function retire(sel) { [].forEach.call(document.head.querySelectorAll(sel), function (e) { if (miens.indexOf(e) < 0) e.remove(); }); }
+  function icone() {
+    if (!NOMS[GAME] || !document.head || /VortexGamesAppli/.test(navigator.userAgent)) return;
+    if (NEUVE.test(GAME)) { retire('link[rel~="icon"]'); tete('link', { rel: 'icon', type: 'image/png', href: PWA + '-96.png' }); }
+    if (!IOS) return;
+    retire('link[rel="apple-touch-icon"],link[rel="manifest"],meta[name="apple-mobile-web-app-title"],meta[name="apple-mobile-web-app-capable"]');
+    tete('link', { rel: 'apple-touch-icon', href: PWA + '-180.png' });
+    tete('link', { rel: 'manifest', href: PWA + '.webmanifest' });
+    tete('meta', { name: 'apple-mobile-web-app-title', content: NOMS[GAME] });
+    tete('meta', { name: 'apple-mobile-web-app-capable', content: 'yes' });
+  }
+  function ligneAccueil() {   // une seule fois par jeu
+    if (!IOS || ACCUEIL || !NOMS[GAME] || top !== self) return;
+    try { if (_get.call(LS, 'tim_accueil_' + GAME)) return; _set.call(LS, 'tim_accueil_' + GAME, '1'); } catch (e) { return; }
+    var l = ''; try { l = _get.call(LS, 'vg_lang') || ''; } catch (e) {}
+    var t = { fr: ['Partager', 'Sur l\u2019écran d\u2019accueil', 'puis', 'Fermer'], en: ['Share', 'Add to Home Screen', 'then', 'Close'], es: ['Compartir', 'Añadir a pantalla de inicio', 'y luego', 'Cerrar'], de: ['Teilen', 'Zum Home-Bildschirm', 'dann', 'Schließen'], it: ['Condividi', 'Aggiungi alla schermata Home', 'poi', 'Chiudi'] };
+    t = t[l] || t[(navigator.language || 'fr').slice(0, 2)] || t.fr;
+    var d = document.createElement('div'); d.id = 'tim-accueil';
+    d.style.cssText = 'position:fixed;z-index:2147482999;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;box-sizing:border-box;width:max-content;max-width:calc(100vw - 20px);padding:6px 6px 6px 14px;border-radius:14px;background:#fff;color:#15111d;font:600 14px/1.25 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.4)';
+    d.innerHTML = '<svg width="20" height="24" viewBox="0 0 20 24" fill="none" stroke="#0a7aff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M6 9H3v13h14V9h-3M10 15V2M6 6l4-4 4 4"/></svg><span>' + t[0] + ', ' + t[2] + ' « ' + t[1] + ' »</span><button type="button" aria-label="' + t[3] + '" style="flex:none;width:40px;height:40px;border:0;background:none;color:#6b6577;font:400 24px/1 system-ui;cursor:pointer">×</button>';
+    d.lastChild.onclick = function () { d.remove(); };
+    document.body.appendChild(d); setTimeout(function () { d.remove(); }, 25000);
+  }
+  function horsLigne() {   // jeux du dépôt Vortex-Games, depuis l'écran d'accueil : une copie pour jouer sans internet
+    var m = location.pathname.match(/^(.*\/Vortex-Games\/)[a-z0-9-]+\//i);
+    if (!IOS || !ACCUEIL || !m || !navigator.serviceWorker) return;
+    navigator.serviceWorker.register(m[1] + 'jeu-sw.js', { scope: m[0] }).then(function () { return navigator.serviceWorker.ready; }).then(function (r) {
+      setTimeout(function () { r.active.postMessage({ garde: [location.href.split('#')[0]].concat(performance.getEntriesByType('resource').map(function (x) { return x.name; })) }); }, 8000);
+    }).catch(function () {});
+  }
   function start() {
+    icone(); ligneAccueil(); horsLigne();
     build();
     panel.addEventListener('click', onPanel);
     render();

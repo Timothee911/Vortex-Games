@@ -2,6 +2,8 @@
 (function () {
   if (top !== self) try { top.location = self.location.href; } catch (e) { document.documentElement.style.display = 'none'; }
   addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.invitation = e; });   // pour le bouton Installer
+  // iPhone : depuis l'écran d'accueil, les jeux et la connexion doivent s'ouvrir dans la même fenêtre
+  if (/iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) { var man = document.querySelector('link[rel="manifest"]'); if (man) man.href = 'pwa/vortex-games.webmanifest'; }
   function trie() {
     var h = location.hash.slice(1);
     if (!h) return;

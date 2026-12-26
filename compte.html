@@ -585,11 +585,11 @@
     const fmtAvg = m => String(m).replace(".", window.VG ? VG.dec : ",");
     const rateHtml = repo => { const x = RATINGS[repo]; return x && x.n ? `<span class="rate" title="${x.n} avis"><b>★ ${fmtAvg(x.m)}</b> <small>(${x.n})</small></span>` : ""; };
     // Liens d'un jeu : « Jouer » (page du jeu)
-    const APPLI = /VortexGamesAppli/.test(navigator.userAgent), ORDI = !APPLI && !/android|harmonyos|iphone|ipad|ipod|mobile/i.test(navigator.userAgent) && !(navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1), MOT_JOUER = APPLI || ORDI ? "Jouer" : "Télécharger";
+    const APPLI = /VortexGamesAppli/.test(navigator.userAgent), ORDI = !APPLI && !/android|harmonyos|iphone|ipad|ipod|mobile/i.test(navigator.userAgent) && !(navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1), IOS = !APPLI && (/iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)), MOT_JOUER = APPLI || ORDI || (IOS && navigator.standalone) ? "Jouer" : IOS ? "Obtenir" : "Télécharger";
     const gameLinks = j => {
       const u = safeUrl(j.url);
       // sur téléphone, le site mène à la fiche du Store avec son bouton Télécharger
-      return { play: APPLI || ORDI ? u || base + "/" + safeRepo(j.lien) + "/" : base + "/Vortex-Games-Store/#jeu-" + safeRepo(j.lien), code: u ? "https://github.com/Timothee911/Vortex-Games/tree/main/" + u : "https://github.com/Timothee911/" + safeRepo(j.lien) };
+      return { play: APPLI || ORDI || IOS ? u || base + "/" + safeRepo(j.lien) + "/" : base + "/Vortex-Games-Store/#jeu-" + safeRepo(j.lien), code: u ? "https://github.com/Timothee911/Vortex-Games/tree/main/" + u : "https://github.com/Timothee911/" + safeRepo(j.lien) };
     };
     const visibleGames = () => jeux.filter(j => j.visible !== false);
     let stageI = 0, query = "", tagFilter = "";
@@ -1515,7 +1515,7 @@
       let deferred = null;
       const ua = navigator.userAgent, ios = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
       const say = t => { document.getElementById("ih-p").textContent = t; help.hidden = false; };
-      if (standalone() || ios) return;   // pas de version iPhone
+      if (standalone() || ios) return;   // iPhone : le bouton Obtenir du site s'en charge
       window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; btn.hidden = false; });
       window.addEventListener("appinstalled", () => { deferred = null; btn.hidden = true; });
       btn.addEventListener("click", async () => {

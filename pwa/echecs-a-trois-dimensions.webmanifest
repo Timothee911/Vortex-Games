@@ -1,0 +1,1 @@
+{"name": "Échecs 3D", "short_name": "Échecs 3D", "id": "/echecs-a-trois-dimensions/", "start_url": "/echecs-a-trois-dimensions/", "scope": "/", "display": "standalone", "background_color": "#15111d", "theme_color": "#15111d", "icons": [{"src": "echecs-a-trois-dimensions-512.png", "sizes": "512x512", "type": "image/png"}]}

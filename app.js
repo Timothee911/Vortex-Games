@@ -31,9 +31,12 @@ let parDate = [...JEUX].sort((a, b) => b.sortie.localeCompare(a.sortie));
 const APPLI = /VortexGamesAppli/.test(navigator.userAgent);
 const android = /android|harmonyos/i.test(navigator.userAgent);
 const ordi = !APPLI && !android && !/iphone|ipad|ipod|mobile/i.test(navigator.userAgent) && !(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const ios = !APPLI && (/iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+const accueilIos = ios && navigator.standalone === true; // ouvert depuis l'écran d'accueil
 const apk = f => SITES.main + 'android/' + f + '.apk';
 /* Sur Android, le fichier directement. Ailleurs, la page qui explique. */
 const jouer = j => APPLI || ordi ? `<a class="b" href="${j.url}" target="_blank" rel="noopener" data-joue="${j.id}">Jouer</a>`
+  : ios ? `<a class="b" href="${j.url}" data-joue="${j.id}">${accueilIos ? 'Jouer' : 'Obtenir'}</a>`
   : !APKS[j.id] ? '<span class="dim">Bientôt à télécharger</span>'
   : `<a class="b" ${android ? `href="${apk(APKS[j.id][0])}" download data-apk data-joue="${j.id}"` : 'href="#telecharger"'}>${ic('installe')}Télécharger</a>`;
 const coeur = j => `<button class="ico fav" type="button" data-fav="${j.id}" aria-pressed="${favs.includes(j.id)}" aria-label="${j.nom} dans les favoris">${ic('coeur')}</button>`;
@@ -61,7 +64,7 @@ const ENVIES = [
 const P = {
   accueil: () => { const une = UNE.filter(par), envies = ENVIES.filter(e => par(e[1])), film = par('nfs'); return `
   <section class="une" id="une">${une.map((id, n) => `<div class="im ${n ? '' : 'on'}">${hero(par(id), '', !n)}</div>`).join('')}
-    <div class="w"><h1>${ordi ? 'Des jeux à lancer tout de suite' : 'Des jeux gratuits à télécharger'}</h1>
+    <div class="w"><h1>${ordi || ios ? 'Des jeux à lancer tout de suite' : 'Des jeux gratuits à télécharger'}</h1>
       <div class="act"><a class="b" href="#store">Découvrir les jeux</a><button class="b b2 inst" type="button" data-installe>${ic('installe')}Installer l’application</button></div>
       <div class="choix">${une.map((id, n) => `<button type="button" class="${n ? '' : 'on'}"><i></i><span>${par(id).nom}<small>${par(id).genre}</small></span></button>`).join('')}</div></div></section>
   <section class="sec w envies"><div><h2>Tu as envie de quoi ?</h2><ul>${envies.map((e, n) => `<li><button type="button" data-envie="${n}" class="${n ? '' : 'on'}"><b>${e[0]}</b><span><em>${e[2]}</em></span></button></li>`).join('')}</ul></div>
@@ -73,7 +76,7 @@ const P = {
     <ul class="ps">${ACTUS.slice(1, 5).map(a => `<li><a href="#actu-${a.id}"><span class="cad"><img src="${img(a.img)}" alt="" loading="lazy"></span><span><time datetime="${a.date}">${jour(a.date)}</time><h3>${a.titre}</h3></span></a></li>`).join('')}</ul></div></section>
   <section class="pont sec"><div class="w"><div><h2>Tous les jeux sont dans le Store</h2><p>Trie par genre, regarde un extrait, garde tes favoris de côté. Tout est gratuit et rien ne s’achète.</p><a class="b" href="#store">Ouvrir le Store</a></div>
     <div class="eventail">${['cavale', 'echecs', 'petit-roi', 'crown'].filter(par).map(i => `<a href="#jeu-${i}" aria-label="${par(i).nom}"><img src="${img(i + '-poster')}" alt="" loading="lazy"></a>`).join('')}</div></div></section>
-  <section class="sec w" style="padding-bottom:0"><div class="faits">${ordi ? '<div><h3>Rien à installer</h3><p>Le jeu s’ouvre dans un nouvel onglet. Pas de lanceur, pas de mise à jour à attendre.</p></div><div><h3>Sur téléphone aussi</h3><p>Sur Android, chaque jeu se télécharge comme une application et marche sans internet.</p></div>' : '<div><h3>Un jeu, une application</h3><p>Tu télécharges celui qui te plaît. Il a son icône et s’ouvre en plein écran. <a class="ln" href="#telecharger">Voir les téléchargements</a></p></div><div><h3>Même sans internet</h3><p>Une fois le jeu téléchargé, tu peux jouer hors ligne. Seul Galactic Casino a besoin du réseau.</p></div>'}<div><h3>Un seul compte</h3><p>Il garde ta progression d’un appareil à l’autre. Sans compte, tu peux jouer quand même. <a class="ln" href="#compte">En savoir plus</a></p></div></div></section>`; },
+  <section class="sec w" style="padding-bottom:0"><div class="faits">${ordi ? '<div><h3>Rien à installer</h3><p>Le jeu s’ouvre dans un nouvel onglet. Pas de lanceur, pas de mise à jour à attendre.</p></div><div><h3>Sur téléphone aussi</h3><p>Sur Android, chaque jeu se télécharge comme une application et marche sans internet.</p></div>' : ios ? '<div><h3>Un jeu, une icône</h3><p>Appuie sur « Obtenir » : le jeu s’ouvre tout de suite. Tu peux ensuite l’ajouter à ton écran d’accueil. <a class="ln" href="#telecharger">Voir tous les jeux</a></p></div><div><h3>Toujours à jour</h3><p>Quand un jeu change, tu as la nouvelle version en le rouvrant.</p></div>' : '<div><h3>Un jeu, une application</h3><p>Tu télécharges celui qui te plaît. Il a son icône et s’ouvre en plein écran. <a class="ln" href="#telecharger">Voir les téléchargements</a></p></div><div><h3>Même sans internet</h3><p>Une fois le jeu téléchargé, tu peux jouer hors ligne. Seul Galactic Casino a besoin du réseau.</p></div>'}<div><h3>Un seul compte</h3><p>Il garde ta progression d’un appareil à l’autre. Sans compte, tu peux jouer quand même. <a class="ln" href="#compte">En savoir plus</a></p></div></div></section>`; },
 
   actus: () => `<div class="titre w"><h1>Actualités</h1></div><div class="w"><a class="gr" href="#actu-${ACTUS[0].id}" style="display:block;margin-bottom:54px"><span class="cad"><img src="${img(ACTUS[0].img)}" alt="" style="aspect-ratio:21/9"></span><time datetime="${ACTUS[0].date}">${jour(ACTUS[0].date)}</time><h2>${ACTUS[0].titre}</h2><p>${ACTUS[0].chapo}</p></a><h2 class="sr">Actualités plus anciennes</h2><div class="acs">${ACTUS.slice(1).map(actu).join('')}</div></div>`,
 
@@ -84,7 +87,7 @@ const P = {
     <section class="film"><video src="video/crown.mp4" poster="${img('crown-2')}" muted loop playsinline preload="none" data-auto aria-label="Extrait de Crown & Stone"></video><div class="w"><h2 style="max-width:15ch">Un jeu n’est jamais vraiment fini</h2><p>Crown & Stone a changé d’hôtels de ville, de décor et d’interface en deux jours. Chaque changement important est raconté dans les actualités.</p><a class="b" href="#actus">Lire les actualités</a></div></section>`,
 
   aide: () => `<div class="titre w"><h1>Aide</h1><p>Les réponses courtes aux questions qui reviennent.</p></div><div class="w"><div class="duo"><h2>Questions fréquentes</h2><div>${[
-    ['Comment lancer un jeu ?', 'Sur ordinateur, appuie sur « Jouer » : le jeu s’ouvre dans un nouvel onglet. Sur Android, appuie sur « Télécharger », puis ouvre le fichier pour l’installer. La première fois, ton téléphone te demande d’autoriser l’installation.'],
+    ['Comment lancer un jeu ?', ios ? 'Appuie sur « Obtenir » : le jeu s’ouvre. Pour avoir son icône, appuie sur Partager, puis « Sur l’écran d’accueil ».' : 'Sur ordinateur, appuie sur « Jouer » : le jeu s’ouvre dans un nouvel onglet. Sur Android, appuie sur « Télécharger », puis ouvre le fichier pour l’installer. La première fois, ton téléphone te demande d’autoriser l’installation.'],
     ['Est-ce vraiment gratuit ?', 'Oui. Il n’y a ni achat, ni abonnement. Les crédits de Galactic Casino sont virtuels et ne s’échangent pas contre de l’argent.'],
     ['Faut-il un compte ?', 'Non pour jouer. Oui pour garder ta progression après avoir fermé le jeu, retrouver tes parties sur un autre appareil ou laisser un avis.'],
     ['Quels jeux se jouent au doigt ?', JEUX.filter(j => j.tel).map(j => j.nom).join(', ') + '. <span>Plusieurs restent affichés en paysage, même si tu tiens le téléphone droit.</span>'],
@@ -93,9 +96,9 @@ const P = {
   ].map(q => `<details><summary>${q[0]}</summary><div>${q[1]}</div></details>`).join('')}</div></div>
     <div class="duo" style="margin-top:clamp(48px,7vw,100px)"><h2>Commandes de chaque jeu</h2><div>${JEUX.map(j => `<details><summary>${j.nom}</summary><div style="max-width:none">${touches(j)}</div></details>`).join('')}</div></div></div>`,
 
-  telecharger: () => `<div class="titre w">${ordi ? '<h1>Joue sur ton ordinateur</h1><p>Les jeux s’ouvrent dans ton navigateur. Pour les télécharger, ouvre cette page sur un téléphone Android.</p>' : '<h1>Télécharge les jeux sur ton téléphone</h1><p>Chaque jeu existe en application Android, avec son icône. Une fois téléchargé, il s’ouvre en plein écran et marche sans internet.</p>'}</div><div class="w">
-    <ul class="apks">${ordi ? '' : `<li class="tout"><img src="${SITES.main}icons/icon-512.png" alt=""><div><h2>Vortex Games</h2><p>Le site, le Store et tous les jeux dans une seule application.</p></div><a class="b" href="${apk('Vortex-Games')}" download data-apk>${ic('installe')}Télécharger</a></li>`}
-    ${parDate.filter(j => APKS[j.id]).map(j => `<li><img src="${img(j.id + '-app')}" alt="" loading="lazy"><div><h3>${j.nom}</h3><p><span>${j.genre}</span>${ordi ? '' : `, <span>${APKS[j.id][1]} Mo</span>`}</p>${j.id === 'nfs' ? '<p>Il faut une manette ou un clavier.</p>' : j.id === 'casino' ? '<p>Se joue avec internet.</p>' : ''}</div>${ordi ? jouer(j) : `<a class="b b2" href="${apk(APKS[j.id][0])}" download data-apk aria-label="Télécharger ${j.nom}">${ic('installe')}Télécharger</a>`}</li>`).join('')}</ul></div>`,
+  telecharger: () => `<div class="titre w">${ordi ? '<h1>Joue sur ton ordinateur</h1><p>Les jeux s’ouvrent dans ton navigateur. Pour les télécharger, ouvre cette page sur un téléphone Android.</p>' : ios ? `<h1>Tous les jeux</h1><p>Chaque jeu s’ouvre tout de suite et peut avoir son icône sur ton écran d’accueil.</p>` : '<h1>Télécharge les jeux sur ton téléphone</h1><p>Chaque jeu existe en application Android, avec son icône. Une fois téléchargé, il s’ouvre en plein écran et marche sans internet.</p>'}</div><div class="w">
+    <ul class="apks">${ordi || accueilIos ? '' : `<li class="tout"><img src="${SITES.main}icons/icon-512.png" alt=""><div><h2>Vortex Games</h2><p>Le site, le Store et tous les jeux dans une seule application.</p></div>${ios ? '<button class="b" type="button" data-ajoute>Obtenir</button>' : `<a class="b" href="${apk('Vortex-Games')}" download data-apk>${ic('installe')}Télécharger</a>`}</li>`}
+    ${parDate.filter(j => APKS[j.id]).map(j => `<li><img src="${img(j.id + '-app')}" alt="" loading="lazy"><div><h3>${j.nom}</h3><p><span>${j.genre}</span>${ordi || ios ? '' : `, <span>${APKS[j.id][1]} Mo</span>`}</p>${j.id === 'nfs' ? '<p>Il faut une manette ou un clavier.</p>' : j.id === 'casino' ? '<p>Se joue avec internet.</p>' : ''}</div>${ordi || ios ? jouer(j) : `<a class="b b2" href="${apk(APKS[j.id][0])}" download data-apk aria-label="Télécharger ${j.nom}">${ic('installe')}Télécharger</a>`}</li>`).join('')}</ul></div>`,
 
   compte: () => `<div class="titre w"><h1>Ton compte Vortex Games</h1><p>Un compte suffit pour tous les jeux.</p>${Compte.qui ? `<a class="b gros" href="${profil()}">Ouvrir mon profil</a>` : `<a class="b gros" href="${connexion()}" ${MODE === 'deux' ? 'target="_blank" rel="noopener"' : ''}>Se connecter ou créer un compte</a>`}</div><div class="w"><div class="duo"><div><img src="${img('crown-poster')}" alt="" style="width:100%;aspect-ratio:4/4.4;object-fit:cover"></div><div style="align-self:center"><h2 style="margin-bottom:18px">Ce qu’il garde pour toi</h2><ul class="pts" style="grid-template-columns:1fr"><li>Ta progression, d’un appareil à l’autre</li><li>Tes jeux favoris</li><li>Tes notes et tes commentaires</li><li>Ton profil, avec ta photo et tes succès</li></ul></div></div></div>`,
 
@@ -106,7 +109,7 @@ const P = {
   /* ---------- pages du Store ---------- */
   store: () => `<h1 class="sr" style="position:absolute;clip-path:inset(50%);height:1px;overflow:hidden">Vortex Games Store</h1><section class="w vit" id="vit"><div class="ecran">${VIT.map((j, n) => `<div class="d ${n ? '' : 'on'}">${hero(j, '', !n)}<div class="tx"><h2 class="t">${j.nom}</h2><p>${j.court}</p><div class="acts">${jouer(j)}<a class="b b2" href="#jeu-${j.id}">Voir la fiche</a>${coeur(j)}</div></div></div>`).join('')}</div>
     <div class="liste">${VIT.map((j, n) => `<button type="button" class="${n ? '' : 'on'}"><i></i><img src="${img(j.id + '-poster')}" alt=""><span>${j.nom}</span></button>`).join('')}</div></section>
-    ${recents.some(par) ? rangee(APPLI || ordi ? 'Reprendre' : 'Récents', recents.map(par).filter(Boolean), 'rec') : ''}
+    ${recents.some(par) ? rangee(APPLI || ordi || ios ? 'Reprendre' : 'Récents', recents.map(par).filter(Boolean), 'rec') : ''}
     ${rangee('Derniers arrivés', parDate, 'new')}
     <section class="paire w"><a href="#jeu-stormdrop"><img src="${img('stormdrop-5')}" alt="" loading="lazy"><span><b>StormDrop a une nouvelle île</b>Rivière, cascade et grotte cachée</span></a><a href="#jeu-echecs"><img src="${img('echecs-1')}" alt="" loading="lazy"><span><b>Rencontre la licorne</b>La pièce en plus des Échecs à trois dimensions</span></a></section>
     ${rangee('Se jouent au doigt', JEUX.filter(j => j.tel), 'tel')}
@@ -135,7 +138,7 @@ const va = (j, k, x) => k === 'app' ? (x === 'Téléphone' ? j.tel : true) : j[k
 function touches(j) { return `<table><tbody>${j.touches.map(t => `<tr><td>${t[0]}</td><td>${t[1]}</td></tr>`).join('')}${j.tel && j.touchesTel ? `<tr><td>Sur téléphone</td><td>${j.touchesTel}</td></tr>` : ''}</tbody></table>`; }
 
 /* ---------- barre, onglets, pied ---------- */
-const MENU = { main: [['actus', 'Actualités', 'journal'], ...(ordi ? [] : [['telecharger', 'Télécharger', 'installe']]), ['apropos', 'À propos', 0], ['aide', 'Aide', 'aide']], store: [['store', 'Découvrir', 'sac'], ['store-parcourir', 'Parcourir', 'grille'], ['store-bibliotheque', 'Bibliothèque', 'livres']] };
+const MENU = { main: [['actus', 'Actualités', 'journal'], ...(ordi ? [] : [['telecharger', ios ? 'Obtenir' : 'Télécharger', 'installe']]), ['apropos', 'À propos', 0], ['aide', 'Aide', 'aide']], store: [['store', 'Découvrir', 'sac'], ['store-parcourir', 'Parcourir', 'grille'], ['store-bibliotheque', 'Bibliothèque', 'livres']] };
 function cadre(site, ici) {
   const st = site === 'store', cur = h => h === ici ? 'aria-current="page"' : '';
   if (document.body.dataset.site !== site || !$('#bar').innerHTML) {
@@ -215,7 +218,7 @@ document.addEventListener('click', e => {
   const r = e.target.closest('[data-r]');
   if (r) { const l = $('#r-' + r.dataset.r); l.scrollBy({ left: r.dataset.s * l.clientWidth * .8, behavior: calme ? 'auto' : 'smooth' }); }
 });
-let tt; function dire(t) { const o = $('#toast'); o.textContent = t; o.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => o.classList.remove('on'), 2400); }
+let tt; function dire(t, d = 2400) { const o = $('#toast'); o.textContent = t; o.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => o.classList.remove('on'), d); }
 
 /* ---------- vie des pages ---------- */
 function defile(vues, boutons) { // le fondu suit la barre de progression
@@ -345,6 +348,7 @@ async function reglages() {
   if (/^[a-z0-9-]{2,40}$/.test(d.gc || '') && !/^(localhost|127\.)/.test(location.hostname)) { const g = document.createElement('script'); g.async = true; g.src = 'https://gc.zgo.at/count.js'; g.dataset.goatcounter = 'https://' + d.gc + '.goatcounter.com/count'; document.head.append(g); }
 }
 
+document.addEventListener('click', e => { if (e.target.closest('[data-ajoute]')) dire('Partager, puis « Sur l’écran d’accueil »', 9000); });
 document.addEventListener('click', e => { if (e.target.closest('[data-apk]')) dire(android ? 'Téléchargement lancé. Ouvre le fichier quand il est fini.' : 'Ce fichier s’installe sur un téléphone Android'); });
 
 /* ---------- installer l'application (site principal) ---------- */
@@ -352,8 +356,7 @@ if (MODE === 'main') {
   // redirige.js garde l'invitation du navigateur si elle arrive avant ce fichier
   const dejaAppli = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const visible = v => document.body.classList.toggle('installable', v);
-  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  visible(!dejaAppli && !ios); // pas de version iPhone
+  visible(!dejaAppli);
   addEventListener('appinstalled', () => { window.invitation = null; visible(false); dire('Vortex Games est installé'); });
   document.addEventListener('click', async e => {
     if (!e.target.closest('[data-installe]')) return;
