@@ -9,9 +9,9 @@
   <script>if (top !== self) try { top.location = self.location.href; } catch (e) { document.documentElement.style.display = "none"; }</script>
   <title>Compte – Vortex Games</title>
   <meta name="robots" content="noindex">
-  <meta name="description" content="Vortex Games : une plateforme de jeux gratuits à lancer directement dans le navigateur. Battle royale, course, survie, casino, échecs 3D, construction et tower defense.">
-  <meta property="og:title" content="Vortex Games – Jouer gratuitement dans le navigateur">
-  <meta property="og:description" content="Des jeux gratuits à lancer dans le navigateur, sans rien installer.">
+  <meta name="description" content="Vortex Games : des jeux gratuits à télécharger sur Android.">
+  <meta property="og:title" content="Vortex Games – Ton compte">
+  <meta property="og:description" content="Vortex Games : des jeux gratuits à télécharger sur Android.">
   <meta property="og:image" content="img/stormdrop.jpg">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#130f1d">
@@ -505,9 +505,8 @@
         <section id="apropos" class="page">
           <div class="about">
             <h1>À propos de Vortex Games</h1>
-            <p class="lead">Vortex Games est un studio indépendant de jeux vidéo. Nos jeux sont gratuits et se lancent directement dans le navigateur, sans téléchargement ni installation.</p>
+            <p class="lead">Vortex Games est un studio indépendant de jeux vidéo. Nos jeux sont gratuits et se téléchargent sur Android.</p>
             <dl class="about-list">
-              <div><dt>Jouer tout de suite</dt><dd>Un clic sur « Jouer » et le jeu s'ouvre dans un nouvel onglet, sur ordinateur comme sur téléphone.</dd></div>
               <div><dt>Un compte, tous les jeux</dt><dd>Avec un seul compte, tu gardes ta progression, tes favoris et ton profil sur tous tes appareils.</dd></div>
               <div><dt>Des genres variés</dt><dd>De la course au tower defense, du battle royale aux échecs en 3D : <span id="ab-count">plusieurs jeux</span> à découvrir, et d'autres arrivent.</dd></div>
               <div><dt>Fait avec les joueurs</dt><dd>Chaque jeu est conçu, programmé et testé en interne, puis amélioré au fil des retours. Tes notes et commentaires sur la page de chaque jeu nous aident à choisir les prochaines mises à jour.</dd></div>
@@ -548,7 +547,7 @@
       {
         nom: "StormDrop", emoji: "🌩️", image: "img/stormdrop.jpg", glow: "255, 210, 63",
         lien: "StormDrop", tags: ["3D", "Battle royale", "Solo · Duo · Escouade"],
-        texte: "Un battle royale en 3D façon Fortnite, jouable directement dans le navigateur ! Saute sur l'île, ramasse des armes, construis, affronte les boss (Midas, Skye, Brutus…) et sois le dernier debout avant que la tempête se referme."
+        texte: "Un battle royale en 3D façon Fortnite, jouable sur Android ! Saute sur l'île, ramasse des armes, construis, affronte les boss (Midas, Skye, Brutus…) et sois le dernier debout avant que la tempête se referme."
       },
       {
         nom: "NFS Dubai Ultimate", emoji: "🏎️", image: "img/nfs-game.jpg", glow: "255, 92, 60",
@@ -586,13 +585,15 @@
     const fmtAvg = m => String(m).replace(".", window.VG ? VG.dec : ",");
     const rateHtml = repo => { const x = RATINGS[repo]; return x && x.n ? `<span class="rate" title="${x.n} avis"><b>★ ${fmtAvg(x.m)}</b> <small>(${x.n})</small></span>` : ""; };
     // Liens d'un jeu : « Jouer » (page du jeu)
+    const APPLI = /VortexGamesAppli/.test(navigator.userAgent), MOT_JOUER = APPLI ? "Jouer" : "Télécharger";
     const gameLinks = j => {
       const u = safeUrl(j.url);
-      return { play: u || base + "/" + safeRepo(j.lien) + "/", code: u ? "https://github.com/Timothee911/Vortex-Games/tree/main/" + u : "https://github.com/Timothee911/" + safeRepo(j.lien) };
+      // on ne joue que dans l'application ; sur le site, la fiche du Store avec son bouton Télécharger
+      return { play: APPLI ? u || base + "/" + safeRepo(j.lien) + "/" : base + "/Vortex-Games-Store/#jeu-" + safeRepo(j.lien), code: u ? "https://github.com/Timothee911/Vortex-Games/tree/main/" + u : "https://github.com/Timothee911/" + safeRepo(j.lien) };
     };
     const visibleGames = () => jeux.filter(j => j.visible !== false);
     let stageI = 0, query = "", tagFilter = "";
-    const actionsHtml = (j, more) => { const l = gameLinks(j), repo = safeRepo(j.lien), fav = FAVS.has(repo); return `<div class="g-actions"><a class="btn btn-play" href="${l.play}" target="_blank" rel="noopener">▶ Jouer</a>${more ? `<a class="btn btn-ghost" href="#jeu-${repo}">Détails</a>` : ""}<button class="btn btn-ghost fav ${fav ? "on" : ""}" type="button" data-fav="${repo}" title="Ajouter aux favoris" aria-label="Favori">${fav ? "♥" : "♡"}</button></div>`; };
+    const actionsHtml = (j, more) => { const l = gameLinks(j), repo = safeRepo(j.lien), fav = FAVS.has(repo); return `<div class="g-actions"><a class="btn btn-play" href="${l.play}" target="_blank" rel="noopener">${MOT_JOUER}</a>${more ? `<a class="btn btn-ghost" href="#jeu-${repo}">Détails</a>` : ""}<button class="btn btn-ghost fav ${fav ? "on" : ""}" type="button" data-fav="${repo}" title="Ajouter aux favoris" aria-label="Favori">${fav ? "♥" : "♡"}</button></div>`; };
 
     // Vitrine : un jeu à la une, la liste à droite avance toute seule (la barre se remplit, puis le jeu suivant s'affiche)
     function renderStage() {
@@ -697,7 +698,7 @@
             <p class="rate-line" id="rate-line"></p>
             <p class="detail-text" data-gt="${repo.toLowerCase()}">${esc(j.texte)}</p>
             <div class="g-actions big">
-              <a class="btn btn-play" href="${l.play}" target="_blank" rel="noopener">▶ Jouer maintenant</a>
+              <a class="btn btn-play" href="${l.play}" target="_blank" rel="noopener">${MOT_JOUER}</a>
               <button class="btn btn-ghost fav ${fav ? "on" : ""}" type="button" data-fav="${repo}" title="Ajouter aux favoris" aria-label="Favori">${fav ? "♥" : "♡"}</button>
             </div>
           </div>
@@ -1252,7 +1253,7 @@
           return `<div class="pf-game"><div class="top"><i>${esc(j.emoji)}</i>${esc(j.nom)}${FAVS.has(safeRepo(j.lien)) ? ' <span style="color:var(--pink)">♥</span>' : ""}</div>
             ${has ? `<div class="chips">${chips.map(c => `<span>${esc(c)}</span>`).join("") || "<span>Progression sauvegardée</span>"}</div><div class="when">Sauvegardé le ${esc(new Date(sv.updated_at).toLocaleString(LOC()))}</div>`
                   : `<div class="when">Pas encore joué avec ton compte</div>`}
-            <div class="acts"><a class="pf-btn main" href="${gameLinks(j).play}" target="_blank" rel="noopener">Jouer</a>
+            <div class="acts"><a class="pf-btn main" href="${gameLinks(j).play}" target="_blank" rel="noopener">${MOT_JOUER}</a>
             ${has ? `<button class="pf-btn danger" data-reset="${gid(j)}" data-name="${esc(j.nom)}">Effacer</button>` : ""}</div></div>`;
         }).join("")}</div><p class="pf-msg" id="pf-msg-games"></p></div>
         <div class="pf-card"><h3>Mes jeux favoris</h3>${FAVS.size ? `<div class="chips pf-favs">${jeux.filter(j => FAVS.has(safeRepo(j.lien))).map(j => `<a class="pf-btn" href="${gameLinks(j).play}" target="_blank" rel="noopener">${esc(j.emoji)} ${esc(j.nom)}</a>`).join("")}</div>` : '<p class="pf-sub">Aucun favori pour l\'instant : clique sur ♡ sur une carte de jeu.</p>'}</div>

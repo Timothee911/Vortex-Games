@@ -91,6 +91,7 @@
   R(/^Voir la fiche de (.+)$/, ["View the page for $1", "Ver la ficha de $1", "Seite von $1 ansehen", "Vedi la scheda di $1"]);
   R(/^Voir la capture (\d+)$/, ["View screenshot $1", "Ver la captura $1", "Screenshot $1 ansehen", "Vedi la schermata $1"]);
   R(/^Aucun jeu ne correspond à « (.*) »\.$/, ["No game matches “$1”.", "Ningún juego coincide con «$1».", "Kein Spiel passt zu „$1“.", "Nessun gioco corrisponde a «$1»."]);
+  E("Télécharger", "Download", "Descargar", "Herunterladen", "Scarica");
   E("Jouer", "Play", "Jugar", "Spielen", "Gioca");
   E("Détails", "Details", "Detalles", "Details", "Dettagli");
   E("Ajouter aux favoris", "Add to favorites", "Añadir a favoritos", "Zu Favoriten hinzufügen", "Aggiungi ai preferiti");
