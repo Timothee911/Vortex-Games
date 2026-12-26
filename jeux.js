@@ -110,12 +110,12 @@ const JEUX = [
   }
 ];
 
-/* Applications Android du dossier telecharger/ : nom du fichier, taille du jeu en Mo */
-const APKS = { 'stormdrop': ['StormDrop', 6], 'nfs': ['NFS-Dubai-Ultimate', 87], 'cavale': ['Cavale', 1], 'crown': ['Crown-and-Stone', 2], 'defense': ['Defense-de-base', 1], 'survival': ['Survival-Battle', 10], 'echecs': ['Echecs-a-trois-dimensions', 3], 'casino': ['Galactic-Casino', 1], 'petit-roi': ['La-Garde-du-Petit-Roi', 16], 'hillrush': ['Hill-Rush', 1], 'nuit': ['Nuit-Sans-Fin', 1], 'headclash': ['Head-Clash', 1] };
+/* Applications Android du dossier android/ : nom du fichier, taille en Mo */
+const APKS = { 'stormdrop': ['StormDrop', 3], 'nfs': ['NFS-Dubai-Ultimate', 69], 'cavale': ['Cavale', 1], 'crown': ['Crown-and-Stone', 1], 'defense': ['Defense-de-base', 1], 'survival': ['Survival-Battle', 11], 'echecs': ['Echecs-a-trois-dimensions', 2], 'casino': ['Galactic-Casino', 1], 'petit-roi': ['La-Garde-du-Petit-Roi', 18], 'hillrush': ['Hill-Rush', 1], 'nuit': ['Nuit-Sans-Fin', 1], 'headclash': ['Head-Clash', 1] };
 
 const ACTUS = [
   { id: 'telecharger', date: '2026-12-26', img: 'hillrush-hero-s', titre: 'Tous les jeux se téléchargent sur Android', chapo: 'Chaque jeu a maintenant sa propre application, avec son icône.',
-    corps: ['Tu choisis un jeu, tu l’installes, et il s’ouvre en plein écran depuis ton téléphone ou ta tablette.', 'Au premier lancement, l’application télécharge le jeu. Ensuite, il marche sans internet. Seul Galactic Casino a toujours besoin du réseau.', 'Sur Vortex Games, on télécharge maintenant un jeu pour y jouer. Avec ton compte, tu gardes ta progression.'] },
+    corps: ['Tu choisis un jeu, tu l’installes, et il s’ouvre en plein écran depuis ton téléphone ou ta tablette.', 'Tout le jeu est dans l’application : rien d’autre à télécharger, et il marche sans internet. Seul Galactic Casino a toujours besoin du réseau.', 'Sur ordinateur, les jeux se lancent toujours depuis le site. Avec ton compte, tu retrouves ta progression partout.'] },
   { id: 'petit-roi', date: '2026-12-25', jeu: 'petit-roi', img: 'petit-roi-hero-s', titre: 'La Garde du Petit Roi arrive sur Vortex Games', chapo: 'Un petit roi à cheval, des vagues de monstres et un château à défendre.',
     corps: ['Le roi tire tout seul. Toi, tu le déplaces, tu ramasses l’or des monstres et tu le déposes sur les cases au sol pour bâtir tours, remparts et château.', 'Trois arènes s’enchaînent : la Vallée Verte et ses 10 vagues, les Dunes Rouges et leurs 14 vagues, puis le Pic Gelé et ses 18 vagues. Des géants en armure se mêlent aux vagues, et un seigneur de guerre attend à la dernière.', 'Entre deux combats, tu ouvres des coffres et tu changes l’allure du roi et de ses bâtiments. On y joue au clavier, à la souris ou au doigt.', 'Avec un compte Vortex Games, tes pièces, tes styles et tes arènes te suivent d’un appareil à l’autre.'] },
   { id: 'sauvegarde-solide', date: '2026-12-23', img: 'crown-2', titre: 'Ta progression est mieux protégée', chapo: 'La sauvegarde en ligne a été revue pour tous les jeux reliés au compte.',

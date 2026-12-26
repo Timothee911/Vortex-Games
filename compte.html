@@ -505,7 +505,7 @@
         <section id="apropos" class="page">
           <div class="about">
             <h1>À propos de Vortex Games</h1>
-            <p class="lead">Vortex Games est un studio indépendant de jeux vidéo. Nos jeux sont gratuits et se téléchargent sur Android.</p>
+            <p class="lead">Vortex Games est un studio indépendant de jeux vidéo. Nos jeux sont gratuits, sur ordinateur et sur Android.</p>
             <dl class="about-list">
               <div><dt>Un compte, tous les jeux</dt><dd>Avec un seul compte, tu gardes ta progression, tes favoris et ton profil sur tous tes appareils.</dd></div>
               <div><dt>Des genres variés</dt><dd>De la course au tower defense, du battle royale aux échecs en 3D : <span id="ab-count">plusieurs jeux</span> à découvrir, et d'autres arrivent.</dd></div>
@@ -585,11 +585,11 @@
     const fmtAvg = m => String(m).replace(".", window.VG ? VG.dec : ",");
     const rateHtml = repo => { const x = RATINGS[repo]; return x && x.n ? `<span class="rate" title="${x.n} avis"><b>★ ${fmtAvg(x.m)}</b> <small>(${x.n})</small></span>` : ""; };
     // Liens d'un jeu : « Jouer » (page du jeu)
-    const APPLI = /VortexGamesAppli/.test(navigator.userAgent), MOT_JOUER = APPLI ? "Jouer" : "Télécharger";
+    const APPLI = /VortexGamesAppli/.test(navigator.userAgent), ORDI = !APPLI && !/android|harmonyos|iphone|ipad|ipod|mobile/i.test(navigator.userAgent) && !(navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1), MOT_JOUER = APPLI || ORDI ? "Jouer" : "Télécharger";
     const gameLinks = j => {
       const u = safeUrl(j.url);
-      // on ne joue que dans l'application ; sur le site, la fiche du Store avec son bouton Télécharger
-      return { play: APPLI ? u || base + "/" + safeRepo(j.lien) + "/" : base + "/Vortex-Games-Store/#jeu-" + safeRepo(j.lien), code: u ? "https://github.com/Timothee911/Vortex-Games/tree/main/" + u : "https://github.com/Timothee911/" + safeRepo(j.lien) };
+      // sur téléphone, le site mène à la fiche du Store avec son bouton Télécharger
+      return { play: APPLI || ORDI ? u || base + "/" + safeRepo(j.lien) + "/" : base + "/Vortex-Games-Store/#jeu-" + safeRepo(j.lien), code: u ? "https://github.com/Timothee911/Vortex-Games/tree/main/" + u : "https://github.com/Timothee911/" + safeRepo(j.lien) };
     };
     const visibleGames = () => jeux.filter(j => j.visible !== false);
     let stageI = 0, query = "", tagFilter = "";

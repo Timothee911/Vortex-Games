@@ -148,7 +148,6 @@ time{color:var(--mute);font-size:15px}
 .apks h2{font-size:26px}.apks h3{font-size:20px}.apks p{color:var(--mute);margin:4px 0 0}
 .apks .tout{grid-column:1/-1;grid-template-columns:104px minmax(0,1fr) auto;gap:24px;border:0;padding:0 0 30px}.apks .tout img{width:104px;height:104px;border-radius:22%}
 .apk-note{background:var(--soft);padding:18px 22px;border-radius:8px;margin:0 0 34px;max-width:78ch}
-.pas{list-style:decimal;margin:0;padding-left:1.3em}.pas li{padding-left:8px;margin-bottom:16px}.pas li::marker{font-weight:720}
 @media(max-width:1000px){.apks{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.apks li{grid-template-columns:60px minmax(0,1fr);gap:12px 14px}.apks img{width:60px;height:60px}.apks .tout{grid-template-columns:76px minmax(0,1fr)}.apks .tout img{width:76px;height:76px}.apks li .b{grid-column:1/-1;justify-content:center}}
 .frise{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(190px,1fr);gap:16px;overflow-x:auto;padding-bottom:14px}
