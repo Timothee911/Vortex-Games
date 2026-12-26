@@ -111,7 +111,7 @@ const JEUX = [
 ];
 
 /* Applications Android du dossier android/ : nom du fichier, taille en Mo */
-const APKS = { 'stormdrop': ['StormDrop', 3], 'nfs': ['NFS-Dubai-Ultimate', 69], 'cavale': ['Cavale', 1], 'crown': ['Crown-and-Stone', 1], 'defense': ['Defense-de-base', 1], 'survival': ['Survival-Battle', 11], 'echecs': ['Echecs-a-trois-dimensions', 2], 'casino': ['Galactic-Casino', 1], 'petit-roi': ['La-Garde-du-Petit-Roi', 18], 'hillrush': ['Hill-Rush', 1], 'nuit': ['Nuit-Sans-Fin', 1], 'headclash': ['Head-Clash', 1] };
+const APKS = { 'stormdrop': ['StormDrop', 3], 'nfs': ['NFS-Dubai-Ultimate', 68], 'cavale': ['Cavale', 1], 'crown': ['Crown-and-Stone', 1], 'defense': ['Defense-de-base', 1], 'survival': ['Survival-Battle', 10], 'echecs': ['Echecs-a-trois-dimensions', 2], 'casino': ['Galactic-Casino', 1], 'petit-roi': ['La-Garde-du-Petit-Roi', 17], 'hillrush': ['Hill-Rush', 1], 'nuit': ['Nuit-Sans-Fin', 1], 'headclash': ['Head-Clash', 1] };
 
 const ACTUS = [
   { id: 'telecharger', date: '2026-12-26', img: 'hillrush-hero-s', titre: 'Tous les jeux se téléchargent sur Android', chapo: 'Chaque jeu a maintenant sa propre application, avec son icône.',
