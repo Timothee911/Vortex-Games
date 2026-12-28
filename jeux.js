@@ -65,7 +65,7 @@ const JEUX = [
   },
   {
     id: 'casino', slug: 'galactic-casino', nom: 'Galactic Casino', genre: 'Mini-jeux', famille: 'Hasard', dim: '2D', tel: true, sortie: '2026-11-15', maj: '2026-12-05',
-    url: BASE + 'galactic-casino/', video: false, shots: 4, pos: '50% 70%', teinte: '#2b1d63',
+    url: BASE + 'galactic-casino/', video: true, shots: 5, pos: '50% 70%', teinte: '#2b1d63',
     court: 'Quatorze mini-jeux et des crédits qui ne valent rien.',
     texte: ['Plinko, roulette, blackjack, crash, mines : quatorze mini-jeux dans un casino posé au milieu de l’espace.', 'Tout se joue avec des crédits virtuels. On ne peut ni en acheter, ni les échanger contre de l’argent.'],
     points: ['Un jeu du jour avec XP doublée', 'Trois défis renouvelés chaque jour', '19 succès et un classement', 'Thèmes et badges à débloquer'],
