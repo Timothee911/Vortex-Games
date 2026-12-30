@@ -1360,7 +1360,7 @@
       document.getElementById("pf-export").onclick = async () => {
         const fav = [...FAVS];
         const out = { compte: { email: d.user.email, pseudo: d.meta.pseudo, photo: d.meta.avatar_url || null, cree_le: d.user.created_at }, favoris: fav, sauvegardes: d.saves };
-        const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: "application/json" })); a.download = "mes-donnees-vortex-games.json"; a.click();
+        const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: "application/json" })); a.download = "mes-donnees-chenzen-games.json"; a.click();
         pfMsg("pf-msg-acc", "Fichier téléchargé.", "ok");
       };
       document.getElementById("pf-everywhere").onclick = async () => {

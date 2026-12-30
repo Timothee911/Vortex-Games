@@ -1,5 +1,5 @@
 -- ============================================================
---  Vortex Games : permettre à un joueur de supprimer son propre compte
+--  Chenzen Games : permettre à un joueur de supprimer son propre compte
 --  À lancer UNE fois dans Supabase : SQL Editor > New query > coller > Run.
 --  Tu peux le relancer sans risque.
 --  Ce que ça fait : crée une fonction que SEUL un joueur connecté peut appeler,

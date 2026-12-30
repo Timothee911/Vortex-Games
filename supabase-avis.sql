@@ -1,5 +1,5 @@
 -- ============================================================
---  Notes et commentaires des jeux (Vortex Games)
+--  Notes et commentaires des jeux (Chenzen Games)
 --  À coller dans Supabase : SQL Editor > New query > Run. On peut le relancer sans risque.
 --  Chaque compte peut laisser UN avis par jeu (note de 1 à 5 + commentaire facultatif de 500 caractères).
 --  Tout le monde peut lire les avis ; seul l'auteur peut modifier ou supprimer le sien.
