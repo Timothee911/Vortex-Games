@@ -12,6 +12,24 @@
  *  Sans connexion (invité), la progression n'est PAS enregistrée : elle repart de zéro au rechargement.
  *  Session perdue sans l'avoir voulu (clé « tim_perdu ») : la partie reste lisible et enregistrée sur l'appareil, et repart en ligne à la reconnexion.
  */
+/* Dans les applications Android : un seul compte pour toutes les applis Chenzen Games du téléphone (l'appli fournit « ChenzenAppli ») */
+(function (A) {
+  if (!A || window.__compteAppli) return;
+  var P = Storage.prototype, G = P.getItem, S = P.setItem, R = P.removeItem, K = 'tim_sb', Q = 'tim_sb_q';   // Q : date du dernier changement ; le plus récent gagne
+  function suit() {
+    var l = window.localStorage, x = null, v = G.call(l, K), q = +G.call(l, Q) || 0;
+    try { x = JSON.parse(A.lit() || 'null'); } catch (e) { return false; }
+    if (!q && v) { try { q = Math.max(1, JSON.parse(v).exp - 3570000) || 1; } catch (e) { q = 1; } S.call(l, Q, String(q)); if (!x || x.q < q) A.ecrit(v, String(q)); }   // connexion d'avant cette version
+    if (!x || !(x.q > q)) return false;
+    if (x.s) { S.call(l, K, x.s); R.call(l, 'tim_perdu'); } else { R.call(l, K); R.call(l, 'tim_perdu'); }
+    S.call(l, Q, String(x.q)); return true;
+  }
+  function note(l, v) { var q = Date.now(); S.call(l, Q, String(q)); try { A.ecrit(v, String(q)); } catch (e) {} }
+  P.getItem = function (k) { if (k === K && this === window.localStorage) try { suit(); } catch (e) {} return G.call(this, k); };
+  P.setItem = function (k, v) { S.call(this, k, v); if (k === K && this === window.localStorage) note(this, String(v)); };
+  P.removeItem = function (k) { var l = this, la = k === K && l === window.localStorage && G.call(l, K); R.call(l, k); if (la && !G.call(l, 'tim_perdu')) note(l, ''); };   // tim_perdu : session finie toute seule, les autres applis gardent la leur
+  window.__compteAppli = function () { try { if (suit()) dispatchEvent(new StorageEvent('storage', { key: K })); } catch (e) {} };
+})(window.ChenzenAppli);
 (function () {
   'use strict';
   if (window.__timAccount) return; window.__timAccount = true;
