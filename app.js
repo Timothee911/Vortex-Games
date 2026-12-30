@@ -67,7 +67,7 @@ const P = {
   <section class="une" id="une">${une.map((id, n) => `<div class="im ${n ? '' : 'on'}">${hero(par(id), '', !n)}</div>`).join('')}
     <div class="w"><h1>${ordi || ios ? 'Des jeux à lancer tout de suite' : 'Des jeux gratuits à télécharger'}</h1>
       <div class="act"><a class="b" href="#store">Découvrir les jeux</a><button class="b b2 inst" type="button" data-installe>${ic('installe')}Installer l’application</button></div>
-      <div class="maj-b">${une.map((id, n) => `<button type="button" class="${n ? '' : 'on'}"><i></i><span>${par(id).nom}<small>${par(id).genre}</small></span></button>`).join('')}</div></div></section>
+      <div class="choix">${une.map((id, n) => `<button type="button" class="${n ? '' : 'on'}"><i></i><span>${par(id).nom}<small>${par(id).genre}</small></span></button>`).join('')}</div></div></section>
   <section class="sec w envies"><div><h2>Tu as envie de quoi ?</h2><ul>${envies.map((e, n) => `<li><button type="button" data-envie="${n}" class="${n ? '' : 'on'}"><b>${e[0]}</b><span><em>${e[2]}</em></span></button></li>`).join('')}</ul></div>
     <div class="scene">${envies.map((e, n) => { const j = par(e[1]); return `<a href="#jeu-${j.id}" class="${n ? '' : 'on'}" ${n ? 'tabindex="-1"' : ''}><img src="${img(j.id + '-hero-s')}" style="object-position:${j.pos}" alt="" loading="lazy"><span><b>${j.nom}</b><em class="ln" style="font-style:normal">Voir le jeu</em></span></a>`; }).join('')}</div></section>
   ${!film ? '' : `<section class="film"><video src="video/nfs.mp4" poster="${img('nfs-2')}" muted loop playsinline preload="none" data-auto aria-label="Extrait de NFS Dubai Ultimate"></video>
