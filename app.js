@@ -369,6 +369,16 @@ if (MODE === 'main') {
 }
 if (window.VG) VG.onchange = () => { const y = scrollY; dessine(); scrollTo({ top: y, behavior: 'instant' }); trait($('.nav [aria-current]')); };
 
+/* ---------- l'ancienne adresse (github.io, et l'application d'avant) : la nouvelle version est à chenzen-games.pages.dev ---------- */
+if (/github\.io$/.test(location.hostname) && navigator.onLine && !lire('chenzen_plus_tard').includes(new Date().toDateString())) {
+  const d = document.createElement('dialog'), tel = APPLI || android; d.id = 'maj'; d.setAttribute('aria-labelledby', 'maj-h');
+  d.innerHTML = `<form method="dialog"><h2 id="maj-h">${tel ? 'Nouvelle version à télécharger' : 'Nouvelle adresse'}</h2><p>${tel ? 'L’application passe sur chenzen-games.pages.dev. Installe-la par-dessus l’ancienne, sans la désinstaller.' : 'Chenzen Games est maintenant sur chenzen-games.pages.dev.'}</p><div class="acts"><a class="b" ${tel ? `href="${apk('Chenzen-Games')}" download data-apk` : 'href="https://chenzen-games.pages.dev/"'}>${tel ? ic('installe') + 'Télécharger' : 'Y aller'}</a><button class="b b2">Plus tard</button></div></form>`;
+  document.body.append(d);
+  d.addEventListener('click', e => { if (e.target === d || e.target.closest('a')) d.close(); });
+  d.addEventListener('close', () => ecrire('chenzen_plus_tard', [new Date().toDateString()])); // une fois par jour au plus
+  d.showModal();
+}
+
 va2(); synchro(); lesNotes(); reglages();
 }
 

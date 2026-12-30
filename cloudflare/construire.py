@@ -2,7 +2,7 @@
 """Assemble tout Chenzen Games dans dist/ pour https://chenzen-games.pages.dev (Cloudflare Pages).
 / = le site, /store/ = le Store, /<jeu>/ = les jeux. Commande de Cloudflare : python3 cloudflare/construire.py
 Le code des dépôts reste écrit pour GitHub Pages : ici, on remplace seulement les adresses."""
-import os, re, shutil, subprocess, sys
+import hashlib, json, os, re, shutil, subprocess, sys
 ICI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SORTIE = os.path.join(ICI, 'dist')
 G = 'https://timothee911.github.io'
@@ -70,6 +70,17 @@ for r, _, fs in os.walk(SORTIE):
     for f in fs:
         if f in ('sw.js', 'jeu-sw.js'):
             p = os.path.join(r, f); t = open(p, encoding='utf8').read(); open(p, 'w', encoding='utf8').write(NET + t)
+
+# La liste des fichiers avec leur empreinte (comme Git) : l'application Android s'en sert pour garder une copie et la mettre à jour
+liste = {'site': {}, 'store': {}, **{j: {} for j in JEUX}}
+for r, _, fs in os.walk(SORTIE):
+    for f in fs:
+        p = os.path.relpath(os.path.join(r, f), SORTIE); d, _, q = p.partition('/')
+        if p == '404.html' or p.startswith(('android/', '.')) or '/.' in p or re.search(r'(?i)\.(md|sql|ya?ml|py|cjs|frag|txt|gradle|apk)$', p): continue
+        b = open(os.path.join(r, f), 'rb').read(); e = [hashlib.sha1(b'blob %d\0' % len(b) + b).hexdigest(), len(b)]
+        if q and d in liste: liste[d][q] = e
+        else: liste['site'][p] = e
+json.dump(liste, open(os.path.join(SORTIE, 'fichiers.json'), 'w'), ensure_ascii=False, sort_keys=True)
 
 n, reste = 0, []
 for r, _, fs in os.walk(SORTIE):

@@ -115,7 +115,7 @@ const APKS = { 'stormdrop': ['StormDrop', 3], 'nfs': ['NFS-Dubai-Ultimate', 68],
 
 const ACTUS = [
   { id: 'chenzen', date: '2026-12-30', img: 'actu-chenzen', titre: 'Vortex Games devient Chenzen Games', chapo: 'Un nouveau nom pour le site, le Store et l’application.',
-    corps: ['Les jeux, ton compte et ta progression ne changent pas.', 'Sur Android, télécharge l’application Chenzen Games et installe-la par-dessus l’ancienne, sans la désinstaller.'] },
+    corps: ['La nouvelle adresse est chenzen-games.pages.dev.', 'Les jeux, ton compte et ta progression ne changent pas.', 'Sur Android, télécharge l’application Chenzen Games et installe-la par-dessus l’ancienne, sans la désinstaller.'] },
   { id: 'iphone', date: '2026-12-26', img: 'actu-iphone', titre: 'Les jeux arrivent sur iPhone', chapo: 'Un bouton « Obtenir » ouvre le jeu, et son icône peut rejoindre l’écran d’accueil.',
     corps: ['Dans le Store, appuie sur « Obtenir » : le jeu s’ouvre tout de suite. Pour garder son icône, appuie sur Partager, puis « Sur l’écran d’accueil ».', 'Le jeu s’ouvre ensuite en plein écran, comme une application. Connecte-toi une fois dans chaque jeu ajouté pour garder ta progression.'] },
   { id: 'icones', date: '2026-12-26', img: 'actu-icones', titre: 'Huit jeux ont une nouvelle icône', chapo: 'Un dessin par jeu, facile à reconnaître sur l’écran du téléphone.',
