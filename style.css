@@ -232,7 +232,7 @@ select{height:44px;border-radius:6px;border:1px solid var(--line);background:var
 /* installer l'application : visible seulement si c'est possible */
 .inst{display:none}.installable .b.inst{display:inline-flex}.installable .ico.inst{display:grid}.installable .bas .inst{display:inline-block}
 @media(max-width:900px){.installable .bar .ico.inst{display:none}}
-:is(#inst,#maj){width:min(460px,calc(100vw - 32px));margin:auto;border-radius:12px;padding:28px}:is(#inst,#maj)[open]{animation:monte .28s cubic-bezier(.2,.8,.2,1)}:is(#inst,#maj) h2{font-size:27px}:is(#inst,#maj) p{margin:14px 0 24px}
+#inst{width:min(460px,calc(100vw - 32px));margin:auto;border-radius:12px;padding:28px}#inst[open]{animation:monte .28s cubic-bezier(.2,.8,.2,1)}#inst h2{font-size:27px}#inst p{margin:14px 0 24px}
 
 /* langue, compte, avis */
 .lang{position:relative}
@@ -313,4 +313,35 @@ footer{padding-bottom:62px}
 details>div{padding-right:0}
 }
 @media(max-width:400px){.bar .logo{font-size:14px;gap:6px}.bar .logo .i{width:26px;height:26px}.bar .ico,.bar .cherche{width:40px;padding:0;justify-content:center}}
+/* message « nouvelle version » : le mur des jeux, puis le texte */
+#maj{width:min(980px,calc(100vw - 48px));max-width:none;height:min(600px,calc(100dvh - 48px));max-height:none;margin:auto;padding:0;border:0;border-radius:18px;overflow:hidden;background:#15111d;color:#f6f2fa;box-shadow:0 40px 120px rgba(8,4,16,.6)}
+#maj::backdrop{background:rgba(12,8,20,.78)}
+#maj .mur{position:absolute;inset:0 0 0 38%;overflow:hidden}
+#maj .mur>div{position:absolute;inset:-22% -14%;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;align-content:center;transform:rotate(-9deg)}
+#maj .mur img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;display:block}
+#maj .mur img:nth-child(4n+2),#maj .mur img:nth-child(4n){transform:translateY(-34px)}
+#maj .mur::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#15111d 2%,rgba(21,17,29,.72) 30%,rgba(21,17,29,.08) 70%)}
+#maj .dit{position:relative;height:100%;width:54%;box-sizing:border-box;padding:48px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+#maj .dit:focus{outline:none}
+#maj .sig .i{width:58px;height:58px;stroke:none;display:block;margin-bottom:26px}
+#maj h2{font-size:clamp(34px,4.3vw,50px);line-height:1.02;margin:0;text-wrap:balance}
+#maj .ou{margin-top:18px;font-size:19px;font-weight:680;color:#ff8a52;white-space:nowrap}
+#maj p{margin:10px 0 0;max-width:38ch;color:#cfc7da}
+#maj .maj-b{display:flex;gap:12px;margin-top:32px}
+#maj .maj-b .b{min-height:56px;padding:0 28px;font-size:17px;justify-content:center}
+#maj .b2{color:#f6f2fa;border-color:rgba(246,242,250,.4);background:none}
+#maj small{margin-top:16px;color:#aaa1b8;font-size:14px}
+#maj .ferme{position:absolute;z-index:2;top:14px;right:14px;color:#fff;background:rgba(21,17,29,.72);border-radius:50%}
+#maj[open]{animation:monte .32s cubic-bezier(.2,.8,.2,1)}
+@media(max-width:600px){
+#maj{width:calc(100vw - 24px);height:min(700px,calc(100dvh - 24px))}#maj[open]{display:flex;flex-direction:column}
+#maj .mur{position:relative;inset:auto;flex:1;min-height:0}#maj .mur>div{inset:50% -14% auto;translate:0 -50%;gap:10px}
+#maj .mur img:nth-child(4n+2),#maj .mur img:nth-child(4n){transform:translateY(-24px)}
+#maj .mur::after{background:linear-gradient(180deg,rgba(21,17,29,0) 55%,#15111d)}
+#maj .dit{width:100%;height:auto;padding:4px 24px 22px}
+#maj .sig{margin-top:-34px}#maj .sig .i{width:54px;height:54px;margin-bottom:16px;padding:9px;background:#15111d;border-radius:16px;margin-left:-9px}
+#maj h2{font-size:clamp(28px,9vw,38px)}#maj .ou{font-size:18px;margin-top:12px}
+#maj .maj-b{flex-direction:column;align-self:stretch;gap:10px;margin-top:20px}#maj small{align-self:stretch;text-align:center;margin-top:14px}}
+@media(max-height:560px) and (min-width:601px){#maj .sig{display:none}#maj h2{font-size:28px}#maj .maj-b{margin-top:16px}#maj .dit{width:62%;padding:16px 28px}#maj p{max-width:none}#maj .ou{margin-top:10px}#maj small{margin-top:10px}#maj .maj-b .b{min-height:48px}}
+@media(max-height:600px) and (max-width:600px){#maj h2{font-size:26px}#maj .maj-b .b{min-height:50px}#maj .sig{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}

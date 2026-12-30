@@ -67,7 +67,7 @@ const P = {
   <section class="une" id="une">${une.map((id, n) => `<div class="im ${n ? '' : 'on'}">${hero(par(id), '', !n)}</div>`).join('')}
     <div class="w"><h1>${ordi || ios ? 'Des jeux à lancer tout de suite' : 'Des jeux gratuits à télécharger'}</h1>
       <div class="act"><a class="b" href="#store">Découvrir les jeux</a><button class="b b2 inst" type="button" data-installe>${ic('installe')}Installer l’application</button></div>
-      <div class="choix">${une.map((id, n) => `<button type="button" class="${n ? '' : 'on'}"><i></i><span>${par(id).nom}<small>${par(id).genre}</small></span></button>`).join('')}</div></div></section>
+      <div class="maj-b">${une.map((id, n) => `<button type="button" class="${n ? '' : 'on'}"><i></i><span>${par(id).nom}<small>${par(id).genre}</small></span></button>`).join('')}</div></div></section>
   <section class="sec w envies"><div><h2>Tu as envie de quoi ?</h2><ul>${envies.map((e, n) => `<li><button type="button" data-envie="${n}" class="${n ? '' : 'on'}"><b>${e[0]}</b><span><em>${e[2]}</em></span></button></li>`).join('')}</ul></div>
     <div class="scene">${envies.map((e, n) => { const j = par(e[1]); return `<a href="#jeu-${j.id}" class="${n ? '' : 'on'}" ${n ? 'tabindex="-1"' : ''}><img src="${img(j.id + '-hero-s')}" style="object-position:${j.pos}" alt="" loading="lazy"><span><b>${j.nom}</b><em class="ln" style="font-style:normal">Voir le jeu</em></span></a>`; }).join('')}</div></section>
   ${!film ? '' : `<section class="film"><video src="video/nfs.mp4" poster="${img('nfs-2')}" muted loop playsinline preload="none" data-auto aria-label="Extrait de NFS Dubai Ultimate"></video>
@@ -370,12 +370,19 @@ if (MODE === 'main') {
 if (window.VG) VG.onchange = () => { const y = scrollY; dessine(); scrollTo({ top: y, behavior: 'instant' }); trait($('.nav [aria-current]')); };
 
 /* ---------- l'ancienne adresse (github.io, et l'application d'avant) : la nouvelle version est à chenzen-games.pages.dev ---------- */
-if (/github\.io$/.test(location.hostname) && navigator.onLine && !lire('chenzen_plus_tard').includes(new Date().toDateString())) {
+if (/github\.io$/.test(location.hostname) && navigator.onLine && !lire('chenzen_message').includes(new Date().toDateString())) {
   const d = document.createElement('dialog'), tel = APPLI || android; d.id = 'maj'; d.setAttribute('aria-labelledby', 'maj-h');
-  d.innerHTML = `<form method="dialog"><h2 id="maj-h">${tel ? 'Nouvelle version à télécharger' : 'Nouvelle adresse'}</h2><p>${tel ? 'L’application passe sur chenzen-games.pages.dev. Installe-la par-dessus l’ancienne, sans la désinstaller.' : 'Chenzen Games est maintenant sur chenzen-games.pages.dev.'}</p><div class="acts"><a class="b" ${tel ? `href="${apk('Chenzen-Games')}" download data-apk` : 'href="https://chenzen-games.pages.dev/"'}>${tel ? ic('installe') + 'Télécharger' : 'Y aller'}</a><button class="b b2">Plus tard</button></div></form>`;
+  const mur = ['petit-roi', 'nfs', 'stormdrop', 'hillrush', 'cavale', 'crown', 'headclash', 'nuit', 'defense', 'echecs', 'survival', 'casino'];
+  d.innerHTML = `<div class="mur" aria-hidden="true"><div>${mur.map(n => `<img src="${img(n + '-poster')}" alt="">`).join('')}</div></div>
+    <button class="ico ferme" type="button" data-non aria-label="Fermer">${ic('croix')}</button>
+    <div class="dit" tabindex="-1" autofocus><span class="sig">${ic('logo')}</span><h2 id="maj-h">${tel ? 'Nouvelle version à télécharger' : 'Nouvelle adresse, mêmes jeux'}</h2>
+    <strong class="ou" translate="no">chenzen-games.pages.dev</strong>
+    <p>${tel ? (APPLI ? 'L’application change d’adresse. Ton compte et tes parties te suivent.' : 'L’application change d’adresse. Connecte-toi pour retrouver ta progression.') : 'Connecte-toi avec le même compte pour retrouver ta progression.'}</p>
+    <div class="maj-b"><a class="b" ${tel ? `href="${apk('Chenzen-Games')}" download data-apk` : 'href="https://chenzen-games.pages.dev/"'}>${tel ? ic('installe') + 'Télécharger' : 'Ouvrir le nouveau site'}</a><button class="b b2" type="button" data-non>Plus tard</button></div>
+    ${tel ? '<small>Installe-la par-dessus l’ancienne, sans la désinstaller.</small>' : ''}</div>`;
   document.body.append(d);
-  d.addEventListener('click', e => { if (e.target === d || e.target.closest('a')) d.close(); });
-  d.addEventListener('close', () => ecrire('chenzen_plus_tard', [new Date().toDateString()])); // une fois par jour au plus
+  d.addEventListener('click', e => { if (e.target === d || e.target.closest('a,[data-non]')) d.close(); });
+  d.addEventListener('close', () => ecrire('chenzen_message', [new Date().toDateString()])); // une fois par jour au plus
   d.showModal();
 }
 
