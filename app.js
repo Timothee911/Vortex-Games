@@ -1,4 +1,4 @@
-/* Vortex Games : les deux sites (principal et Store) partagent ce fichier. */
+/* Chenzen Games : les deux sites (principal et Store) partagent ce fichier. */
 {
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 /* Où sommes-nous ? Site principal, Store, ou les deux dans la même page (aperçu). */
@@ -83,7 +83,7 @@ const P = {
 
   actu: id => { const a = ACTUS.find(x => x.id === id); if (!a) return P.perdu(); const j = a.jeu && par(a.jeu); return `<img class="couv" src="${img(a.img)}" alt=""><article class="w"><div class="article" style="padding-top:44px"><time datetime="${a.date}">${jour(a.date)}</time><h1 style="font-size:clamp(32px,4.4vw,56px);margin:8px 0 0">${a.titre}</h1><p style="font-weight:560">${a.chapo}</p>${a.corps.map(p => `<p>${p}</p>`).join('')}<div class="acts" style="margin-top:32px">${j ? versJeu(j) : '<a class="b" href="#store">Ouvrir le Store</a>'}</div></div></article><section class="sec w" style="padding-bottom:0"><div class="tete"><h2>À lire ensuite</h2><a class="ln" href="#actus">Toutes les actualités</a></div><div class="acs">${ACTUS.filter(x => x !== a).slice(0, 3).map(actu).join('')}</div></section>`; },
 
-  apropos: () => `<div class="titre w"><h1>Vortex Games, c’est un petit projet avec de vrais jeux</h1></div><div class="w"><div class="duo"><h2>Jouer d’abord, le reste après</h2><div><p>Vortex Games est un projet indépendant. Ici, pas de grande équipe ni de budget : des idées de jeux qui deviennent jouables, puis qui s’améliorent mise à jour après mise à jour.</p><p>Chaque jeu se télécharge sur Android comme une application. Il se met ensuite à jour tout seul, donc une nouvelle idée arrive vite chez toi.</p><p>Tous sont gratuits. Il n’y a rien à acheter, y compris dans Galactic Casino, où les crédits sont virtuels.</p></div></div></div>
+  apropos: () => `<div class="titre w"><h1>Chenzen Games, c’est un petit projet avec de vrais jeux</h1></div><div class="w"><div class="duo"><h2>Jouer d’abord, le reste après</h2><div><p>Chenzen Games est un projet indépendant. Ici, pas de grande équipe ni de budget : des idées de jeux qui deviennent jouables, puis qui s’améliorent mise à jour après mise à jour.</p><p>Chaque jeu se télécharge sur Android comme une application. Il se met ensuite à jour tout seul, donc une nouvelle idée arrive vite chez toi.</p><p>Tous sont gratuits. Il n’y a rien à acheter, y compris dans Galactic Casino, où les crédits sont virtuels.</p></div></div></div>
     <section class="sec w"><div class="tete"><h2>Douze jeux depuis octobre 2026</h2></div><div class="frise" tabindex="0" aria-label="Dates d’arrivée des jeux">${[...parDate].reverse().map(j => `<a href="#jeu-${j.id}"><img src="${img(j.id + '-poster')}" alt="" loading="lazy"><time datetime="${j.sortie}">${jour(j.sortie)}</time><h3>${j.nom}</h3></a>`).join('')}</div></section>
     <section class="film"><video src="video/crown.mp4" poster="${img('crown-2')}" muted loop playsinline preload="none" data-auto aria-label="Extrait de Crown & Stone"></video><div class="w"><h2 style="max-width:15ch">Un jeu n’est jamais vraiment fini</h2><p>Crown & Stone a changé d’hôtels de ville, de décor et d’interface en deux jours. Chaque changement important est raconté dans les actualités.</p><a class="b" href="#actus">Lire les actualités</a></div></section>`,
 
@@ -98,14 +98,14 @@ const P = {
     <div class="duo" style="margin-top:clamp(48px,7vw,100px)"><h2>Commandes de chaque jeu</h2><div>${JEUX.map(j => `<details><summary>${j.nom}</summary><div style="max-width:none">${touches(j)}</div></details>`).join('')}</div></div></div>`,
 
 
-  compte: () => `<div class="titre w"><h1>Ton compte Vortex Games</h1><p>Un compte suffit pour tous les jeux.</p>${Compte.qui ? `<a class="b gros" href="${profil()}">Ouvrir mon profil</a>` : `<a class="b gros" href="${connexion()}" ${MODE === 'deux' ? 'target="_blank" rel="noopener"' : ''}>Se connecter ou créer un compte</a>`}</div><div class="w"><div class="duo"><div><img src="${img('crown-poster')}" alt="" style="width:100%;aspect-ratio:4/4.4;object-fit:cover"></div><div style="align-self:center"><h2 style="margin-bottom:18px">Ce qu’il garde pour toi</h2><ul class="pts" style="grid-template-columns:1fr"><li>Ta progression, d’un appareil à l’autre</li><li>Tes jeux favoris</li><li>Tes notes et tes commentaires</li><li>Ton profil, avec ta photo et tes succès</li></ul></div></div></div>`,
+  compte: () => `<div class="titre w"><h1>Ton compte Chenzen Games</h1><p>Un compte suffit pour tous les jeux.</p>${Compte.qui ? `<a class="b gros" href="${profil()}">Ouvrir mon profil</a>` : `<a class="b gros" href="${connexion()}" ${MODE === 'deux' ? 'target="_blank" rel="noopener"' : ''}>Se connecter ou créer un compte</a>`}</div><div class="w"><div class="duo"><div><img src="${img('crown-poster')}" alt="" style="width:100%;aspect-ratio:4/4.4;object-fit:cover"></div><div style="align-self:center"><h2 style="margin-bottom:18px">Ce qu’il garde pour toi</h2><ul class="pts" style="grid-template-columns:1fr"><li>Ta progression, d’un appareil à l’autre</li><li>Tes jeux favoris</li><li>Tes notes et tes commentaires</li><li>Ton profil, avec ta photo et tes succès</li></ul></div></div></div>`,
 
   confidentialite: () => `<div class="titre w"><h1>Confidentialité</h1></div><div class="w"><div class="article" style="padding-bottom:10px"><h2>Sans compte</h2><p>Tu peux jouer sans donner aucune information. Les favoris et les jeux récents de ce site restent dans ton navigateur.</p><h2 style="margin-top:44px">Avec un compte</h2><p>Sont enregistrés : ton adresse e-mail, ton pseudo, ta photo si tu en ajoutes une, tes favoris, tes avis et ta progression dans les jeux.</p><p>Ton pseudo est visible des autres joueurs sur tes avis et dans les classements. Ton adresse e-mail ne l’est pas.</p><h2 style="margin-top:44px">Tout effacer</h2><p>La page Profil contient un bouton pour supprimer ton compte.</p></div></div>`,
 
   perdu: () => `<div class="w" style="padding-top:80px">${vide('Cette page n’existe pas', 'Le lien est peut-être ancien. Les jeux, eux, n’ont pas bougé.', '<div class="acts"><a class="b" href="#store">Ouvrir le Store</a><a class="b b2" href="#accueil">Aller à l’accueil</a></div>')}</div>`,
 
   /* ---------- pages du Store ---------- */
-  store: () => `<h1 class="sr" style="position:absolute;clip-path:inset(50%);height:1px;overflow:hidden">Vortex Games Store</h1><section class="w vit" id="vit"><div class="ecran">${VIT.map((j, n) => `<div class="d ${n ? '' : 'on'}">${hero(j, '', !n)}<div class="tx"><h2 class="t">${j.nom}</h2><p>${j.court}</p><div class="acts">${jouer(j)}<a class="b b2" href="#jeu-${j.id}">Voir la fiche</a>${coeur(j)}</div></div></div>`).join('')}</div>
+  store: () => `<h1 class="sr" style="position:absolute;clip-path:inset(50%);height:1px;overflow:hidden">Chenzen Games Store</h1><section class="w vit" id="vit"><div class="ecran">${VIT.map((j, n) => `<div class="d ${n ? '' : 'on'}">${hero(j, '', !n)}<div class="tx"><h2 class="t">${j.nom}</h2><p>${j.court}</p><div class="acts">${jouer(j)}<a class="b b2" href="#jeu-${j.id}">Voir la fiche</a>${coeur(j)}</div></div></div>`).join('')}</div>
     <div class="liste">${VIT.map((j, n) => `<button type="button" class="${n ? '' : 'on'}"><i></i><img src="${img(j.id + '-poster')}" alt=""><span>${j.nom}</span></button>`).join('')}</div></section>
     ${recents.some(par) ? rangee(ordi || ios ? 'Reprendre' : 'Récents', recents.map(par).filter(Boolean), 'rec') : ''}
     ${rangee('Derniers arrivés', parDate, 'new')}
@@ -141,9 +141,9 @@ function cadre(site, ici) {
   const st = site === 'store', cur = h => h === ici ? 'aria-current="page"' : '';
   if (document.body.dataset.site !== site || !$('#bar').innerHTML) {
     document.body.dataset.site = site;
-    $('#bar').innerHTML = `<div><a class="logo" href="#${st ? 'store' : 'accueil'}">${ic('logo')}<span>Vortex Games${st ? ' <em>Store</em>' : ''}</span></a><nav class="nav" aria-label="Menu principal"><i></i>${MENU[site].map(m => `<a href="#${m[0]}">${m[1]}</a>`).join('')}</nav><button class="cherche" type="button" id="ouvre" aria-label="Rechercher">${ic('loupe')}<span>Rechercher</span></button>${st ? '' : `<button class="ico inst" type="button" data-installe aria-label="Installer l’application" title="Installer l’application">${ic('installe')}</button>`}<div class="lang"><button id="lang-btn" class="ico" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Langue">${ic('globe')}</button><div id="lang-menu" role="menu" hidden></div></div><a class="ico" id="moi" href="#compte" aria-label="Compte">${ic('profil')}</a><a class="b ${st ? 'b2' : ''}" href="#${st ? 'accueil' : 'store'}">${st ? 'Vortex Games' : 'Ouvrir le Store'}</a></div>`;
+    $('#bar').innerHTML = `<div><a class="logo" href="#${st ? 'store' : 'accueil'}">${ic('logo')}<span>Chenzen Games${st ? ' <em>Store</em>' : ''}</span></a><nav class="nav" aria-label="Menu principal"><i></i>${MENU[site].map(m => `<a href="#${m[0]}">${m[1]}</a>`).join('')}</nav><button class="cherche" type="button" id="ouvre" aria-label="Rechercher">${ic('loupe')}<span>Rechercher</span></button>${st ? '' : `<button class="ico inst" type="button" data-installe aria-label="Installer l’application" title="Installer l’application">${ic('installe')}</button>`}<div class="lang"><button id="lang-btn" class="ico" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Langue">${ic('globe')}</button><div id="lang-menu" role="menu" hidden></div></div><a class="ico" id="moi" href="#compte" aria-label="Compte">${ic('profil')}</a><a class="b ${st ? 'b2' : ''}" href="#${st ? 'accueil' : 'store'}">${st ? 'Chenzen Games' : 'Ouvrir le Store'}</a></div>`;
     $('#ouvre').onclick = ouvrir; if (window.VG) VG.menu(); moi();
-    const t = st ? [...MENU.store, ['accueil', 'Vortex', 'maison']] : [['accueil', 'Accueil', 'maison'], ...MENU.main.filter(m => m[2]), ['store', 'Store', 'sac']];
+    const t = st ? [...MENU.store, ['accueil', 'Chenzen', 'maison']] : [['accueil', 'Accueil', 'maison'], ...MENU.main.filter(m => m[2]), ['store', 'Store', 'sac']];
     $('#tabs').innerHTML = t.map(m => `<a href="#${m[0]}">${ic(m[2])}${m[1]}</a>`).join('');
   }
   $$('.nav a,.tabs a').forEach(a => a.getAttribute('href') === '#' + ici ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
@@ -153,10 +153,10 @@ function trait(a) { const i = $('.nav i'); if (!i) return; i.style.width = a ? a
 $('#bar').addEventListener('pointerover', e => { const a = e.target.closest('.nav a'); if (a) trait(a); });
 $('#bar').addEventListener('pointerleave', () => trait($('.nav [aria-current]')));
 const li = l => `<ul>${l.map(x => `<li><a href="#${x[0]}">${x[1]}</a></li>`).join('')}</ul>`;
-$('#pied').innerHTML = `<div class="w"><div class="cols"><div><a class="logo" href="#accueil">${ic('logo')}Vortex Games</a><p>Des jeux gratuits sur ordinateur et Android.</p></div>
+$('#pied').innerHTML = `<div class="w"><div class="cols"><div><a class="logo" href="#accueil">${ic('logo')}Chenzen Games</a><p>Des jeux gratuits sur ordinateur et Android.</p></div>
   <div><h3>Jeux</h3>${li(JEUX.slice(0, 4).map(j => ['jeu-' + j.id, j.nom]))}</div><div><h3>Encore des jeux</h3>${li(JEUX.slice(4).map(j => ['jeu-' + j.id, j.nom]))}</div>
-  <div><h3>Store</h3>${li([['store', 'Découvrir'], ['store-parcourir', 'Parcourir'], ['store-bibliotheque', 'Bibliothèque']])}</div><div><h3>Vortex Games</h3>${li([['apropos', 'À propos'], ['actus', 'Actualités'], ['aide', 'Aide'], ['compte', 'Compte']])}</div></div>
-  <div class="bas"><span>© ${new Date().getFullYear()} Vortex Games</span><a href="#confidentialite">Confidentialité</a><button type="button" class="inst" data-installe>Installer l’application</button><button type="button" id="remonte">Revenir en haut</button></div></div>`;
+  <div><h3>Store</h3>${li([['store', 'Découvrir'], ['store-parcourir', 'Parcourir'], ['store-bibliotheque', 'Bibliothèque']])}</div><div><h3>Chenzen Games</h3>${li([['apropos', 'À propos'], ['actus', 'Actualités'], ['aide', 'Aide'], ['compte', 'Compte']])}</div></div>
+  <div class="bas"><span>© ${new Date().getFullYear()} Chenzen Games</span><a href="#confidentialite">Confidentialité</a><button type="button" class="inst" data-installe>Installer l’application</button><button type="button" id="remonte">Revenir en haut</button></div></div>`;
 $('#remonte').onclick = () => scrollTo({ top: 0, behavior: calme ? 'auto' : 'smooth' });
 
 /* ---------- navigation ---------- */
@@ -173,7 +173,7 @@ function dessine() {
   $('#contenu').innerHTML = P[nom](arg);
   cadre(site, nom === 'jeu' ? 'store' : nom === 'actu' ? 'actus' : nom);
   const t = $('#contenu h1') || $('#contenu h2');
-  document.title = nom === 'accueil' ? 'Vortex Games' : (nom === 'store' ? 'Vortex Games Store' : T(t.textContent) + ' – Vortex Games');
+  document.title = nom === 'accueil' ? 'Chenzen Games' : (nom === 'store' ? 'Chenzen Games Store' : T(t.textContent) + ' – Chenzen Games');
   liens(); haut(); demarre(nom, arg);
 }
 // sur les vrais sites, un lien vers l'autre partie devient une vraie adresse
@@ -305,7 +305,7 @@ Compte.suit(() => { synchro(); if (jeuAvis && $('#avis')) avis(jeuAvis); });
 async function avis(j) {
   jeuAvis = j; const l = await Compte.avis(j.slug), z = $('#avis'); if (!z || jeuAvis !== j) return;
   if (!l) {
-    z.innerHTML = MODE === 'deux' ? `<p class="dim">Les notes et les commentaires se lisent et s’écrivent avec ton compte Vortex Games.</p><a class="b b2" href="${SITES.main}#jeu-${j.slug}" target="_blank" rel="noopener">Voir les avis</a>` : '<p class="dim">Les avis ne se chargent pas pour l’instant.</p><button class="b b2" type="button" id="av-re">Réessayer</button>';
+    z.innerHTML = MODE === 'deux' ? `<p class="dim">Les notes et les commentaires se lisent et s’écrivent avec ton compte Chenzen Games.</p><a class="b b2" href="${SITES.main}#jeu-${j.slug}" target="_blank" rel="noopener">Voir les avis</a>` : '<p class="dim">Les avis ne se chargent pas pour l’instant.</p><button class="b b2" type="button" id="av-re">Réessayer</button>';
     if ($('#av-re')) $('#av-re').onclick = () => avis(j); return;
   }
   const s = Compte.qui, mien = s && l.find(x => x.user_id === s.uid), et = n => '★'.repeat(n) + '☆'.repeat(5 - n), moy = l.length && l.reduce((a, x) => a + x.stars, 0) / l.length;
@@ -354,11 +354,11 @@ if (MODE === 'main') {
   const dejaAppli = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const visible = v => document.body.classList.toggle('installable', v);
   visible(!dejaAppli && !APPLI);
-  addEventListener('appinstalled', () => { window.invitation = null; visible(false); dire('Vortex Games est installé'); });
+  addEventListener('appinstalled', () => { window.invitation = null; visible(false); dire('Chenzen Games est installé'); });
   document.addEventListener('click', async e => {
     if (!e.target.closest('[data-installe]')) return;
     if (ios) { dire('Partager, puis « Sur l’écran d’accueil »', 9000); return; }
-    if (!ordi) { location.href = apk('Vortex-Games'); dire('Téléchargement lancé. Ouvre le fichier quand il est fini.'); return; } // la vraie application plutôt qu'un raccourci du navigateur
+    if (!ordi) { location.href = apk('Chenzen-Games'); dire('Téléchargement lancé. Ouvre le fichier quand il est fini.'); return; } // la vraie application plutôt qu'un raccourci du navigateur
     const inv = window.invitation;
     if (inv) { window.invitation = null; inv.prompt(); await inv.userChoice.catch(() => {}); return; }
     $('#inst-t').textContent = "Ouvre le menu de ton navigateur, puis choisis « Installer l'application » ou « Ajouter à l'écran d'accueil ».";

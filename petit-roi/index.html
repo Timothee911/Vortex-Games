@@ -250,7 +250,7 @@ const PASSE=[[["or",100],["gem",20]],[["gem",5],["or",250]],[["coffre","bois"],[
 const QUETES=[["tue","Vaincs 80 monstres",80,120],["tours","Construis 10 tours",10,100],["vague","Atteins la vague 7",7,100],["parties","Termine 3 parties",3,80]];
 let S={gem:0,or:0,up:{},cape:0,capes:[0],bat:"bleu",bats:["bleu"],fl:"classique",fls:["classique"],tr:"aucune",trs:["aucune"],max:0,rec:[0,0,0],
  trophees:0,xp:0,premium:false,pris:{},q:{},qpris:{},coffres:[null,null,null,null],cadeau:false,pseudo:"Petit Roi",amis:[],defi:null,son:true};
-/* ---------- sauvegarde : gardée sur l'appareil, et en ligne avec un compte Vortex Games (voir tim-account.js) ---------- */
+/* ---------- sauvegarde : gardée sur l'appareil, et en ligne avec un compte Chenzen Games (voir tim-account.js) ---------- */
 const CLE="petit-roi-v1",jourdhui=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
 let dernier="";
 const save=()=>{const t=JSON.stringify(S);if(t===dernier)return;try{localStorage.setItem(CLE,t);dernier=t}catch(e){}};
@@ -412,7 +412,7 @@ function pageAmis(){
  <div class="bandeau or">Classement des amis</div>
  ${rang.map((a,i)=>`<div class="ligne ${a.moi?"moi":""}"><span class="rang">${i+1}</span><img class="tete" src="img/port${a.s}.webp" alt=""><div><b>${echap(a.p)}${a.moi?" (toi)":""}</b><small>${a.t} trophées · vague ${a.r}</small></div>${a.moi?"":`<button class="btn or" data-d="${a.i}">Défier</button><button class="btn gris" data-x="${a.i}">✕</button>`}</div>`).join("")}
  ${S.amis.length?"":`<p class="note">Aucun ami pour l'instant. Envoie ton code, et colle celui qu'on t'envoie.</p>`}
- <p class="note">Le code contient le profil au moment où il est copié. Ta liste et ta progression sont gardées avec un compte Vortex Games.</p>`}
+ <p class="note">Le code contient le profil au moment où il est copié. Ta liste et ta progression sont gardées avec un compte Chenzen Games.</p>`}
 const P=n=>`<img class="art" src="img/${n}.svg" alt="">`;
 function art2d(g,v){
  if(g==="or")return P(v>=300?"p_or2":"p_or");if(g==="gem")return P(v>=30?"p_gem2":"p_gem");if(g==="coffre")return P("p_"+v);return apercuObjet(g,v)}

@@ -312,4 +312,5 @@ footer{padding-bottom:62px}
 .ps li a{grid-template-columns:112px minmax(0,1fr)}
 details>div{padding-right:0}
 }
+@media(max-width:400px){.bar .logo{font-size:14px;gap:6px}.bar .logo .i{width:26px;height:26px}.bar .ico,.bar .cherche{width:40px;padding:0;justify-content:center}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}

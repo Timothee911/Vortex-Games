@@ -1,13 +1,13 @@
-/* Vortex Games : service worker. Il garde la boutique en mémoire pour qu'elle s'ouvre vite, même avec une mauvaise connexion.
+/* Chenzen Games : service worker. Il garde la boutique en mémoire pour qu'elle s'ouvre vite, même avec une mauvaise connexion.
    Les jeux et la base de données (comptes, avis) ne passent jamais par ici : ils restent toujours en direct. */
-const VERSION = 'vortex-v24';
+const VERSION = 'vortex-v25';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'favicon.svg', 'i18n.js', 'tim-account.js', 'data.json', 'app.js', 'jeux.js', 'textes.js', 'compte.js', 'style.css', 'compte.html', 'fonts/archivo.woff2', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL).catch(() => {})).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION && k.startsWith('vortex-')).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
