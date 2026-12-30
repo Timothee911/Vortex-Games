@@ -1951,7 +1951,7 @@ try { // fusion prudente : une sauvegarde ancienne ou abîmée ne bloque jamais 
     S.v = Math.floor(num(d.v, 0, VEHICULES.length - 1)); if (!S.veh[S.v].a) S.v = 0; S.m = Math.floor(num(d.m, 0, 3)); if (!S.mon[S.m].a) S.m = 0;
   }
 } catch (e) { }
-/* Compte Chenzen Games (seulement sur le site Chenzen Games) : on n'écrit rien tant que la sauvegarde en ligne n'est pas arrivée */
+/* Compte Night Ghost Games (seulement sur le site Night Ghost Games) : on n'écrit rien tant que la sauvegarde en ligne n'est pas arrivée */
 let attendCompte = !!(window.TimAccount && TimAccount.session());
 function sauver() { if (!attendCompte) try { localStorage.setItem(CLE, JSON.stringify(S)); } catch (e) { } }
 const nb = n => Math.floor(n).toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0');

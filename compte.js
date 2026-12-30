@@ -1,4 +1,4 @@
-/* Compte Chenzen Games : la même session que la page compte.html et que les jeux (clé « tim_sb »).
+/* Compte Night Ghost Games : la même session que la page compte.html et que les jeux (clé « tim_sb »).
    Ce fichier lit la session, la renouvelle, et s'occupe des favoris, des notes et des avis. La connexion se fait dans compte.html. */
 const Compte = (() => {
   const SB = { url: 'https://gpeuehflunscjwowkyma.supabase.co', key: 'sb_publishable_u4Y9s0iCAMyfa_wTuZyexw_JxS9OLNa' };

@@ -1,10 +1,10 @@
-/* Chenzen Games : traduction du site (français, English, Español, Deutsch, Italiano)
+/* Night Ghost Games : traduction du site (français, English, Español, Deutsch, Italiano)
    Le site est écrit en français. Ce fichier remplace les textes affichés par leur traduction.
    - E(fr, en, es, de, it) : une phrase du site et ses 4 traductions
    - R(regex, [en, es, de, it]) : phrases avec des nombres ou des noms ($1, $2…)
    - GT : descriptions des jeux (une par jeu, reconnue par le début du texte français)
    Une phrase sans traduction reste en français (rien ne casse). */
-/* Dans les applications Android : un seul compte pour toutes les applis Chenzen Games du téléphone (l'appli fournit « ChenzenAppli ») */
+/* Dans les applications Android : un seul compte pour toutes les applis Night Ghost Games du téléphone (l'appli fournit « ChenzenAppli ») */
 (function (A) {
   if (!A || window.__compteAppli) return;
   var P = Storage.prototype, G = P.getItem, S = P.setItem, R = P.removeItem, K = 'tim_sb', Q = 'tim_sb_q';   // Q : date du dernier changement ; le plus récent gagne
@@ -45,15 +45,15 @@
   E("Mon profil", "My profile", "Mi perfil", "Mein Profil", "Il mio profilo");
   R(/^Mon profil : (.*)$/, ["My profile: $1", "Mi perfil: $1", "Mein Profil: $1", "Il mio profilo: $1"]);
   E("Langue", "Language", "Idioma", "Sprache", "Lingua");
-  E("Chenzen Games – Jouer gratuitement dans le navigateur", "Chenzen Games – Play for free in your browser", "Chenzen Games – Juega gratis en el navegador", "Chenzen Games – Kostenlos im Browser spielen", "Chenzen Games – Gioca gratis nel browser");
-  E("Chenzen Games, jeux gratuits dans le navigateur", "Chenzen Games, free games in your browser", "Chenzen Games, juegos gratis en el navegador", "Chenzen Games, kostenlose Spiele im Browser", "Chenzen Games, giochi gratuiti nel browser");
+  E("Night Ghost Games – Jouer gratuitement dans le navigateur", "Night Ghost Games – Play for free in your browser", "Night Ghost Games – Juega gratis en el navegador", "Night Ghost Games – Kostenlos im Browser spielen", "Night Ghost Games – Gioca gratis nel browser");
+  E("Night Ghost Games, jeux gratuits dans le navigateur", "Night Ghost Games, free games in your browser", "Night Ghost Games, juegos gratis en el navegador", "Night Ghost Games, kostenlose Spiele im Browser", "Night Ghost Games, giochi gratuiti nel browser");
   E("Tous les jeux", "All games", "Todos los juegos", "Alle Spiele", "Tutti i giochi");
   E("Filtrer par type", "Filter by type", "Filtrar por tipo", "Nach Typ filtern", "Filtra per tipo");
   E("Tous", "All", "Todos", "Alle", "Tutti");
   E("Nouveau", "New", "Nuevo", "Neu", "Nuovo");
   E("Voir tous les jeux", "See all games", "Ver todos los juegos", "Alle Spiele ansehen", "Vedi tutti i giochi");
   E("À propos", "About", "Acerca de", "Über uns", "Informazioni");
-  E("Installer Chenzen Games", "Install Chenzen Games", "Instalar Chenzen Games", "Chenzen Games installieren", "Installa Chenzen Games");
+  E("Installer Night Ghost Games", "Install Night Ghost Games", "Instalar Night Ghost Games", "Night Ghost Games installieren", "Installa Night Ghost Games");
   E("Voir le jeu", "View game", "Ver el juego", "Spiel ansehen", "Vedi il gioco");
   E("Obtenir", "Get", "Obtener", "Laden", "Ottieni");
   E("Compris", "Got it", "Entendido", "Verstanden", "Capito");
@@ -66,12 +66,12 @@
   E("Le site revient très bientôt !", "The site will be back very soon!", "¡El sitio vuelve muy pronto!", "Die Seite ist bald wieder da!", "Il sito torna prestissimo!");
 
   /* ================= À propos ================= */
-  E("À propos de Chenzen Games", "About Chenzen Games", "Acerca de Chenzen Games", "Über Chenzen Games", "Informazioni su Chenzen Games");
-  E("Chenzen Games est un studio indépendant de jeux vidéo. Nos jeux sont gratuits et se lancent directement dans le navigateur, sans téléchargement ni installation.",
-    "Chenzen Games is an independent video game studio. Our games are free and launch right in your browser, with no download or installation.",
-    "Chenzen Games es un estudio independiente de videojuegos. Nuestros juegos son gratuitos y se abren directamente en el navegador, sin descargas ni instalación.",
-    "Chenzen Games ist ein unabhängiges Videospielstudio. Unsere Spiele sind kostenlos und starten direkt im Browser, ohne Download und ohne Installation.",
-    "Chenzen Games è uno studio indipendente di videogiochi. I nostri giochi sono gratuiti e si avviano direttamente nel browser, senza download né installazione.");
+  E("À propos de Night Ghost Games", "About Night Ghost Games", "Acerca de Night Ghost Games", "Über Night Ghost Games", "Informazioni su Night Ghost Games");
+  E("Night Ghost Games est un studio indépendant de jeux vidéo. Nos jeux sont gratuits et se lancent directement dans le navigateur, sans téléchargement ni installation.",
+    "Night Ghost Games is an independent video game studio. Our games are free and launch right in your browser, with no download or installation.",
+    "Night Ghost Games es un estudio independiente de videojuegos. Nuestros juegos son gratuitos y se abren directamente en el navegador, sin descargas ni instalación.",
+    "Night Ghost Games ist ein unabhängiges Videospielstudio. Unsere Spiele sind kostenlos und starten direkt im Browser, ohne Download und ohne Installation.",
+    "Night Ghost Games è uno studio indipendente di videogiochi. I nostri giochi sono gratuiti e si avviano direttamente nel browser, senza download né installazione.");
   E("Jouer tout de suite", "Play right away", "Juega ahora mismo", "Sofort spielen", "Gioca subito");
   E("Un clic sur « Jouer » et le jeu s'ouvre dans un nouvel onglet, sur ordinateur comme sur téléphone.",
     "One click on “Play” and the game opens in a new tab, on computer or phone.",
@@ -156,7 +156,7 @@
   E("Les avis ne sont pas encore activés sur le site.", "Reviews aren't enabled on the site yet.", "Las opiniones aún no están activadas en el sitio.", "Bewertungen sind auf der Seite noch nicht aktiviert.", "Le recensioni non sono ancora attive sul sito.");
   E("Impossible d'enregistrer ton avis. Réessaie dans un moment.", "Couldn't save your review. Try again in a moment.", "No se pudo guardar tu opinión. Inténtalo de nuevo en un momento.", "Deine Bewertung konnte nicht gespeichert werden. Versuche es gleich noch einmal.", "Impossibile salvare la tua recensione. Riprova tra un momento.");
   E("Ton avis est enregistré.", "Your review has been saved.", "Tu opinión se ha guardado.", "Deine Bewertung wurde gespeichert.", "La tua recensione è stata salvata.");
-  E("Les avis arrivent bientôt sur Chenzen Games.", "Reviews are coming soon to Chenzen Games.", "Las opiniones llegarán pronto a Chenzen Games.", "Bewertungen kommen bald zu Chenzen Games.", "Le recensioni arriveranno presto su Chenzen Games.");
+  E("Les avis arrivent bientôt sur Night Ghost Games.", "Reviews are coming soon to Night Ghost Games.", "Las opiniones llegarán pronto a Night Ghost Games.", "Bewertungen kommen bald zu Night Ghost Games.", "Le recensioni arriveranno presto su Night Ghost Games.");
   E("Impossible de charger les avis pour l'instant. Réessaie dans un moment.", "Couldn't load reviews right now. Try again in a moment.", "No se pudieron cargar las opiniones ahora. Inténtalo de nuevo en un momento.", "Die Bewertungen konnten gerade nicht geladen werden. Versuche es gleich noch einmal.", "Impossibile caricare le recensioni al momento. Riprova tra un momento.");
   E("Connecte-toi pour laisser un avis.", "Log in to leave a review.", "Inicia sesión para dejar una opinión.", "Melde dich an, um eine Bewertung abzugeben.", "Accedi per lasciare una recensione.");
   E("Connecte-toi pour garder tes jeux favoris.", "Log in to keep your favorite games.", "Inicia sesión para guardar tus juegos favoritos.", "Melde dich an, um deine Lieblingsspiele zu speichern.", "Accedi per salvare i tuoi giochi preferiti.");
@@ -234,7 +234,7 @@
   E("Impossible de supprimer le compte", "Couldn't delete the account", "No se pudo eliminar la cuenta", "Das Konto konnte nicht gelöscht werden", "Impossibile eliminare l'account");
 
   /* ================= Profil ================= */
-  E("Ton profil Chenzen Games", "Your Chenzen Games profile", "Tu perfil de Chenzen Games", "Dein Chenzen-Games-Profil", "Il tuo profilo Chenzen Games");
+  E("Ton profil Night Ghost Games", "Your Night Ghost Games profile", "Tu perfil de Night Ghost Games", "Dein Night-Ghost-Games-Profil", "Il tuo profilo Night Ghost Games");
   E("Connecte-toi pour voir ton profil : ton avatar, ta progression dans chaque jeu, tes favoris et tes succès.", "Log in to see your profile: your avatar, your progress in each game, your favorites and your achievements.", "Inicia sesión para ver tu perfil: tu avatar, tu progreso en cada juego, tus favoritos y tus logros.", "Melde dich an, um dein Profil zu sehen: Avatar, Fortschritt in jedem Spiel, Favoriten und Erfolge.", "Accedi per vedere il tuo profilo: avatar, progressi in ogni gioco, preferiti e obiettivi.");
   E("Chargement du profil…", "Loading profile…", "Cargando perfil…", "Profil wird geladen …", "Caricamento del profilo…");
   E("Photo de profil", "Profile picture", "Foto de perfil", "Profilbild", "Foto del profilo");
@@ -275,7 +275,7 @@
   E("Jouer à un jeu connecté", "Play a connected game", "Jugar a un juego conectado", "Ein verbundenes Spiel spielen", "Giocare a un gioco collegato");
   E("Touche-à-tout", "Jack of all trades", "Todoterreno", "Allrounder", "Tuttofare");
   E("Jouer à 3 jeux différents", "Play 3 different games", "Jugar a 3 juegos distintos", "3 verschiedene Spiele spielen", "Giocare a 3 giochi diversi");
-  E("Légende Chenzen Games", "Chenzen Games Legend", "Leyenda de Chenzen Games", "Chenzen-Games-Legende", "Leggenda di Chenzen Games");
+  E("Légende Night Ghost Games", "Night Ghost Games Legend", "Leyenda de Night Ghost Games", "Night-Ghost-Games-Legende", "Leggenda di Night Ghost Games");
   E("Jouer à tous les jeux", "Play every game", "Jugar a todos los juegos", "Alle Spiele spielen", "Giocare a tutti i giochi");
   E("Riche", "Rich", "Rico", "Reich", "Ricco");
   E("5 000 crédits au casino", "5,000 credits at the casino", "5000 créditos en el casino", "5.000 Credits im Casino", "5.000 crediti al casinò");
@@ -330,7 +330,7 @@
   E("Annuler", "Cancel", "Cancelar", "Abbrechen", "Annulla");
   E("La suppression n'est pas encore activée : lance le fichier supabase-compte.sql dans Supabase.", "Deletion isn't enabled yet: run the supabase-compte.sql file in Supabase.", "La eliminación aún no está activada: ejecuta el archivo supabase-compte.sql en Supabase.", "Das Löschen ist noch nicht aktiviert: Führe die Datei supabase-compte.sql in Supabase aus.", "L'eliminazione non è ancora attiva: esegui il file supabase-compte.sql in Supabase.");
   E("Ce compte ne peut pas être supprimé.", "This account can't be deleted.", "Esta cuenta no se puede eliminar.", "Dieses Konto kann nicht gelöscht werden.", "Questo account non può essere eliminato.");
-  E("Ton compte a été supprimé. À bientôt sur Chenzen Games !", "Your account has been deleted. See you soon on Chenzen Games!", "Tu cuenta ha sido eliminada. ¡Hasta pronto en Chenzen Games!", "Dein Konto wurde gelöscht. Bis bald bei Chenzen Games!", "Il tuo account è stato eliminato. A presto su Chenzen Games!");
+  E("Ton compte a été supprimé. À bientôt sur Night Ghost Games !", "Your account has been deleted. See you soon on Night Ghost Games!", "Tu cuenta ha sido eliminada. ¡Hasta pronto en Night Ghost Games!", "Dein Konto wurde gelöscht. Bis bald bei Night Ghost Games!", "Il tuo account è stato eliminato. A presto su Night Ghost Games!");
   /* Photo et profil */
   E("Choisis une image (JPG, PNG…).", "Choose an image (JPG, PNG…).", "Elige una imagen (JPG, PNG…).", "Wähle ein Bild (JPG, PNG …).", "Scegli un'immagine (JPG, PNG…).");
   E("Envoi de la photo…", "Uploading the photo…", "Enviando la foto…", "Foto wird hochgeladen …", "Invio della foto…");

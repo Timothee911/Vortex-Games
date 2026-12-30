@@ -1,4 +1,4 @@
-# Chenzen Games
+# Night Ghost Games
 
 Le site principal : https://timothee911.github.io/Vortex-Games/
 

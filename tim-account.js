@@ -1,4 +1,4 @@
-/*  Chenzen Games : compte unique + sauvegarde en ligne pour tous les jeux
+/*  Night Ghost Games : compte unique + sauvegarde en ligne pour tous les jeux
  *  Utilisation, dans la page d'un jeu (tout en haut du <head>, avant les autres scripts) :
  *    <script src="https://timothee911.github.io/Vortex-Games/tim-account.js?v=3"
  *            data-game="nfs-game" data-prefix="nfs" data-pos="br"></script>
@@ -7,12 +7,12 @@
  *  - data-keys   : clés exactes en plus (séparées par des virgules)
  *  - data-exclude: clés à ne PAS sauvegarder
  *  - data-pos    : coin du bouton : tl, tr, bl, br
- *  La connexion et la création de compte se font UNIQUEMENT sur le site Chenzen Games. La session (clé « tim_sb »)
- *  est partagée par tous les jeux (même site) : connecté sur Chenzen Games = connecté dans les jeux.
+ *  La connexion et la création de compte se font UNIQUEMENT sur le site Night Ghost Games. La session (clé « tim_sb »)
+ *  est partagée par tous les jeux (même site) : connecté sur Night Ghost Games = connecté dans les jeux.
  *  Sans connexion (invité), la progression n'est PAS enregistrée : elle repart de zéro au rechargement.
  *  Session perdue sans l'avoir voulu (clé « tim_perdu ») : la partie reste lisible et enregistrée sur l'appareil, et repart en ligne à la reconnexion.
  */
-/* Dans les applications Android : un seul compte pour toutes les applis Chenzen Games du téléphone (l'appli fournit « ChenzenAppli ») */
+/* Dans les applications Android : un seul compte pour toutes les applis Night Ghost Games du téléphone (l'appli fournit « ChenzenAppli ») */
 (function (A) {
   if (!A || window.__compteAppli) return;
   var P = Storage.prototype, G = P.getItem, S = P.setItem, R = P.removeItem, K = 'tim_sb', Q = 'tim_sb_q';   // Q : date du dernier changement ; le plus récent gagne
@@ -63,7 +63,7 @@
   var readMarker = function () { try { return JSON.parse(_get.call(LS, MK) || 'null'); } catch (e) { return null; } };
   var writeMarker = function (h, sent) { try { _set.call(LS, MK, JSON.stringify({ hash: h, sent: sent, uid: sess && sess.uid, ts: Date.now() })); } catch (e) {} };   // hash : dernière partie commune avec le compte ; sent : partie envoyée sans réponse reçue
 
-  /* ---------- Session (même format que le site Chenzen Games) ---------- */
+  /* ---------- Session (même format que le site Night Ghost Games) ---------- */
   var sess = null;
   var loadSess = function () { try { sess = JSON.parse(_get.call(LS, 'tim_sb') || 'null'); } catch (e) { sess = null; } };
   var saveSess = function (v) { sess = v; try { v ? _set.call(LS, 'tim_sb', JSON.stringify(v)) : _rem.call(LS, 'tim_sb'); } catch (e) {} };
@@ -360,7 +360,7 @@
     var face = sess ? (ok(sess.photo) ? '<img src="' + esc(sess.photo) + '" alt="">' : esc((((sess.pseudo || sess.email || '?') + '').trim()[0] || '?').toUpperCase()) ) : '👤';
     btn.className = 'b' + (sess ? '' : ' off');
     btn.innerHTML = '<span class="av"' + ring + '>' + face + (sess ? '<i class="d ' + status + '"></i>' : '') + '</span><span class="n">' + (sess ? who : lost ? 'Reconnecte-toi' : 'Invité') + '</span>';
-    btn.title = sess ? STAT[status] || '' : lost ? 'Ta session est finie. Ta partie est gardée sur cet appareil.' : 'Invité : ta progression n\u2019est pas enregistrée. Connecte-toi sur Chenzen Games.';
+    btn.title = sess ? STAT[status] || '' : lost ? 'Ta session est finie. Ta partie est gardée sur cet appareil.' : 'Invité : ta progression n\u2019est pas enregistrée. Connecte-toi sur Night Ghost Games.';
     if (!panel.hidden) renderPanel();
   }
   var msgBox = function () { return panel.querySelector('.m'); };
@@ -369,12 +369,12 @@
   function renderPanel() {
     if (sess) {
       panel.innerHTML = '<h4>👤 ' + esc(sess.pseudo || 'Mon compte') + '</h4><p>' + esc(sess.email || '') + '</p><p><i class="d ' + status + '" style="display:inline-block;margin-right:6px"></i>' + (STAT[status] || '') + '</p>' +
-        '<button class="a" data-a="sync">↻ Sauvegarder maintenant</button><button class="a s" data-a="site">Mon compte sur Chenzen Games</button>' + readBackups().map(function (x, i) { return '<button class="a s" data-a="back" data-i="' + i + '">Reprendre la partie du ' + new Date(x.t).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) + '</button>'; }).join('') + '<div class="m"></div>';
+        '<button class="a" data-a="sync">↻ Sauvegarder maintenant</button><button class="a s" data-a="site">Mon compte sur Night Ghost Games</button>' + readBackups().map(function (x, i) { return '<button class="a s" data-a="back" data-i="' + i + '">Reprendre la partie du ' + new Date(x.t).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) + '</button>'; }).join('') + '<div class="m"></div>';
     } else if (lost) {
       panel.innerHTML = '<h4>Ta session est finie</h4><p>Ta partie est <b>gardée sur cet appareil</b>. Reconnecte-toi pour qu\u2019elle soit de nouveau enregistrée en ligne.</p><button class="a" data-a="login">Se reconnecter</button>';
     } else {
       panel.innerHTML = '<h4>Tu joues en invité</h4><p>Ta progression n\u2019est <b>pas enregistrée</b> : elle repart de zéro quand tu recharges la page.</p>' +
-        '<p>Connecte-toi sur le site Chenzen Games pour la garder, sur tous tes appareils.</p><button class="a" data-a="login">🔐 Se connecter sur Chenzen Games</button>';
+        '<p>Connecte-toi sur le site Night Ghost Games pour la garder, sur tous tes appareils.</p><button class="a" data-a="login">🔐 Se connecter sur Night Ghost Games</button>';
     }
     place();
   }

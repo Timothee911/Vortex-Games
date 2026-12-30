@@ -1,5 +1,7 @@
 /* Liens de compte (confirmation d'e-mail, mot de passe oublié, connexion depuis un jeu, profil…) : ils passent par compte.html. */
 (function () {
+  // l'adresse d'un jour (30 décembre 2026) ; l'application d'alors l'utilise encore
+  if (/^chenzen-games\./.test(location.hostname) && !/VortexGamesAppli/.test(navigator.userAgent)) return location.replace('https://nightghost-games.pages.dev' + location.pathname + location.search + location.hash);
   if (top !== self) try { top.location = self.location.href; } catch (e) { document.documentElement.style.display = 'none'; }
   addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.invitation = e; });   // pour le bouton Installer
   // iPhone : depuis l'écran d'accueil, les jeux et la connexion doivent s'ouvrir dans la même fenêtre

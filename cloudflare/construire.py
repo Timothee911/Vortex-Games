@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Assemble tout Chenzen Games dans dist/ pour https://chenzen-games.pages.dev (Cloudflare Pages).
+"""Assemble tout Night Ghost Games dans dist/ pour https://nightghost-games.pages.dev (Cloudflare Pages).
 / = le site, /store/ = le Store, /<jeu>/ = les jeux. Commande de Cloudflare : python3 cloudflare/construire.py
 Le code des dépôts reste écrit pour GitHub Pages : ici, on remplace seulement les adresses."""
 import hashlib, json, os, re, shutil, subprocess, sys
 ICI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SORTIE = os.path.join(ICI, 'dist')
 G = 'https://timothee911.github.io'
-N = os.environ.get('ADRESSE', 'https://chenzen-games.pages.dev')   # ADRESSE : pour essayer sur son ordinateur
+N = os.environ.get('ADRESSE', 'https://nightghost-games.pages.dev')   # ADRESSE : pour essayer sur son ordinateur, ou pour une ancienne adresse
 JEUX = ['StormDrop', 'nfs-game', 'crown-and-stone', 'survival-battle', 'echecs-a-trois-dimensions', 'galactic-casino', 'Head-Clash']
 LIMITE = 25 * 1024 * 1024   # Cloudflare refuse les fichiers plus gros : ces APK restent sur GitHub
 LOCAL = os.environ.get('DEPOTS')   # pour essayer sans cloner : dossier qui contient déjà les dépôts
