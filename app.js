@@ -412,7 +412,7 @@ if (APPLI && !VIEUX) {
       const r = await fetch(SITES.main + 'android/version.json?' + vu, { cache: 'no-store' });
       const n = r.ok && (await r.json()).appli, moi = (navigator.userAgent.match(/VortexGamesAppli\/([\d.]+)/) || [])[1];
       if (!/^\d+(\.\d+)*$/.test(n) || !moi || moi.localeCompare(n, 'en', { numeric: true }) >= 0) return;
-      message({ oblige: 1, titre: 'Nouvelle mise à jour à installer', ou: 'Night Ghost Games ' + n, texte: 'Installe-la pour continuer.', bouton: 'Télécharger', href: apk('Night-Ghost-Games'), apk: 1 });
+      message({ oblige: 1, titre: 'Nouvelle mise à jour à installer', ou: 'Night Ghost Games ' + n, texte: 'Installe-la pour continuer.', bouton: 'Télécharger', href: apk('Night-Ghost-Games') + '?v=' + n, apk: 1 });
     } catch (e) { vu = 0; }
   };
   cherche(); addEventListener('visibilitychange', () => { if (!document.hidden) cherche(); });
