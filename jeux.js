@@ -120,7 +120,7 @@ const JEUX = [
 ];
 
 /* Applications Android du dossier android/ : nom du fichier, taille en Mo */
-const APKS = { 'stormdrop': ['StormDrop', 3], 'nfs': ['NFS-Dubai-Ultimate', 68], 'cavale': ['Cavale', 1], 'crown': ['Crown-and-Stone', 1], 'defense': ['Defense-de-base', 1], 'survival': ['Survival-Battle', 10], 'echecs': ['Echecs-a-trois-dimensions', 2], 'casino': ['Galactic-Casino', 1], 'petit-roi': ['La-Garde-du-Petit-Roi', 17], 'hillrush': ['Hill-Rush', 1], 'nuit': ['Nuit-Sans-Fin', 1], 'headclash': ['Head-Clash', 1] };
+const APKS = { 'gravolt': ['Gravolt', 1], 'stormdrop': ['StormDrop', 3], 'nfs': ['NFS-Dubai-Ultimate', 68], 'cavale': ['Cavale', 1], 'crown': ['Crown-and-Stone', 1], 'defense': ['Defense-de-base', 1], 'survival': ['Survival-Battle', 10], 'echecs': ['Echecs-a-trois-dimensions', 2], 'casino': ['Galactic-Casino', 1], 'petit-roi': ['La-Garde-du-Petit-Roi', 17], 'hillrush': ['Hill-Rush', 1], 'nuit': ['Nuit-Sans-Fin', 1], 'headclash': ['Head-Clash', 1] };
 
 const ACTUS = [
   { id: 'gravolt', date: '2026-12-31', jeu: 'gravolt', img: 'actu-gravolt', titre: 'Gravolt arrive sur Night Ghost Games', chapo: 'De la moto arcade en 2D, avec un seul bouton et une piste sans fin.',
