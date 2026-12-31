@@ -371,26 +371,33 @@ if (MODE === 'main') {
 if (window.VG) VG.onchange = () => { const y = scrollY; dessine(); scrollTo({ top: y, behavior: 'instant' }); trait($('.nav [aria-current]')); };
 
 /* ---------- le grand message : nouvelle adresse, ou mise à jour de l'application ---------- */
-function message(m) {   // m : titre, ou, texte, bouton, href, apk, petit, cle (une fois par jour au plus)
+function message(m) {   // m : titre, ou, texte, bouton, href, apk, petit, cle (une fois par jour au plus), oblige (impossible à fermer)
   const jour = m.cle + new Date().toDateString();
-  if ($('dialog[open]') || lire('nightghost_message').includes(jour)) return;
+  if (m.oblige) $$('dialog[open]').forEach(x => x.id !== 'maj' && x.close());
+  if ($('dialog[open]') || (!m.oblige && lire('nightghost_message').includes(jour))) return;
   $('#maj')?.remove();
   const d = document.createElement('dialog'); d.id = 'maj'; d.setAttribute('aria-labelledby', 'maj-h');
   const mur = ['petit-roi', 'nfs', 'stormdrop', 'hillrush', 'cavale', 'crown', 'headclash', 'nuit', 'defense', 'echecs', 'survival', 'casino'];
   d.innerHTML = `<div class="mur" aria-hidden="true"><div>${mur.map(n => `<img src="${img(n + '-poster')}" alt="">`).join('')}</div></div>
-    <button class="ico ferme" type="button" data-non aria-label="Fermer">${ic('croix')}</button>
+    ${m.oblige ? '' : `<button class="ico ferme" type="button" data-non aria-label="Fermer">${ic('croix')}</button>`}
     <div class="dit" tabindex="-1" autofocus><span class="sig">${ic('logo')}</span><h2 id="maj-h">${m.titre}</h2>
     <strong class="ou" translate="no">${m.ou}</strong>
     <p>${m.texte}</p>
-    <div class="maj-b"><a class="b" href="${m.href}"${m.apk ? ' download data-apk' : ''}>${m.apk ? ic('installe') : ''}${m.bouton}</a><button class="b b2" type="button" data-non>Plus tard</button></div>
+    <div class="maj-b"><a class="b" href="${m.href}"${m.apk ? ' download data-apk' : ''}>${m.apk ? ic('installe') : ''}${m.bouton}</a>${m.oblige ? '' : '<button class="b b2" type="button" data-non>Plus tard</button>'}</div>
     ${m.petit ? `<small>${m.petit}</small>` : ''}</div>`;
   document.body.append(d);
-  d.addEventListener('click', e => { if (e.target === d || e.target.closest('a,[data-non]')) d.close(); });
-  d.addEventListener('close', () => ecrire('nightghost_message', [jour]));
+  if (m.oblige) {   // ni croix, ni « Plus tard », ni touche retour : le message reste jusqu'à l'installation
+    d.addEventListener('click', e => { if (e.target.closest('a')) $('p', d).textContent = T('Téléchargement lancé. Ouvre le fichier quand il est fini.'); });
+    d.addEventListener('cancel', e => e.preventDefault());
+    d.addEventListener('close', () => d.showModal());
+  } else {
+    d.addEventListener('click', e => { if (e.target === d || e.target.closest('a,[data-non]')) d.close(); });
+    d.addEventListener('close', () => ecrire('nightghost_message', [jour]));
+  }
   d.showModal();
 }
 const PAR_DESSUS = 'Installe-la par-dessus l’ancienne, sans la désinstaller.', VIEUX = /github\.io$/.test(location.hostname);
-if (VIEUX && navigator.onLine) {   // l'ancienne adresse, et l'application d'avant
+if (VIEUX && navigator.onLine && !window.ChenzenAppli?.emporte) {   // l'ancienne adresse, et l'application d'avant ; jamais dans l'application d'un jeu (« emporte » : elles l'ont, l'ancienne application non)
   const tel = APPLI || android;
   message(tel ? { cle: '', titre: 'Nouvelle version à télécharger', ou: 'nightghost-games.pages.dev', texte: APPLI ? 'L’application change d’adresse. Ton compte et tes parties te suivent.' : 'L’application change d’adresse. Connecte-toi pour retrouver ta progression.', bouton: 'Télécharger', href: apk('Night-Ghost-Games'), apk: 1, petit: PAR_DESSUS }
     : { cle: '', titre: 'Nouvelle adresse, mêmes jeux', ou: 'nightghost-games.pages.dev', texte: 'Connecte-toi avec le même compte pour retrouver ta progression.', bouton: 'Ouvrir le nouveau site', href: 'https://nightghost-games.pages.dev/' });
@@ -405,7 +412,7 @@ if (APPLI && !VIEUX) {
       const r = await fetch(SITES.main + 'android/version.json?' + vu, { cache: 'no-store' });
       const n = r.ok && (await r.json()).appli, moi = (navigator.userAgent.match(/VortexGamesAppli\/([\d.]+)/) || [])[1];
       if (!/^\d+(\.\d+)*$/.test(n) || !moi || moi.localeCompare(n, 'en', { numeric: true }) >= 0) return;
-      message({ cle: n + ' ', titre: 'Nouvelle mise à jour à installer', ou: 'Night Ghost Games ' + n, texte: 'Installe-la pour avoir la dernière version de l’application.', bouton: 'Télécharger', href: apk('Night-Ghost-Games'), apk: 1, petit: PAR_DESSUS });
+      message({ oblige: 1, titre: 'Nouvelle mise à jour à installer', ou: 'Night Ghost Games ' + n, texte: 'Installe-la pour continuer.', bouton: 'Télécharger', href: apk('Night-Ghost-Games'), apk: 1 });
     } catch (e) { vu = 0; }
   };
   cherche(); addEventListener('visibilitychange', () => { if (!document.hidden) cherche(); });

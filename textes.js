@@ -477,7 +477,7 @@ VG.add([
 ['Nouvelle adresse, mêmes jeux', 'New address, same games', 'Nueva dirección, los mismos juegos', 'Neue Adresse, gleiche Spiele', 'Nuovo indirizzo, stessi giochi'],
 ['Connecte-toi avec le même compte pour retrouver ta progression.', 'Sign in with the same account to get your progress back.', 'Inicia sesión con la misma cuenta para recuperar tu progreso.', 'Melde dich mit demselben Konto an, um deinen Fortschritt wiederzufinden.', 'Accedi con lo stesso account per ritrovare i tuoi progressi.'],
 ['Nouvelle mise à jour à installer', 'New update to install', 'Nueva actualización para instalar', 'Neues Update zum Installieren', 'Nuovo aggiornamento da installare'],
-['Installe-la pour avoir la dernière version de l’application.', 'Install it to get the latest version of the app.', 'Instálala para tener la última versión de la aplicación.', 'Installiere es, um die neueste Version der App zu haben.', 'Installalo per avere l’ultima versione dell’app.'],
+['Installe-la pour continuer.', 'Install it to continue.', 'Instálala para continuar.', 'Installiere es, um weiterzumachen.', 'Installalo per continuare.'],
 ['Plus tard', 'Later', 'Más tarde', 'Später', 'Più tardi'],
 ['Les jeux arrivent sur iPhone', 'The games come to iPhone', 'Los juegos llegan al iPhone', 'Die Spiele kommen aufs iPhone', 'I giochi arrivano su iPhone'],
 ['Un bouton « Obtenir » ouvre le jeu, et son icône peut rejoindre l’écran d’accueil.', 'A “Get” button opens the game, and its icon can go on your Home Screen.', 'Un botón «Obtener» abre el juego, y su icono puede ir a la pantalla de inicio.', 'Ein Knopf „Laden“ öffnet das Spiel, und sein Symbol passt auf den Home-Bildschirm.', 'Un pulsante «Ottieni» apre il gioco, e la sua icona può andare sulla schermata Home.'],
