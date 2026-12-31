@@ -59,7 +59,7 @@ for d in ('', 'store/'):
         ("? 'Vortex-Games/' + g.url", "? g.url"),
         ("const apk = f => SITES.main +", "const apk = f => (%s.includes(f) ? '%s/Vortex-Games/' : SITES.main) +" % (sorted(set(gros)), G)))
 change('compte.html', ('`https://${GITHUB_USER}.github.io`', 'location.origin'))
-change('tim-account.js', ("/^(.*\\/Vortex-Games\\/)[a-z0-9-]+\\//i", "/^(\\/)(cavale|defense-de-base|hill-rush|nuit-sans-fin|petit-roi)\\//"))
+change('tim-account.js', ("/^(.*\\/Vortex-Games\\/)[a-z0-9-]+\\//i", "/^(\\/)(cavale|defense-de-base|hill-rush|nuit-sans-fin|petit-roi|gravolt)\\//"))
 change('sw.js', ("path = url.pathname.slice(new URL(self.registration.scope).pathname.length);", "path = url.pathname.slice(1);\n  if (/^(%s|store)\\//.test(path)) return;" % '|'.join(JEUX)))
 
 # Cloudflare renvoie « page.html » vers « page » : sans ça, une copie gardée hors ligne après ce renvoi serait refusée par le navigateur

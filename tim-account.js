@@ -408,8 +408,8 @@
   /* ---------- Icône du jeu, et « Sur l'écran d'accueil » pour l'iPhone ---------- */
   var IOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var ACCUEIL = navigator.standalone === true;   // ouvert depuis l'écran d'accueil d'un iPhone
-  var NOMS = { 'stormdrop': 'StormDrop', 'nfs-game': 'NFS Dubai', 'cavale': 'Cavale', 'crown-and-stone': 'Crown & Stone', 'defense-de-base': 'Défense de base', 'survival-battle': 'Survival Battle', 'echecs-a-trois-dimensions': 'Échecs 3D', 'galactic-casino': 'Galactic Casino', 'petit-roi': 'Petit Roi', 'hill-rush': 'Hill Rush', 'nuit-sans-fin': 'Nuit Sans Fin', 'head-clash': 'Head Clash' };
-  var NEUVE = /^(nfs-game|cavale|defense-de-base|survival-battle|petit-roi|hill-rush|nuit-sans-fin|head-clash)$/;   // les autres ont déjà leur icône d'onglet
+  var NOMS = { 'stormdrop': 'StormDrop', 'nfs-game': 'NFS Dubai', 'cavale': 'Cavale', 'crown-and-stone': 'Crown & Stone', 'defense-de-base': 'Défense de base', 'survival-battle': 'Survival Battle', 'echecs-a-trois-dimensions': 'Échecs 3D', 'galactic-casino': 'Galactic Casino', 'petit-roi': 'Petit Roi', 'hill-rush': 'Hill Rush', 'nuit-sans-fin': 'Nuit Sans Fin', 'head-clash': 'Head Clash', 'gravolt': 'Gravolt' };
+  var NEUVE = /^(nfs-game|cavale|defense-de-base|survival-battle|petit-roi|hill-rush|nuit-sans-fin|head-clash|gravolt)$/;   // les autres ont déjà leur icône d'onglet
   var PWA = SITE + 'pwa/' + GAME, miens = [];
   function tete(tag, attrs) { var e = document.createElement(tag); for (var k in attrs) e.setAttribute(k, attrs[k]); document.head.appendChild(e); miens.push(e); }
   function retire(sel) { [].forEach.call(document.head.querySelectorAll(sel), function (e) { if (miens.indexOf(e) < 0) e.remove(); }); }

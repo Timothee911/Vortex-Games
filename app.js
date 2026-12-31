@@ -50,8 +50,9 @@ const actu = a => `<a class="ac" href="#actu-${a.id}"><span class="cad"><img src
 const vide = (t, p, b) => `<div class="vide"><h2>${t}</h2><p>${p}</p>${b}</div>`;
 
 /* ---------- pages du site principal ---------- */
-const UNE = ['petit-roi', 'hillrush', 'nuit', 'headclash', 'stormdrop'];
+const UNE = ['gravolt', 'petit-roi', 'hillrush', 'nuit', 'headclash'];
 const ENVIES = [
+  ['Rouler tête en bas', 'gravolt', 'Un seul bouton, des saltos et des rails aimantés.'],
   ['Défendre un petit roi', 'petit-roi', 'Il tire tout seul. Toi, tu ramasses l’or et tu bâtis les tours.'],
   ['Rouler', 'nfs', 'En montagne, dans le désert ou en pleine ville.'],
   ['Dompter les collines', 'hillrush', 'Quatorze véhicules, et gare au tonneau.'],
@@ -85,7 +86,7 @@ const P = {
   actu: id => { const a = ACTUS.find(x => x.id === id); if (!a) return P.perdu(); const j = a.jeu && par(a.jeu); return `<img class="couv" src="${img(a.img)}" alt=""><article class="w"><div class="article" style="padding-top:44px"><time datetime="${a.date}">${jour(a.date)}</time><h1 style="font-size:clamp(32px,4.4vw,56px);margin:8px 0 0">${a.titre}</h1><p style="font-weight:560">${a.chapo}</p>${a.corps.map(p => `<p>${p}</p>`).join('')}<div class="acts" style="margin-top:32px">${j ? versJeu(j) : '<a class="b" href="#store">Ouvrir le Store</a>'}</div></div></article><section class="sec w" style="padding-bottom:0"><div class="tete"><h2>À lire ensuite</h2><a class="ln" href="#actus">Toutes les actualités</a></div><div class="acs">${ACTUS.filter(x => x !== a).slice(0, 3).map(actu).join('')}</div></section>`; },
 
   apropos: () => `<div class="titre w"><h1>Night Ghost Games, c’est un petit projet avec de vrais jeux</h1></div><div class="w"><div class="duo"><h2>Jouer d’abord, le reste après</h2><div><p>Night Ghost Games est un projet indépendant. Ici, pas de grande équipe ni de budget : des idées de jeux qui deviennent jouables, puis qui s’améliorent mise à jour après mise à jour.</p><p>Chaque jeu se télécharge sur Android comme une application. Il se met ensuite à jour tout seul, donc une nouvelle idée arrive vite chez toi.</p><p>Tous sont gratuits. Il n’y a rien à acheter, y compris dans Galactic Casino, où les crédits sont virtuels.</p></div></div></div>
-    <section class="sec w"><div class="tete"><h2>Douze jeux depuis octobre 2026</h2></div><div class="frise" tabindex="0" aria-label="Dates d’arrivée des jeux">${[...parDate].reverse().map(j => `<a href="#jeu-${j.id}"><img src="${img(j.id + '-poster')}" alt="" loading="lazy"><time datetime="${j.sortie}">${jour(j.sortie)}</time><h3>${j.nom}</h3></a>`).join('')}</div></section>
+    <section class="sec w"><div class="tete"><h2>Treize jeux depuis octobre 2026</h2></div><div class="frise" tabindex="0" aria-label="Dates d’arrivée des jeux">${[...parDate].reverse().map(j => `<a href="#jeu-${j.id}"><img src="${img(j.id + '-poster')}" alt="" loading="lazy"><time datetime="${j.sortie}">${jour(j.sortie)}</time><h3>${j.nom}</h3></a>`).join('')}</div></section>
     <section class="film"><video src="video/crown.mp4" poster="${img('crown-2')}" muted loop playsinline preload="none" data-auto aria-label="Extrait de Crown & Stone"></video><div class="w"><h2 style="max-width:15ch">Un jeu n’est jamais vraiment fini</h2><p>Crown & Stone a changé d’hôtels de ville, de décor et d’interface en deux jours. Chaque changement important est raconté dans les actualités.</p><a class="b" href="#actus">Lire les actualités</a></div></section>`,
 
   aide: () => `<div class="titre w"><h1>Aide</h1><p>Les réponses courtes aux questions qui reviennent.</p></div><div class="w"><div class="duo"><h2>Questions fréquentes</h2><div>${[
@@ -131,7 +132,7 @@ const P = {
       <table><tbody><tr><td>Genre</td><td>${j.genre}</td></tr><tr><td>Affichage</td><td>${j.dim}</td></tr><tr><td>Appareils</td><td>${j.tel ? 'Ordinateur et Android' : 'Ordinateur, ou Android avec manette ou clavier'}</td></tr>${ordi || ios || !APKS[j.id] ? '' : `<tr><td>Taille</td><td>${APKS[j.id][1]} Mo</td></tr>`}<tr><td>Arrivé le</td><td>${jour(j.sortie)}</td></tr><tr><td>Mis à jour le</td><td>${jour(j.maj)}</td></tr></tbody></table></aside></div></div>
       ${rangee('Dans le même esprit', sim, 'sim')}</div><div class="colle" id="colle"><b>${j.nom}</b>${jouer(j)}</div>`; }
 };
-let VIT = ['petit-roi', 'hillrush', 'nuit', 'headclash', 'nfs', 'crown'].map(par).filter(Boolean);
+let VIT = ['gravolt', 'petit-roi', 'hillrush', 'nuit', 'headclash', 'nfs'].map(par).filter(Boolean);
 const filtre = { famille: new Set, dim: new Set, app: new Set };
 const va = (j, k, x) => k === 'app' ? (x === 'Téléphone' ? j.tel : true) : j[k] === x;
 function touches(j) { return `<table><tbody>${j.touches.map(t => `<tr><td>${t[0]}</td><td>${t[1]}</td></tr>`).join('')}${j.tel && j.touchesTel ? `<tr><td>Sur téléphone</td><td>${j.touchesTel}</td></tr>` : ''}</tbody></table>`; }
@@ -377,7 +378,7 @@ function message(m) {   // m : titre, ou, texte, bouton, href, apk, petit, cle (
   if ($('dialog[open]') || (!m.oblige && lire('nightghost_message').includes(jour))) return;
   $('#maj')?.remove();
   const d = document.createElement('dialog'); d.id = 'maj'; d.setAttribute('aria-labelledby', 'maj-h');
-  const mur = ['petit-roi', 'nfs', 'stormdrop', 'hillrush', 'cavale', 'crown', 'headclash', 'nuit', 'defense', 'echecs', 'survival', 'casino'];
+  const mur = ['gravolt', 'petit-roi', 'nfs', 'stormdrop', 'hillrush', 'cavale', 'crown', 'headclash', 'nuit', 'defense', 'echecs', 'survival', 'casino'];
   d.innerHTML = `<div class="mur" aria-hidden="true"><div>${mur.map(n => `<img src="${img(n + '-poster')}" alt="">`).join('')}</div></div>
     ${m.oblige ? '' : `<button class="ico ferme" type="button" data-non aria-label="Fermer">${ic('croix')}</button>`}
     <div class="dit" tabindex="-1" autofocus><span class="sig">${ic('logo')}</span><h2 id="maj-h">${m.titre}</h2>

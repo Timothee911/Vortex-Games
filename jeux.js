@@ -3,6 +3,15 @@ const BASE = 'https://timothee911.github.io/';
 
 const JEUX = [
   {
+    id: 'gravolt', slug: 'gravolt', nom: 'Gravolt', genre: 'Arcade moto', famille: 'Course', dim: '2D', tel: true, sortie: '2026-12-31', maj: '2026-12-31',
+    url: BASE + 'Vortex-Games/gravolt/', video: true, shots: 6, pos: '62% 45%', teinte: '#4a1f7a',
+    court: 'Une moto, un seul bouton, une piste néon qui ne finit jamais.',
+    texte: ['Appuie pour accélérer. En l’air, garde le doigt posé et la moto part en salto : relâche au bon moment pour retomber sur ses roues.', 'La piste change à chaque partie, et chaque monde a sa règle. Les rails de Magnetic World te tiennent la tête en bas, Gravity World coupe la gravité, et Laser World se traverse par des portails.'],
+    points: ['Quatre mondes, plus un monde d’événement', '42 motos et voitures à collectionner', 'Trois missions et une grosse mission, renouvelées sans arrêt', 'Loopings, scies, rails aimantés et portails', 'Un atterrissage parfait double tes saltos'],
+    touches: [['Accélérer, faire un salto', 'Clic, espace ou flèche droite'], ['Pause', 'Échap ou P']],
+    touchesTel: 'Pose le doigt n’importe où pour accélérer. En l’air, garde-le posé pour le salto.'
+  },
+  {
     id: 'stormdrop', slug: 'StormDrop', nom: 'StormDrop', genre: 'Battle royale', famille: 'Action', dim: '3D', tel: true, sortie: '2026-10-11', maj: '2026-12-08',
     url: BASE + 'StormDrop/', video: true, shots: 6, pos: '62% 40%', teinte: '#4a2f86',
     court: 'Saute sur l’île, construis et reste le dernier debout.',
@@ -114,6 +123,8 @@ const JEUX = [
 const APKS = { 'stormdrop': ['StormDrop', 3], 'nfs': ['NFS-Dubai-Ultimate', 68], 'cavale': ['Cavale', 1], 'crown': ['Crown-and-Stone', 1], 'defense': ['Defense-de-base', 1], 'survival': ['Survival-Battle', 10], 'echecs': ['Echecs-a-trois-dimensions', 2], 'casino': ['Galactic-Casino', 1], 'petit-roi': ['La-Garde-du-Petit-Roi', 17], 'hillrush': ['Hill-Rush', 1], 'nuit': ['Nuit-Sans-Fin', 1], 'headclash': ['Head-Clash', 1] };
 
 const ACTUS = [
+  { id: 'gravolt', date: '2026-12-31', jeu: 'gravolt', img: 'actu-gravolt', titre: 'Gravolt arrive sur Night Ghost Games', chapo: 'De la moto arcade en 2D, avec un seul bouton et une piste sans fin.',
+    corps: ['Appuie pour accélérer, garde le doigt posé en l’air pour faire un salto, relâche pour te poser. Il n’y a rien d’autre à apprendre.', 'Quatre mondes sont ouverts dès le départ : une ville classique, des rails aimantés, des zones sans gravité et des portails à traverser.', 'Le tracé est différent à chaque partie. Les diamants ramassés servent à débloquer des motos, des couleurs et des traînées.'] },
   { id: 'petit-roi-arenes', date: '2026-12-31', jeu: 'petit-roi', img: 'actu-roi-arenes', titre: 'Le Petit Roi passe à huit arènes', chapo: 'Cinq nouveaux mondes, des tours jusqu’au niveau 9 et de nouveaux coffres.',
     corps: ['Marais Maudit, Volcan Ardent, Îles aux Palmiers, Vallée de Cristal et Royaume Céleste s’ajoutent aux trois premières arènes. La dernière compte 40 vagues.', 'Les tours et les remparts montent jusqu’au niveau 9, et leur allure change à chaque niveau. Plus l’arène est avancée, plus tu peux les améliorer.', 'Les coffres gagnés s’ouvrent maintenant après un délai : 6 heures pour un commun, 36 heures pour un épique ou un légendaire. Les écrans de victoire et de défaite sont neufs.'] },
   { id: 'nightghost', date: '2026-12-31', img: 'actu-nightghost', titre: 'Le site s’appelle Night Ghost Games', chapo: 'Un nouveau nom pour le site, le Store et l’application.',
