@@ -2,7 +2,7 @@
 """Assemble tout Night Ghost Games dans dist/ pour https://nightghost-games.pages.dev (Cloudflare Pages).
 / = le site, /store/ = le Store, /<jeu>/ = les jeux. Commande de Cloudflare : python3 cloudflare/construire.py
 Le code des dépôts reste écrit pour GitHub Pages : ici, on remplace seulement les adresses."""
-import hashlib, json, os, re, shutil, subprocess, sys
+import hashlib, json, os, re, shutil, subprocess, sys, zipfile
 ICI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SORTIE = os.path.join(ICI, 'dist')
 G = 'https://timothee911.github.io'
@@ -81,6 +81,12 @@ for r, _, fs in os.walk(SORTIE):
         if q and d in liste: liste[d][q] = e
         else: liste['site'][p] = e
 json.dump(liste, open(os.path.join(SORTIE, 'fichiers.json'), 'w'), ensure_ascii=False, sort_keys=True)
+
+# La version de l'application à télécharger, lue dans l'APK lui-même : les applications plus anciennes affichent « Nouvelle mise à jour à installer »
+v = re.search(rb'VortexGamesAppli/(\d+(?:\.\d+)*)', zipfile.ZipFile(os.path.join(ICI, 'android/Night-Ghost-Games.apk')).read('classes.dex'))
+if not v: sys.exit("Version introuvable dans l'APK")
+os.makedirs(SORTIE + '/android', exist_ok=True)
+json.dump({'appli': v.group(1).decode()}, open(os.path.join(SORTIE, 'android/version.json'), 'w'))
 
 n, reste = 0, []
 for r, _, fs in os.walk(SORTIE):
