@@ -73,11 +73,11 @@ const JEUX = [
     touchesTel: 'Dans Canyon, pilote au doigt. Relâcher encaisse.'
   },
   {
-    id: 'petit-roi', slug: 'petit-roi', nom: 'La Garde du Petit Roi', genre: 'Tower defense', famille: 'Stratégie', dim: '2D', tel: true, sortie: '2026-12-25', maj: '2026-12-26',
+    id: 'petit-roi', slug: 'petit-roi', nom: 'La Garde du Petit Roi', genre: 'Tower defense', famille: 'Stratégie', dim: '2D', tel: true, sortie: '2026-12-25', maj: '2026-12-31',
     url: BASE + 'Vortex-Games/petit-roi/', video: true, shots: 5, pos: '48% 40%', teinte: '#1f4a8a',
     court: 'Un petit roi à cheval, des vagues de monstres, un château à défendre.',
-    texte: ['Tu joues un petit roi qui tire sans arrêt. Les monstres montent par le chemin, et chaque mort rapporte des pièces. Dépose-les sur les cases au sol pour bâtir tours, remparts et château.', 'Trois arènes de plus en plus dures, avec géants, mini-boss et boss. Entre deux combats, le lobby offre une boutique, des coffres, des styles de héros et de bâtiments, des défis entre amis et un passe de combat.'],
-    points: ['Tours et remparts à quatre niveaux', 'Trois arènes : vallée, dunes et pic gelé', 'Cinq coffres de rareté différente', 'Huit styles de héros et cinq styles de bâtiments'],
+    texte: ['Tu joues un petit roi qui tire sans arrêt. Les monstres montent par le chemin, et chaque mort rapporte des pièces. Dépose-les sur les cases au sol pour bâtir tours, remparts et château.', 'Huit arènes de plus en plus dures, avec géants, mini-boss et boss. Entre deux combats, le lobby offre une boutique, des coffres, des styles de héros et de bâtiments, des défis entre amis et un passe de combat.'],
+    points: ['Tours et remparts jusqu’au niveau 9', 'Huit arènes, de la vallée au royaume céleste', 'Cinq coffres de rareté différente', 'Huit styles de héros et cinq styles de bâtiments'],
     touches: [['Se déplacer', 'Z Q S D ou flèches, ou glisser à la souris'], ['Pause', 'Échap']],
     touchesTel: 'Glisse le doigt pour déplacer le roi. Il tire tout seul.'
   },
